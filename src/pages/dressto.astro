@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SellerCodeHeader from '../components/SellerCodeHeader.astro';
+import BenefitList from '../components/BenefitList.astro';
+import GroupsList from '../components/GroupsList.astro';
+import { dressto } from '../data/pages.mjs';
+---
+<Layout title={dressto.title}>
+  <SellerCodeHeader
+    eyebrow={dressto.eyebrow}
+    code={dressto.code}
+    ctaLabel="Confira o Site"
+    storeUrl={dressto.siteUrl}
+  />
+  <BenefitList benefits={dressto.benefits} />
+
+  <section>
+    <p>PROMOÇÃO ATUAL</p>
+    <h2>{dressto.currentPromo.title}</h2>
+    <p>{dressto.currentPromo.description}</p>
+  </section>
+
+  <section>
+    <p>DESCONTOS ESPECIAIS</p>
+    {dressto.specialDiscounts.map((item) => (
+      <article>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </article>
+    ))}
+  </section>
+
+  <section>
+    <p>CASHBACK</p>
+    <h2>{dressto.cashback.title}</h2>
+    <p>{dressto.cashback.description}</p>
+    <a href={dressto.cashback.rulesUrl}>Clique aqui para saber todas as regras</a>
+  </section>
+
+  <GroupsList groups={dressto.groups} heading="ENTRE NOS GRUPOS VIP!" />
+</Layout>
