@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroStore from '../components/HeroStore.astro';
+import { heroPages } from '../data/pages.mjs';
+
+const page = heroPages.live;
+---
+<Layout title={page.title}>
+  <HeroStore
+    code={page.code}
+    storeUrl={page.storeUrl}
+    instagramUrl={page.instagramUrl}
+    whatsappUrl={page.whatsappUrl}
+  />
+</Layout>
