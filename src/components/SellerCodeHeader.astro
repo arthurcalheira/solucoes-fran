@@ -1,0 +1,9 @@
+---
+const { eyebrow, code, intro, ctaLabel, storeUrl } = Astro.props;
+---
+<section>
+  <p>{eyebrow}</p>
+  <h1>{code}</h1>
+  {intro && <p>{intro}</p>}
+  <a href={storeUrl}>{ctaLabel}</a>
+</section>

@@ -1,0 +1,11 @@
+---
+const { benefits } = Astro.props;
+---
+<section>
+  {benefits.map((benefit) => (
+    <article>
+      <h2>{benefit.title}</h2>
+      <p>{benefit.description}</p>
+    </article>
+  ))}
+</section>
