@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SellerCodeHeader from '../components/SellerCodeHeader.astro';
+import BenefitList from '../components/BenefitList.astro';
+import HelpLink from '../components/HelpLink.astro';
+import { sellerCodePages } from '../data/pages.mjs';
+
+const page = sellerCodePages.franindica;
+---
+<Layout title={page.title}>
+  <SellerCodeHeader
+    eyebrow={page.eyebrow}
+    code={page.code}
+    intro={page.intro}
+    ctaLabel={page.ctaLabel}
+    storeUrl={page.storeUrl}
+  />
+  <BenefitList benefits={page.benefits} />
+  <HelpLink label={page.helpLabel} url={page.helpUrl} />
+</Layout>
