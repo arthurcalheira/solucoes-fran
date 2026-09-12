@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const routes = [
   'index',
+  'farm',
   'live',
   'franindica',
   'oh-boy',
@@ -18,7 +19,7 @@ const routes = [
   'renner',
 ];
 
-test('all 13 routes exist and load GTM', () => {
+test('all 14 routes exist and load GTM', () => {
   for (const route of routes) {
     const path = route === 'index' ? 'dist/index.html' : `dist/${route}/index.html`;
     assert.ok(existsSync(path), `missing build output for ${route}`);
