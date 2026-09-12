@@ -1,0 +1,21 @@
+---
+const { store, coupon, redeemUrl, whatsappUrl, instagramUrl } = Astro.props;
+---
+<section>
+  <p>CUPONS</p>
+  <h1>{store}</h1>
+  <p>CUPOM: {coupon}</p>
+  <a href={redeemUrl}>RETIRE SEU CUPOM AQUI</a>
+</section>
+
+<section>
+  <p>Quer ter acesso a mais cupons?</p>
+  <p>Entre no grupo de WhatsApp para liberar mais cupons com descontos inacreditáveis</p>
+  <a href={whatsappUrl}>ENTRAR PARA O GRUPO DE WHATSAPP</a>
+</section>
+
+<section>
+  <p>Mas isso não é tudo!!!</p>
+  <p>Clicando no botão abaixo você vai ficar por dentro de novidade, cupons e muitas dicas incríveis.</p>
+  <a href={instagramUrl}>INSTAGRAM COM NOVIDADES</a>
+</section>

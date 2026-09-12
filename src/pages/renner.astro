@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CouponCard from '../components/CouponCard.astro';
+import { couponCardPages } from '../data/pages.mjs';
+
+const page = couponCardPages.renner;
+---
+<Layout title={page.title}>
+  <CouponCard
+    store={page.store}
+    coupon={page.coupon}
+    redeemUrl={page.redeemUrl}
+    whatsappUrl={page.whatsappUrl}
+    instagramUrl={page.instagramUrl}
+  />
+</Layout>
