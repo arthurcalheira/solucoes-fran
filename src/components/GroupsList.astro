@@ -1,0 +1,13 @@
+---
+const { groups, heading = 'Entre nos GRUPOS DE OFERTAS!' } = Astro.props;
+---
+<section>
+  <p>{heading}</p>
+  <p>Não perca nenhuma novidade das suas marcas favoritas!</p>
+  {groups.map((group) => (
+    <p>
+      {group.label}
+      <a href={group.url}>CLIQUE AQUI</a>
+    </p>
+  ))}
+</section>
