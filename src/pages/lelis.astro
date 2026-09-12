@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { lelis } from '../data/pages.mjs';
+---
+<Layout title={lelis.title}>
+  <section>
+    <h1>{lelis.headline}</h1>
+    <h2>{lelis.code}</h2>
+    <a href={lelis.storeUrl}>{lelis.ctaLabel}</a>
+    <p>{lelis.note}</p>
+  </section>
+
+  <section>
+    <p>{lelis.tagline}</p>
+    <a href={lelis.vipUrl}>{lelis.vipLabel}</a>
+  </section>
+</Layout>
