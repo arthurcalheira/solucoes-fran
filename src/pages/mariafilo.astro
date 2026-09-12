@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import SellerCodeHeader from '../components/SellerCodeHeader.astro';
 import BenefitList from '../components/BenefitList.astro';
+import HelpLink from '../components/HelpLink.astro';
 import { sellerCodePages } from '../data/pages.mjs';
 
 const page = sellerCodePages.mariafilo;
@@ -15,5 +16,5 @@ const page = sellerCodePages.mariafilo;
     storeUrl={page.storeUrl}
   />
   <BenefitList benefits={page.benefits} />
-  <p><a href={page.helpUrl}>{page.helpLabel}</a></p>
+  <HelpLink label={page.helpLabel} url={page.helpUrl} />
 </Layout>

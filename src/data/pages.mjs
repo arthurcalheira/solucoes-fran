@@ -2,7 +2,6 @@
 
 export const heroPages = {
   home: {
-    route: '/',
     title: 'Cupons da Fran | Farm',
     code: '7B1313',
     storeUrl: 'https://www.farmrio.com.br/?utm_campaign=7b1313',
@@ -10,7 +9,6 @@ export const heroPages = {
     whatsappUrl: 'https://chat.whatsapp.com/IiPRxjAbb8M2lzIpyOXAFy',
   },
   live: {
-    route: '/live',
     title: 'Cupons da Fran | Live',
     code: 'FRANCALHEIRA',
     storeUrl: 'https://www.liveoficial.com.br/',
@@ -84,6 +82,9 @@ export const sellerCodePages = {
     code: '7C2336',
     intro: 'Basta adicionar o código na mochila e aproveitar!',
     ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    // utm_campaign corresponde ao código da Farm/Fábula (7b1313), não ao código
+    // de vendedora desta própria página (7C2336) — capturado assim do site no ar;
+    // confirmar com a dona do negócio se é intencional antes de alterar.
     storeUrl: 'https://www.mariafilo.com.br/?utm_campaign=7b1313',
     benefits: [
       {
@@ -221,7 +222,7 @@ export const dressto = {
     description: 'Cashback válido por 30 dias.',
     rulesUrl: 'https://dresstohelp.zendesk.com/hc/pt-br/articles/1500004651682-CashBack',
   },
-  siteUrl: 'https://www.dressto.com.br/',
+  storeUrl: 'https://www.dressto.com.br/',
   groups: [
     {
       label: 'Grupo Farm / Dress to',
