@@ -1,0 +1,10 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/fran/avatar.jpg';
+
+const { class: className } = Astro.props;
+---
+<a class:list={['signed', className]} href="https://www.instagram.com/fran.calheira">
+  <Image src={avatar} alt="" width={72} height={72} />
+  <span>Código indicado pela <strong>@fran.calheira</strong></span>
+</a>

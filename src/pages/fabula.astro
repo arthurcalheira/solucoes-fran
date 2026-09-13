@@ -1,19 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SellerCodeHeader from '../components/SellerCodeHeader.astro';
+import FabulaHero from '../components/brands/FabulaHero.astro';
 import GroupsList from '../components/GroupsList.astro';
 import HelpLink from '../components/HelpLink.astro';
 import { sellerCodePages } from '../data/pages.mjs';
 
 const page = sellerCodePages.fabula;
 ---
-<Layout title={page.title}>
-  <SellerCodeHeader
-    eyebrow={page.eyebrow}
-    code={page.code}
-    ctaLabel={page.ctaLabel}
-    storeUrl={page.storeUrl}
-  />
+<Layout title={page.title} brand="fabula">
+  <FabulaHero page={page} />
   <HelpLink label={page.helpLabel} url={page.helpUrl} />
   <GroupsList groups={page.groups} />
 </Layout>

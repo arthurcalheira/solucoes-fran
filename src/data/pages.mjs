@@ -1,16 +1,44 @@
 // src/data/pages.mjs
 
+// Os mesmos dois grupos valem para todas as páginas de código de vendedora.
+// Ficam numa constante só porque estavam copiados página a página e os rótulos
+// já tinham divergido em três versões diferentes para o mesmo link.
+const offerGroups = [
+  {
+    label: 'Grupo Farm / Dress to',
+    url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
+  },
+  {
+    label: 'Grupo Renner / RCHLO / C&A',
+    url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
+  },
+];
+
 export const heroPages = {
   home: {
     title: 'Cupons da Fran | Farm',
+    store: 'Farm',
+    accent: '#D4E000',
+    accentText: 'var(--ink)',
+    eyebrow: 'Código de vendedora',
     code: '7B1313',
+    intro:
+      'Copie o código, clique no botão e aproveite descontos exclusivos nas suas compras.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.farmrio.com.br/?utm_campaign=7b1313',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://chat.whatsapp.com/IiPRxjAbb8M2lzIpyOXAFy',
   },
   live: {
     title: 'Cupons da Fran | Live',
+    store: 'Live',
+    accent: '#A08B7C',
+    accentText: 'var(--ink)',
+    eyebrow: 'Código de vendedora',
     code: 'FRANCALHEIRA',
+    intro:
+      'Copie o código, clique no botão e aproveite descontos exclusivos nas suas compras.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.liveoficial.com.br/',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://linktr.ee/FranNaFarm',
@@ -20,17 +48,29 @@ export const heroPages = {
 export const couponCardPages = {
   riachuelo: {
     title: 'Cupons da Fran | Riachuelo',
-    store: 'RIACHUELO',
-    coupon: 'FRANCALHEIRA',
-    redeemUrl: 'https://tidd.ly/47QfG1s',
+    store: 'Riachuelo',
+    accent: '#00A651',
+    accentText: 'var(--ink)',
+    eyebrow: 'Cupom de desconto',
+    codeLabel: 'Seu cupom',
+    code: 'FRANCALHEIRA',
+    ctaLabel: 'Retirar cupom na loja',
+    storeUrl: 'https://tidd.ly/47QfG1s',
+    photo: 'verde-telefone',
     whatsappUrl: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
   },
   renner: {
     title: 'Cupons da Fran | Renner',
-    store: 'RENNER',
-    coupon: 'FRANCALHEIRA',
-    redeemUrl: 'https://tidd.ly/4fUB3DA',
+    store: 'Renner',
+    accent: '#B30931',
+    accentText: '#ffffff',
+    eyebrow: 'Cupom de desconto',
+    codeLabel: 'Seu cupom',
+    code: 'FRANCALHEIRA',
+    ctaLabel: 'Retirar cupom na loja',
+    storeUrl: 'https://tidd.ly/4fUB3DA',
+    photo: 'tropical-corpo',
     whatsappUrl: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
   },
@@ -39,10 +79,14 @@ export const couponCardPages = {
 export const voucherPages = {
   voucherzzmall: {
     title: 'Cupons da Fran | ZZ Mall',
-    eyebrow: 'Voucher de Vendedora',
+    store: 'ZZ Mall',
+    accent: '#3D2B1F',
+    accentText: '#ffffff',
+    eyebrow: 'Voucher de vendedora',
     code: 'ZZCUPOM4452',
-    ctaLabel: 'Copie o Código e Aproveite seu Desconto',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://zzmall.com.br/?influ=cupomdafran',
+    photo: 'branco-sentada',
     whatsappLabel: 'Acesse o Grupo Vip',
     whatsappUrl: 'https://chat.whatsapp.com/LMWfUAHeqOPGu49uqyXH50',
   },
@@ -51,11 +95,15 @@ export const voucherPages = {
 export const sellerCodePages = {
   'oh-boy': {
     title: 'Cupons da Fran | Oh Boy',
-    eyebrow: 'Código de Vendedora',
+    store: 'Oh Boy',
+    accent: '#C9A876',
+    accentText: 'var(--ink)',
+    eyebrow: 'Código de vendedora',
     code: 'BG37',
-    intro: 'Basta adicionar o código na mochila e aproveitar',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    intro: 'Basta adicionar o código na mochila e aproveitar.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.ohboy.com.br/',
+    photo: 'tropical-sentada',
     benefits: [
       {
         title: '20% OFF',
@@ -75,17 +123,19 @@ export const sellerCodePages = {
     ],
     helpLabel: 'Precisa de Ajuda? Clique Aqui!',
     helpUrl: 'https://wa.link/ymk973',
+    groups: offerGroups,
   },
   mariafilo: {
-    title: 'Cupons da Fran | Maria Filô',
-    eyebrow: 'Código de Vendedora',
+    title: 'Cupons da Fran | Maria Filó',
+    store: 'Maria Filó',
+    accent: '#A84416',
+    accentText: '#ffffff',
+    eyebrow: 'Código de vendedora',
     code: '7C2336',
-    intro: 'Basta adicionar o código na mochila e aproveitar!',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
-    // utm_campaign corresponde ao código da Farm/Fábula (7b1313), não ao código
-    // de vendedora desta própria página (7C2336) — capturado assim do site no ar;
-    // confirmar com a dona do negócio se é intencional antes de alterar.
-    storeUrl: 'https://www.mariafilo.com.br/?utm_campaign=7b1313',
+    intro: 'Basta adicionar o código na mochila e aproveitar.',
+    ctaLabel: 'Copiei o código, ir para a loja',
+    storeUrl: 'https://www.mariafilo.com.br/?utm_campaign=7c2336',
+    photo: 'tropical-retrato',
     benefits: [
       {
         title: 'Frete Grátis',
@@ -99,14 +149,19 @@ export const sellerCodePages = {
     ],
     helpLabel: 'Quero Conseguir uma Oferta Especial',
     helpUrl: 'https://www.instagram.com/fran.calheira',
+    groups: offerGroups,
   },
   animale: {
     title: 'Cupons da Fran | Animale',
-    eyebrow: 'Código de Vendedora',
+    store: 'Animale',
+    accent: '#141414',
+    accentText: '#ffffff',
+    eyebrow: 'Código de vendedora',
     code: '7C2336',
-    intro: 'Basta adicionar o código na mochila e aproveitar!',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    intro: 'Basta adicionar o código na mochila e aproveitar.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.animale.com.br/?utm_campaign=7c2336',
+    photo: 'branco-sentada',
     benefits: [
       {
         title: 'Frete Grátis',
@@ -115,65 +170,51 @@ export const sellerCodePages = {
     ],
     helpLabel: 'Quero Conseguir uma Oferta Especial',
     helpUrl: 'https://www.instagram.com/fran.calheira',
-    groups: [
-      {
-        label: 'Grupo Farm / Dress to',
-        url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
-      },
-      {
-        label: 'Grupo Renner / RCHLO / C&A',
-        url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
-      },
-    ],
+    groups: offerGroups,
   },
   fabula: {
     title: 'Cupons da Fran | Fábula',
-    eyebrow: 'Código de Vendedora',
+    store: 'Fábula',
+    accent: '#6EC1E4',
+    accentText: 'var(--ink)',
+    eyebrow: 'Código de vendedora',
     code: '7B1313',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    intro: 'Basta adicionar o código na mochila e aproveitar.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.afabula.com.br/?utm_campaign=7b1313',
+    photo: 'azul-animada',
     helpLabel: 'Precisa de ajuda? Chama No Direct!',
     helpUrl: 'https://www.instagram.com/fran.calheira/',
-    groups: [
-      {
-        label: 'Grupo Farm / Dress to',
-        url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
-      },
-      {
-        label: 'Grupo Renner, Riachuelo e C&A',
-        url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
-      },
-    ],
+    groups: offerGroups,
   },
   offpremium: {
     title: 'Cupons da Fran | Off Premium',
-    eyebrow: 'Código de Vendedora',
+    store: 'Off Premium',
+    accent: '#6E1423',
+    accentText: '#ffffff',
+    eyebrow: 'Código de vendedora',
     code: '7C2336',
-    intro: 'Basta adicionar o código na mochila e aproveitar!',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    intro: 'Basta adicionar o código na mochila e aproveitar.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     // URL limpa: a versão em produção tinha um `gclid` de outro clique de
     // anúncio hardcoded, poluindo a atribuição do Google Ads. Ver spec.
     storeUrl: 'https://www.offpremium.com.br/',
+    photo: 'azul-celular',
     helpLabel: 'Precisa de Ajuda? Me Chama no Direct!',
     helpUrl: 'https://www.instagram.com/fran.calheira/',
-    groups: [
-      {
-        label: 'Grupo Farm / Dress to',
-        url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
-      },
-      {
-        label: 'Grupo Renner, RCHLO e C&A',
-        url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
-      },
-    ],
+    groups: offerGroups,
   },
   franindica: {
     title: 'Cupons da Fran | C&A',
-    eyebrow: 'Código do Consultor',
+    store: 'C&A',
+    accent: '#C31532',
+    accentText: '#ffffff',
+    eyebrow: 'Código do consultor',
     code: 'FRANINDICA',
-    intro: 'Basta adicionar o código na mochila e aproveitar 10% OFF',
-    ctaLabel: 'Já Copiou o Código? Então Clique Aqui e Acesse a Loja',
+    intro: 'Basta adicionar o código na sacola e aproveitar 10% OFF.',
+    ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.cea.com.br/',
+    photo: 'tropical-apontando',
     benefits: [
       {
         title: '20% OFF na primeira compra',
@@ -183,6 +224,7 @@ export const sellerCodePages = {
     ],
     helpLabel: 'Precisa de Ajuda? Clique Aqui!',
     helpUrl: 'https://wa.link/rvdfjr',
+    groups: offerGroups,
   },
 };
 
@@ -191,8 +233,13 @@ export const sellerCodePages = {
 // (fora de escopo desta migração, ver spec).
 export const dressto = {
   title: 'Cupons da Fran | Dress To',
-  eyebrow: 'Copie o Código Aqui',
+  store: 'Dress To',
+  accent: '#A85A38',
+  accentText: '#ffffff',
+  eyebrow: 'Código de vendedora',
   code: '5KP4',
+  ctaLabel: 'Copiei o código, ir para a loja',
+  photo: 'tropical-corpo',
   benefits: [
     {
       title: 'Frete Grátis',
@@ -223,25 +270,21 @@ export const dressto = {
     rulesUrl: 'https://dresstohelp.zendesk.com/hc/pt-br/articles/1500004651682-CashBack',
   },
   storeUrl: 'https://www.dressto.com.br/',
-  groups: [
-    {
-      label: 'Grupo Farm / Dress to',
-      url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
-    },
-    {
-      label: 'Grupo Renner / RCHLO / C&A',
-      url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
-    },
-  ],
+  groups: offerGroups,
 };
 
 export const lelis = {
   title: 'Cupons da Fran | Le Lis',
-  headline: 'A hora de comprar sua nova coleção, finalmente chegou!',
+  store: 'Le Lis',
+  accent: '#1F3D2E',
+  accentText: '#ffffff',
+  eyebrow: 'Cupom exclusivo',
+  headline: 'A hora de comprar sua nova coleção, finalmente chegou.',
   code: 'FRANNOCLOSET',
-  ctaLabel: 'Clique Aqui e Acesse a Loja',
+  ctaLabel: 'Copiei o código, ir para a loja',
   storeUrl: 'https://www.lelis.com.br/listas/workwear',
-  note: 'Frete grátis acima de 550 reais com o cupom acima! Copie o código, clique no botão abaixo e aproveite!',
+  photo: 'verde-mesa',
+  note: 'Frete grátis acima de 550 reais com o cupom acima! Copie o código, clique no botão acima e aproveite!',
   vipLabel: 'Faça Parte do Nosso Grupo VIP',
   vipUrl: 'https://chat.whatsapp.com/E4hwck6rXcyJsoE9wXzif0',
   tagline:

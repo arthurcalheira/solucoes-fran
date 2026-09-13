@@ -1,4 +1,10 @@
 ---
+import Icon from './Icon.astro';
+
 const { label, url } = Astro.props;
 ---
-<p><a href={url}>{label}</a></p>
+<nav class="strip" aria-label="Precisa de ajuda">
+  <a class="strip__link" href={url}>
+    {label} <Icon name="external" size={15} />
+  </a>
+</nav>

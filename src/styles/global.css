@@ -1,0 +1,380 @@
+/* Cupons da Fran — estrutura compartilhada.
+   A estética é de cada marca: cores, fontes e botões vêm de styles/brands.css
+   (body[data-brand]) e a arte do topo vive em components/brands/*. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f6f5f3;
+  --ink: #1d1d1d;
+  --ink-soft: #5f5f5f;
+  --line: rgba(0, 0, 0, 0.12);
+  --accent: #1d1d1d;
+  --accent-ink: #ffffff;
+
+  --font-display: Georgia, serif;
+  --font-body: system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: none;
+  --display-tracking: -0.01em;
+
+  --btn-bg: var(--accent);
+  --btn-ink: var(--accent-ink);
+  --btn-border: 1px solid transparent;
+  --btn-radius: 0;
+  --btn-transform: none;
+  --btn-tracking: 0.02em;
+  --btn-weight: 600;
+  --card-radius: 0;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botão principal: a forma vem do tema da marca */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 1.75rem;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  border: var(--btn-border);
+  border-radius: var(--btn-radius);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: var(--btn-weight);
+  text-transform: var(--btn-transform);
+  letter-spacing: var(--btn-tracking);
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.cta .icon {
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    opacity: 0.88;
+  }
+
+  .cta:hover .icon {
+    transform: translateX(3px);
+  }
+}
+
+/* Assinatura da Fran: presente em todas as vitrines */
+/* min-height de 44px nos links de apoio: o alvo cresce sem mexer no desenho,
+   porque o conteúdo continua centrado na caixa maior. */
+.signed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.signed img {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.signed strong {
+  font-weight: 600;
+}
+
+/* ---------- Seções abaixo da vitrine ---------- */
+
+.section,
+.groups,
+.strip {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 0;
+}
+
+.section__title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  text-transform: var(--display-transform);
+  letter-spacing: var(--display-tracking);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.perks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.perks__item {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
+
+.perks__title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--perk-title, var(--ink));
+}
+
+.perks__desc {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.perks__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Grupos: a segunda ação da página, depois do código ----------
+   Bloco chapado na cor da marca para competir de igual com a vitrine.
+   --group-bg/--group-ink caem no accent da marca; brands.css só sobrescreve
+   onde o par do accent não passa em 4.5:1. */
+
+.groups__panel {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 1.75rem);
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  background: var(--group-bg, var(--accent));
+  color: var(--group-ink, var(--accent-ink));
+  border-radius: var(--card-radius);
+}
+
+.groups__intro {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.groups__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  text-transform: var(--display-transform);
+  letter-spacing: var(--display-tracking);
+  font-size: clamp(1.7rem, 4.2vw, 2.5rem);
+  line-height: 1.05;
+}
+
+/* sem opacity: o painel só tem uma tinta disponível, e rebaixá-la derrubava a
+   nota para 3.33 no Oh Boy e 3.85 no Live. A hierarquia já vem do tamanho. */
+.groups__note {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 0.95rem;
+}
+
+.groups__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.groups__list[data-count='2'] {
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.groups__item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 100%;
+  min-height: 4rem;
+  padding: 1.15rem 1.5rem;
+  background: var(--group-btn-bg, var(--group-ink, var(--accent-ink)));
+  color: var(--group-btn-ink, var(--group-bg, var(--accent)));
+  border-radius: var(--btn-radius);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.groups__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.groups__arrow {
+  transition: transform 180ms var(--ease-out);
+}
+
+.groups__item:active {
+  transform: scale(0.98);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.strip__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.strip__divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--line);
+}
+
+.strip__tagline {
+  margin: 0 auto;
+  max-width: 46ch;
+  color: var(--ink-soft);
+}
+
+.footer {
+  max-width: 64rem;
+  margin: 4rem auto 0;
+  padding: 1.5rem 1.5rem 2.5rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .groups__item:hover {
+    opacity: 0.9;
+  }
+
+  .groups__item:hover .groups__arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 30rem) {
+  .strip {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .strip__divider {
+    display: none;
+  }
+
+  .cta {
+    width: 100%;
+  }
+}
+
+/* Entrada da vitrine: só texto — foto é o LCP e não nasce invisível */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    animation: reveal-in 0.45s var(--ease-out) both;
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,17 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import VoucherSimple from '../components/VoucherSimple.astro';
+import ZZMallHero from '../components/brands/ZZMallHero.astro';
+import GroupsList from '../components/GroupsList.astro';
 import { voucherPages } from '../data/pages.mjs';
 
 const page = voucherPages.voucherzzmall;
 ---
-<Layout title={page.title}>
-  <VoucherSimple
-    eyebrow={page.eyebrow}
-    code={page.code}
-    ctaLabel={page.ctaLabel}
-    storeUrl={page.storeUrl}
-    whatsappLabel={page.whatsappLabel}
-    whatsappUrl={page.whatsappUrl}
+<Layout title={page.title} brand="zzmall">
+  <ZZMallHero page={page} />
+  <GroupsList
+    groups={[{ label: page.whatsappLabel, url: page.whatsappUrl }]}
+    heading="Entre no grupo de ofertas"
   />
 </Layout>

@@ -1,0 +1,26 @@
+---
+const { name, size = 18, class: className } = Astro.props;
+---
+{name === 'arrow' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
+    <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+{name === 'external' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
+    <path d="M8 6h10v10M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+{name === 'whatsapp' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
+    <path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.37A9.9 9.9 0 1 0 12.04 2Zm0 1.81a8.08 8.08 0 1 1-4.12 15.05l-.3-.18-3.11.81.83-3.02-.2-.31A8.08 8.08 0 0 1 12.04 3.8ZM8.85 8.1c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02s.87 2.34.99 2.5c.12.16 1.7 2.72 4.18 3.7 2.06.82 2.48.66 2.93.62.45-.04 1.45-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.72-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.77.96-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.96-1.21-.72-.65-1.21-1.45-1.35-1.69-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.33-.75-1.82-.2-.47-.4-.41-.55-.42h-.47Z" />
+  </svg>
+)}
+
+<style>
+  .icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+  }
+</style>

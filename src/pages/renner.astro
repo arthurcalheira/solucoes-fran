@@ -1,16 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import CouponCard from '../components/CouponCard.astro';
+import RennerHero from '../components/brands/RennerHero.astro';
+import GroupsList from '../components/GroupsList.astro';
+import SocialStrip from '../components/SocialStrip.astro';
 import { couponCardPages } from '../data/pages.mjs';
 
 const page = couponCardPages.renner;
 ---
-<Layout title={page.title}>
-  <CouponCard
-    store={page.store}
-    coupon={page.coupon}
-    redeemUrl={page.redeemUrl}
-    whatsappUrl={page.whatsappUrl}
-    instagramUrl={page.instagramUrl}
+<Layout title={page.title} brand="renner">
+  <RennerHero page={page} />
+  <GroupsList
+    groups={[{ label: 'Mais cupons no WhatsApp', url: page.whatsappUrl }]}
+    heading="Entre no grupo de ofertas"
   />
+  <SocialStrip instagramUrl={page.instagramUrl} instagramLabel="Instagram com as novidades" />
 </Layout>

@@ -1,17 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import LelisHero from '../components/brands/LelisHero.astro';
+import GroupsList from '../components/GroupsList.astro';
 import { lelis } from '../data/pages.mjs';
 ---
-<Layout title={lelis.title}>
-  <section>
-    <h1>{lelis.headline}</h1>
-    <h2>{lelis.code}</h2>
-    <a href={lelis.storeUrl}>{lelis.ctaLabel}</a>
-    <p>{lelis.note}</p>
-  </section>
+<Layout title={lelis.title} brand="lelis">
+  <LelisHero page={lelis} />
 
-  <section>
-    <p>{lelis.tagline}</p>
-    <a href={lelis.vipUrl}>{lelis.vipLabel}</a>
-  </section>
+  <div class="strip">
+    <p class="strip__tagline">{lelis.tagline}</p>
+  </div>
+
+  <GroupsList
+    groups={[{ label: lelis.vipLabel, url: lelis.vipUrl }]}
+    heading="Entre no grupo VIP"
+  />
 </Layout>

@@ -1,0 +1,28 @@
+---
+// Logos oficiais em SVG inline; `recolor` troca as cores fixas por currentColor.
+const { svg, label, recolor = false, class: className } = Astro.props;
+
+let markup = svg
+  .replace(/\sdata-logo-pick="1"/, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/^(<svg[^>]*?)\sclass="[^"]*"/, '$1')
+  .replace(/^(<svg[^>]*?)\sstyle="[^"]*"/, '$1');
+
+if (recolor) {
+  markup = markup.replace(/fill="(?!none)[^"]*"/g, 'fill="currentColor"');
+}
+---
+<span class:list={['logo', className]} role="img" aria-label={label} set:html={markup} />
+
+<style>
+  .logo {
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

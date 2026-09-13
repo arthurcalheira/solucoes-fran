@@ -1,13 +1,34 @@
 ---
-const { title } = Astro.props;
+import '../styles/global.css';
+import '../styles/brands.css';
+import { brandFonts } from '../data/brands.mjs';
+
+const { title, description, brand, canonical } = Astro.props;
 const GTM_ID = 'GTM-K7SLTP9D';
+const metaDescription =
+  description ?? 'Cupom de vendedora e código de desconto da Fran para suas lojas de moda favoritas.';
+const fonts = brandFonts[brand];
+// Absoluto assim que o domínio entrar em `site` no astro.config; até lá vai
+// relativo, que o Google também aceita. Páginas que duplicam conteúdo de outra
+// passam o caminho da versão oficial em `canonical`.
+const canonicalPath = canonical ?? Astro.url.pathname;
+const canonicalHref = Astro.site ? new URL(canonicalPath, Astro.site).href : canonicalPath;
 ---
 <!doctype html>
 <html lang="pt-br">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalHref} />
     <title>{title}</title>
+    {fonts && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
+      </>
+    )}
     <script is:inline define:vars={{ gtmId: GTM_ID }}>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
@@ -21,7 +42,7 @@ const GTM_ID = 'GTM-K7SLTP9D';
       })(window, document, 'script', 'dataLayer', gtmId);
     </script>
   </head>
-  <body>
+  <body data-brand={brand}>
     <noscript>
       <iframe
         src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
@@ -30,5 +51,10 @@ const GTM_ID = 'GTM-K7SLTP9D';
         style="display:none;visibility:hidden"></iframe>
     </noscript>
     <slot />
+
+    <footer class="footer">
+      <span>Cupons da Fran · códigos oficiais de vendedora</span>
+      <a href="https://www.instagram.com/fran.calheira">@fran.calheira</a>
+    </footer>
   </body>
 </html>

@@ -24,8 +24,8 @@ test('couponCardPages has riachuelo and renner with required fields', () => {
   for (const key of ['riachuelo', 'renner']) {
     const p = couponCardPages[key];
     assert.ok(p, `missing couponCardPages.${key}`);
-    assert.equal(p.coupon, 'FRANCALHEIRA');
-    assert.match(p.redeemUrl, /^https:\/\//);
+    assert.equal(p.code, 'FRANCALHEIRA');
+    assert.match(p.storeUrl, /^https:\/\//);
     assert.match(p.whatsappUrl, /^https:\/\/chat\.whatsapp\.com\//);
   }
 });
@@ -42,7 +42,7 @@ test('sellerCodePages covers all six seller-code stores', () => {
     assert.ok(p, `missing sellerCodePages.${key}`);
     assert.equal(typeof p.code, 'string');
     assert.match(p.storeUrl, /^https:\/\//);
-    assert.match(p.ctaLabel, /Loja/);
+    assert.match(p.ctaLabel, /loja/i);
   }
 });
 

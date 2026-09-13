@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import photo from '../../assets/brands/lelis.jpg';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="art" aria-hidden="true">
+    <Image src={photo} alt="" widths={[420, 637]} sizes="(max-width: 56rem) 100vw, 45vw" loading="eager" />
+  </div>
+
+  <div class="content" data-reveal>
+    <p class="wordmark" aria-label="Le Lis">LE LIS</p>
+    <p class="eyebrow">{page.eyebrow}</p>
+    <h1>{page.headline}</h1>
+    <CodeBox code={page.code} />
+    <a class="cta" href={page.storeUrl}>{page.ctaLabel} <Icon name="arrow" /></a>
+    <p class="note">{page.note}</p>
+    <Signed />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    min-height: min(90vh, 800px);
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .art {
+    background: #e9e0d2;
+  }
+
+  .art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 4rem clamp(1.5rem, 6vw, 6rem);
+    --code-bg: #ffffff;
+    --code-border: 1px solid #000000;
+    --code-radius: 0;
+    --code-tracking: 0.2em;
+    --code-weight: 700;
+    --copy-bg: #000000;
+    --copy-ink: #ffffff;
+    --copy-border: none;
+    --copy-radius: 0;
+    --copy-tracking: 0.14em;
+  }
+
+  /* Letreiro condensado de alto contraste, como o logo Le Lis */
+  .wordmark {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 4.2rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    transform: scaleX(0.7);
+    transform-origin: left center;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    line-height: 1.1;
+  }
+
+  .note {
+    margin: 0;
+    max-width: 44ch;
+    font-weight: 300;
+    font-size: 0.92rem;
+    color: #555555;
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .art {
+      height: 17rem;
+    }
+
+    .content {
+      gap: 1rem;
+      padding: 2rem 1.5rem 2rem;
+      /* FRANNOCLOSET tem 12 caracteres: cresce, mas com o tracking
+         reduzido para não estourar os 390px */
+      --code-size: 1.75rem;
+      --code-tracking: 0.1em;
+    }
+
+    .wordmark {
+      font-size: 2.6rem;
+    }
+  }
+</style>

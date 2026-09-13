@@ -1,13 +1,32 @@
 ---
-const { groups, heading = 'Entre nos GRUPOS DE OFERTAS!' } = Astro.props;
+import Icon from './Icon.astro';
+
+const {
+  groups,
+  heading = 'Entre nos grupos de ofertas',
+  note = 'Cupom novo, promoção relâmpago e queima de estoque: você fica sabendo antes.',
+} = Astro.props;
+
+// O glifo do WhatsApp só aparece quando o destino é mesmo WhatsApp — parte dos
+// grupos é agregador de links (Linktree), e prometer o canal errado quebra a confiança.
+const isWhatsapp = (url) => /chat\.whatsapp\.com|wa\.link|wa\.me/.test(url);
 ---
-<section>
-  <p>{heading}</p>
-  <p>Não perca nenhuma novidade das suas marcas favoritas!</p>
-  {groups.map((group) => (
-    <p>
-      {group.label}
-      <a href={group.url}>CLIQUE AQUI</a>
-    </p>
-  ))}
+<section class="groups">
+  <div class="groups__panel">
+    <div class="groups__intro">
+      <h2 class="groups__heading">{heading}</h2>
+      <p class="groups__note">{note}</p>
+    </div>
+    <ul class="groups__list" data-count={groups.length}>
+      {groups.map((group) => (
+        <li>
+          <a class="groups__item" href={group.url}>
+            {isWhatsapp(group.url) && <Icon name="whatsapp" size={22} />}
+            <span class="groups__label">{group.label}</span>
+            <Icon name="arrow" size={18} class="groups__arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>

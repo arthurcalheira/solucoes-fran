@@ -1,15 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import HeroStore from '../components/HeroStore.astro';
+import FarmHero from '../components/brands/FarmHero.astro';
+import GroupsList from '../components/GroupsList.astro';
+import SocialStrip from '../components/SocialStrip.astro';
 import { heroPages } from '../data/pages.mjs';
 
 const page = heroPages.home;
 ---
-<Layout title={page.title}>
-  <HeroStore
-    code={page.code}
-    storeUrl={page.storeUrl}
-    instagramUrl={page.instagramUrl}
-    whatsappUrl={page.whatsappUrl}
+<Layout title={page.title} brand="farm" canonical="/">
+  <FarmHero page={page} />
+  <GroupsList
+    groups={[{ label: 'Entrar no grupo VIP', url: page.whatsappUrl }]}
+    heading="Entre no grupo de ofertas"
   />
+  <SocialStrip instagramUrl={page.instagramUrl} />
 </Layout>

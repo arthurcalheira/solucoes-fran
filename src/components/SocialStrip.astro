@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+
+const {
+  instagramUrl,
+  instagramLabel = 'Seguir no Instagram',
+  whatsappUrl,
+  whatsappLabel = 'Entrar no grupo VIP',
+} = Astro.props;
+---
+<nav class="strip" aria-label="Continuar acompanhando">
+  {instagramUrl && (
+    <a class="strip__link" href={instagramUrl}>
+      {instagramLabel} <Icon name="external" size={15} />
+    </a>
+  )}
+  {instagramUrl && whatsappUrl && <span class="strip__divider" aria-hidden="true"></span>}
+  {whatsappUrl && (
+    <a class="strip__link" href={whatsappUrl}>
+      {whatsappLabel} <Icon name="external" size={15} />
+    </a>
+  )}
+</nav>

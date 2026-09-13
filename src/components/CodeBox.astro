@@ -1,0 +1,103 @@
+---
+import CopyScript from './CopyScript.astro';
+
+const { code, label = 'Seu código', class: className } = Astro.props;
+---
+<div class:list={['codebox', className]} data-copy-scope>
+  <span class="codebox__text">
+    <span class="codebox__label">{label}</span>
+    <span class="codebox__value">{code}</span>
+  </span>
+  <button class="codebox__copy" type="button" data-copy={code}>
+    <span data-copy-text>Copiar</span>
+  </button>
+  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+</div>
+
+<CopyScript />
+
+<style>
+  .codebox {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.8rem 0.8rem 0.8rem 1.25rem;
+    background: var(--code-bg, var(--surface));
+    color: var(--code-ink, var(--ink));
+    border: var(--code-border, 1px solid var(--line));
+    border-radius: var(--code-radius, var(--card-radius));
+    text-align: left;
+  }
+
+  .codebox__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* sem opacity, mesmo motivo do .groups__note: rebaixar a única tinta do bloco
+     derrubava o rótulo para 3.43 no Oh Boy e 4.08 na Farm. O tamanho e o peso
+     já separam o rótulo do código. */
+  .codebox__label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+
+  .codebox__value {
+    display: block;
+    margin-top: 0.1rem;
+    font-family: var(--code-font, var(--font-body));
+    font-size: var(--code-size, clamp(1.4rem, 3.2vw, 1.85rem));
+    font-weight: var(--code-weight, 600);
+    letter-spacing: var(--code-tracking, 0.06em);
+    line-height: 1.15;
+    font-variant-numeric: lining-nums tabular-nums;
+    word-break: break-word;
+  }
+
+  /* 2.75rem = 44px, o mínimo de alvo de toque: é o botão mais apertado
+     da página e ao mesmo tempo a ação principal dela */
+  .codebox__copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 6.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: var(--copy-transform, var(--btn-transform));
+    letter-spacing: var(--copy-tracking, 0.06em);
+    color: var(--copy-ink, var(--code-ink, var(--ink)));
+    background: var(--copy-bg, transparent);
+    border: var(--copy-border, 1px solid currentColor);
+    border-radius: var(--copy-radius, var(--btn-radius));
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-out),
+      opacity 140ms var(--ease-out);
+  }
+
+  .codebox__copy:active {
+    transform: scale(0.97);
+  }
+
+  .codebox__copy[data-copied='true'] {
+    opacity: 0.72;
+  }
+
+  @media (max-width: 30rem) {
+    .codebox {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1rem 1.1rem;
+    }
+  }
+</style>

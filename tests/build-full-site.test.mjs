@@ -27,3 +27,17 @@ test('all 14 routes exist and load GTM', () => {
     assert.match(html, /GTM-K7SLTP9D/, `${route} is missing the GTM tag`);
   }
 });
+
+test('every route shows the offer-group panel', () => {
+  for (const route of routes) {
+    const path = route === 'index' ? 'dist/index.html' : `dist/${route}/index.html`;
+    const html = readFileSync(path, 'utf8');
+    assert.match(html, /groups__panel/, `${route} is missing the offer-group panel`);
+  }
+});
+
+test('farm duplicates the home page and points its canonical at it', () => {
+  const html = readFileSync('dist/farm/index.html', 'utf8');
+  assert.match(html, /<link rel="canonical" href="https:\/\/cuponsdafran\.com\.br\/"/);
+  assert.match(readFileSync('dist/index.html', 'utf8'), /<link rel="canonical" href="https:\/\/cuponsdafran\.com\.br\/"/);
+});
