@@ -8,8 +8,5 @@ const page = voucherPages.voucherzzmall;
 ---
 <Layout title={page.title} brand="zzmall">
   <ZZMallHero page={page} />
-  <GroupsList
-    groups={[{ label: page.whatsappLabel, url: page.whatsappUrl }]}
-    heading="Entre no grupo de ofertas"
-  />
+  <GroupsList groups={page.groups} />
 </Layout>

@@ -11,8 +11,5 @@ import { lelis } from '../data/pages.mjs';
     <p class="strip__tagline">{lelis.tagline}</p>
   </div>
 
-  <GroupsList
-    groups={[{ label: lelis.vipLabel, url: lelis.vipUrl }]}
-    heading="Entre no grupo VIP"
-  />
+  <GroupsList groups={lelis.groups} />
 </Layout>

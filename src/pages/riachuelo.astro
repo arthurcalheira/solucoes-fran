@@ -9,9 +9,6 @@ const page = couponCardPages.riachuelo;
 ---
 <Layout title={page.title} brand="riachuelo">
   <RiachueloHero page={page} />
-  <GroupsList
-    groups={[{ label: 'Mais cupons no WhatsApp', url: page.whatsappUrl }]}
-    heading="Entre no grupo de ofertas"
-  />
+  <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} instagramLabel="Instagram com as novidades" />
 </Layout>

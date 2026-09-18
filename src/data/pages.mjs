@@ -1,6 +1,7 @@
 // src/data/pages.mjs
 
-// Os mesmos dois grupos valem para todas as páginas de código de vendedora.
+// Os mesmos dois grupos valem para todas as páginas do site — cada uma soma
+// os dois ao invés de mostrar só um.
 // Ficam numa constante só porque estavam copiados página a página e os rótulos
 // já tinham divergido em três versões diferentes para o mesmo link.
 const offerGroups = [
@@ -28,6 +29,7 @@ export const heroPages = {
     storeUrl: 'https://www.farmrio.com.br/?utm_campaign=7b1313',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://chat.whatsapp.com/IiPRxjAbb8M2lzIpyOXAFy',
+    groups: offerGroups,
   },
   live: {
     title: 'Cupons da Fran | Live',
@@ -42,6 +44,7 @@ export const heroPages = {
     storeUrl: 'https://www.liveoficial.com.br/',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://linktr.ee/FranNaFarm',
+    groups: offerGroups,
   },
 };
 
@@ -59,6 +62,7 @@ export const couponCardPages = {
     photo: 'verde-telefone',
     whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
+    groups: offerGroups,
   },
   renner: {
     title: 'Cupons da Fran | Renner',
@@ -73,6 +77,7 @@ export const couponCardPages = {
     photo: 'tropical-corpo',
     whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
+    groups: offerGroups,
   },
 };
 
@@ -89,6 +94,7 @@ export const voucherPages = {
     photo: 'branco-sentada',
     whatsappLabel: 'Acesse o Grupo Vip',
     whatsappUrl: 'https://chat.whatsapp.com/LMWfUAHeqOPGu49uqyXH50',
+    groups: offerGroups,
   },
 };
 
@@ -287,6 +293,7 @@ export const lelis = {
   note: 'Frete grátis acima de 550 reais com o cupom acima! Copie o código, clique no botão acima e aproveite!',
   vipLabel: 'Faça Parte do Nosso Grupo VIP',
   vipUrl: 'https://chat.whatsapp.com/E4hwck6rXcyJsoE9wXzif0',
+  groups: offerGroups,
   tagline:
     'As melhores marcas com os melhores preços você encontra aqui! Aproveite meu desconto exclusivo e adquira hoje mesmo seu mais novo look!',
 };

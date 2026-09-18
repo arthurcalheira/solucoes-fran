@@ -9,9 +9,6 @@ const page = heroPages.home;
 ---
 <Layout title={page.title} brand="farm">
   <FarmHero page={page} />
-  <GroupsList
-    groups={[{ label: 'Entrar no grupo VIP', url: page.whatsappUrl }]}
-    heading="Entre no grupo de ofertas"
-  />
+  <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} />
 </Layout>
