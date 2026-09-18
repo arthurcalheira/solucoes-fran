@@ -1,0 +1,171 @@
+# AGENTS.md
+
+Fonte única de instruções de projeto, lida nativamente pelo Codex. O Claude
+Code não lê `AGENTS.md` diretamente — `CLAUDE.md` neste repo é só a linha
+`@AGENTS.md`, que o importa via sintaxe oficial de import do Claude Code.
+Edite sempre este arquivo, nunca duplique conteúdo em `CLAUDE.md`.
+
+## Commands
+
+```bash
+npm test          # rebuilds (via pretest) then runs the full suite — always run this, never `node --test` alone
+npm run build     # astro build -> dist/
+npm run dev       # local dev server
+npm run preview   # serve the built dist/ locally
+```
+
+Run a single test file: `node --test tests/build-hero.test.mjs` (build `dist/` first with `npm run build`, since these tests read built HTML, not source).
+
+No lint/typecheck script is configured.
+
+## Architecture
+
+Static Astro site (no backend, no client framework) rebuilding 14 affiliate coupon
+landing pages — one per partner store — for `cuponsdafran.com.br`, migrated from a
+legacy Builderall Cheetah site. Real Google Ads traffic depends on this content.
+
+**All business data lives in one file: `src/data/pages.mjs`.** Coupon/seller codes,
+destination URLs, WhatsApp group links, and per-store brand accent colors are data,
+never hardcoded in a page or component. Six named exports group pages by which
+component family renders them: `heroPages`, `couponCardPages`, `voucherPages`,
+`sellerCodePages`, plus standalone `dressto` and `lelis` objects for the two pages
+with page-specific sections. When editing content, edit this file — the `.astro`
+files are thin composition only.
+
+**Per-brand art direction.** Each page has its own hero in `src/components/brands/`
+(`FarmHero`, `LiveHero`, … `LelisHero`), built from research of that store's official
+site: fonts, colors, button shapes and graphic devices. `/farm` is a content-identical
+alias of home (confirmed against the live Builderall site, not a mistake).
+- Theme tokens per brand: `body[data-brand]` blocks in `src/styles/brands.css`
+  (`Layout.astro` takes a `brand` prop); per-brand Google Fonts in `src/data/brands.mjs`.
+- Official logos in `src/assets/logos/`, campaign photos in `src/assets/brands/`
+  (brands authorize their use), Fran photos in `src/assets/fran/` — except
+  `src/assets/fran-hero.png` (the cutout used by `FarmHero` and `RennerHero`),
+  which lives directly under `src/assets/`, not in that folder.
+- Shared pieces: `CodeBox` (code + copy button, styled by `--code-*`/`--copy-*`
+  tokens), `CopyScript`, `Logo`, `Signed`, `BenefitList`, `GroupsList`, `HelpLink`,
+  `SocialStrip`, `Icon` — never use a raw Unicode arrow (→, ↗) for a control.
+
+`src/styles/global.css` is structural and brand-agnostic (`.cta`, `.perks`, `.groups`,
+`.strip`, `.section`). `Layout.astro` owns the `<head>`, font loading, and the Google
+Tag Manager snippet — the GTM ID is a single `GTM_ID` constant there; every page
+inherits it automatically and must not embed its own copy.
+
+**Design system record:** `.impeccable/surfaces/site.md` holds the committed direction
+contract ("Encarte de Loja" — Brazilian department-store promo-flyer visual world);
+`PRODUCT.md` holds product/business context (audience, positioning, constraints). Both
+are read by the Impeccable design skill on future design work in this repo — keep them
+current if the direction or product facts change.
+
+## Working with the data
+
+- Never change a code, URL, or the GTM ID without explicit instruction — these are
+  live business/ad-tracking values, not placeholders. A known flagged issue is
+  documented inline as a comment in `pages.mjs` (a cleaned `gclid` on `offpremium`) —
+  don't silently resolve or re-break it. The `mariafilo` UTM was confirmed by the
+  owner as `7c2336` (its own seller code).
+  A new page needing a small deviation is a plan-mandated pattern, not a bug.
+- Per-store `accent`/`accentText` pairs are real colors sampled from each partner
+  store's own live site, picked for ≥4.5:1 contrast against `--ink` or white. If you
+  add or change one, recompute contrast — don't eyeball it.
+- The coupon-code display color is always the site's own universal red
+  (`--red` / `--accent` default), independent of the per-store accent — that
+  distinction (site brand vs. partner-store brand, both visible at once) is
+  deliberate, not an inconsistency to unify.
+
+## Visual QA
+
+- Dev server: `npm run dev` binds the next free port — if a stale instance is
+  still running on an earlier port (e.g. 4321), it will keep serving old HTML.
+  Always check which port the *current* `npm run dev` process actually bound
+  before measuring or screenshotting; don't assume 4321.
+- Contrast must be computed (WCAG relative-luminance ratio), never eyeballed —
+  but a DOM-based check that walks `getComputedStyle(el).backgroundColor` up
+  the ancestor chain is blind to `background-image`/gradients/masks (no
+  `background-color` set), and falls back to a phantom white. That produces
+  false failures on gradient heroes (e.g. `MariaFiloHero`) and false passes
+  nowhere — but it means a low ratio on a gradient/image background must be
+  re-verified by sampling actual rendered pixels (e.g. screenshot with text
+  set `color: transparent`, then read the pixel behind each text box) before
+  treating it as a real defect.
+
+## This machine has 3.7GB RAM
+
+`astro build` runs out of memory (Rust-side OOM, not a V8 heap error) if a dev
+server or headless Chromium is still running when the build starts. Kill
+`chrome.exe` and any stale `npm run dev` process before running `npm run
+build`/`npm test`, and never run a build while a CDP/Chromium screenshot
+session is active in parallel — serialize them.
+
+## Re-cutting a Fran photo (chroma-key)
+
+If `fran-hero.png` (or a similar cutout) ever needs to be redone from a raw
+photo, color-distance keying (measuring how far each pixel's RGB is from a
+modeled background color, then treating that distance as alpha) is fragile
+here: downscaling with the default Lanczos kernel creates ringing at
+high-contrast edges (dark hair against a light studio wall) that reads as
+false partial-alpha, and even with `kernel: 'mitchell'` a solid halo band can
+remain from lens/chromatic-aberration fringing that no amount of alpha
+decontamination math resolves correctly — confirmed on this actual photo, not
+a hypothetical.
+
+What worked: build a strict **binary** mask (in/out, no partial alpha) off
+the color-distance threshold, keep only the **largest connected component**
+(flood fill, explicit stack to avoid recursion on a multi-megapixel image),
+**flood-fill from the frame border** to tell "outside" from "holes" and fill
+the holes, **erode** the mask a couple of passes to eat contaminated edge
+pixels, then apply a purely **geometric feather** — Gaussian blur of the 0/255
+mask only, never the color channels. Original pixel color is used as-is,
+because it was never blended with the background, so there's nothing to
+decontaminate. Gotcha: `sharp(...).blur()` on a raw buffer declared as 1
+channel silently returns 3 channels in its output — read
+`.raw().toBuffer({ resolveWithObject: true })` and index by `info.channels`,
+don't assume 1 byte/pixel, or the mask comes out striped.
+
+To swap in a new cutout without touching any `.astro`/CSS (which is tuned to
+the current photo's crop), reframe the new cutout by searching crop
+offsets/scale for the one that maximizes IoU (intersection-over-union)
+against the old asset's alpha silhouette at the target output resolution,
+then resize to the old asset's exact pixel dimensions before replacing the
+file.
+
+## Deploy & domain
+
+- Hospedagem: Vercel, projeto `cuponsdafran` (org/team `team_R4pxuD8D8bh7VP0ohOFsr5QN`,
+  ver `.vercel/project.json`). Deploy de produção: `vercel --prod --yes --scope fran-calheira`
+  a partir desta pasta — a CLI já está linkada ao projeto, não precisa reautenticar nem
+  recriar o projeto. O `--scope` é obrigatório: sem ele o deploy morre com `Not authorized`,
+  mesmo com `vercel whoami` e `vercel project ls` respondendo normalmente.
+- Não há remote git (`git remote -v` vazio) — o histórico é só local, deploy vai direto do
+  filesystem via Vercel CLI, não por push/CI.
+- Produção: `https://cuponsdafran.com.br` (e o alias `cuponsdafran.vercel.app`).
+  O DNS continua gerenciado no painel do Builderall (nameservers `ns5/ns6.l4dns.com`,
+  não os da Vercel): só o registro `@ A` aponta para `76.76.21.21`; `www` é CNAME
+  para o apex e a Vercel redireciona para ele. Os demais registros (MX, SPF, e-mail,
+  subdomínios antigos) seguem no Builderall. Certificado SSL cobre apex + `www`, com
+  renovação automática — mas a primeira emissão **não** aconteceu sozinha (a
+  tentativa automática falhou antes do DNS apontar e não houve retry); se um dia
+  precisar reemitir: `vercel certs issue cuponsdafran.com.br www.cuponsdafran.com.br
+  --scope fran-calheira`.
+
+## Testing pattern
+
+Every test file reads real built HTML out of `dist/` (via `node:fs`) and asserts on
+literal content — codes, URLs, GTM tag presence — never a mock or a rendered
+in-memory component. `tests/build-full-site.test.mjs` is the full-site regression net
+checking all 14 routes exist and carry the GTM tag; page-family tests
+(`build-hero.test.mjs`, `build-coupon-card.test.mjs`, etc.) check one family's shared
+component output across the pages that use it. `tests/pages-data.test.mjs` checks the
+data module directly, no build required.
+
+## Continuidade entre sessões e ferramentas
+
+- Este arquivo (`AGENTS.md`) é a fonte única de instruções de projeto.
+  `CLAUDE.md` é só `@AGENTS.md` — o Claude Code resolve esse import sozinho
+  (sintaxe oficial, ver `docs.anthropic.com/en/docs/claude-code/memory`), sem
+  precisar duplicar conteúdo nem manter dois arquivos em sincronia manual.
+- `STATE.md` é o handoff de sessão: antes de parar com trabalho pendente
+  relevante (não commitado, ou commitado mas com próximo passo não óbvio),
+  atualize esse arquivo com o que falta e por quê. Qualquer agente (Claude
+  Code ou Codex) começando uma sessão nova deve checar `STATE.md` e
+  `git status` antes de assumir que o repo está limpo.
