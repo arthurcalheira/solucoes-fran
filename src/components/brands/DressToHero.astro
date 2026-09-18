@@ -46,12 +46,21 @@ const { page } = Astro.props;
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: min(88vh, 800px);
+    min-height: min(70vh, 620px);
     background: #f7f2ea;
     color: #1a2548;
   }
 
+  .art {
+    position: relative;
+  }
+
+  /* fora do fluxo: enquanto a foto media a linha do grid ela dava 900px de
+     altura à coluna de texto, que centralizava o bloco no meio dessa altura —
+     daí o vão antes de "dress to". Agora quem define a altura é o conteúdo. */
   .art :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;

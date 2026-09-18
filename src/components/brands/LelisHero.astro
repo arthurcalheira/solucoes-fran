@@ -53,7 +53,11 @@ const { page } = Astro.props;
     --code-bg: #ffffff;
     --code-border: 1px solid #000000;
     --code-radius: 0;
-    --code-tracking: 0.2em;
+    /* FRANNOCLOSET tem 12 caracteres: o tamanho padrão do CodeBox
+       (clamp até 1.85rem) com tracking 0.2em estoura os 30rem da caixa
+       e quebra a palavra ao meio. Reduzido para caber numa linha só. */
+    --code-size: 1.55rem;
+    --code-tracking: 0.12em;
     --code-weight: 700;
     --copy-bg: #000000;
     --copy-ink: #ffffff;
