@@ -10,7 +10,7 @@ const offerGroups = [
   },
   {
     label: 'Grupo Renner / RCHLO / C&A',
-    url: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
+    url: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
   },
 ];
 
@@ -57,7 +57,7 @@ export const couponCardPages = {
     ctaLabel: 'Retirar cupom na loja',
     storeUrl: 'https://tidd.ly/47QfG1s',
     photo: 'verde-telefone',
-    whatsappUrl: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
+    whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
   },
   renner: {
@@ -71,7 +71,7 @@ export const couponCardPages = {
     ctaLabel: 'Retirar cupom na loja',
     storeUrl: 'https://tidd.ly/4fUB3DA',
     photo: 'tropical-corpo',
-    whatsappUrl: 'https://chat.whatsapp.com/BvwDGxSyny67OV0loLpS9p',
+    whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
   },
 };
