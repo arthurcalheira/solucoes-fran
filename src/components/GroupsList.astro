@@ -30,3 +30,18 @@ const isWhatsapp = (url) => /chat\.whatsapp\.com|wa\.link|wa\.me/.test(url);
     </ul>
   </div>
 </section>
+
+<script>
+  const panel = document.querySelector('.groups__panel');
+  if (panel && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in-view');
+          io.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.4 });
+    io.observe(panel);
+  }
+</script>
