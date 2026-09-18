@@ -1,14 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import Icon from '../Icon.astro';
-import CopyScript from '../CopyScript.astro';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
 import Signed from '../Signed.astro';
 import Logo from '../Logo.astro';
 import photo from '../../assets/brands/fabula.jpg';
 import logo from '../../assets/logos/fabula.svg?raw';
 
 const { page } = Astro.props;
-const letters = [...page.code];
 ---
 <section class="hero">
   <div class="art" aria-hidden="true">
@@ -21,22 +20,12 @@ const letters = [...page.code];
     <h1>desconto<br />de fábula</h1>
     <p class="intro">{page.intro}</p>
 
-    <div class="code" data-copy-scope>
-      <p class="letters" aria-label={`Código ${page.code}`}>
-        {letters.map((l) => <span aria-hidden="true">{l}</span>)}
-      </p>
-      <button class="copy" type="button" data-copy={page.code}>
-        <span data-copy-text>Copiar</span>
-      </button>
-      <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-    </div>
+    <CodeBox code={page.code} />
 
-    <a class="cta" href={page.storeUrl}>{page.ctaLabel} <Icon name="arrow" /></a>
+    <CtaRow page={page} />
     <Signed />
   </div>
 </section>
-
-<CopyScript />
 
 <style>
   .hero {
@@ -61,6 +50,18 @@ const letters = [...page.code];
     align-items: flex-start;
     gap: 1.2rem;
     padding: 4rem clamp(1.5rem, 4vw, 4rem);
+    --code-bg: transparent;
+    --code-ink: #efe4d2;
+    --code-border: 2px solid rgba(239, 228, 210, 0.6);
+    --code-size: clamp(1.8rem, 3.4vw, 2.3rem);
+    --code-tracking: 0.12em;
+    --copy-bg: transparent;
+    --copy-ink: #efe4d2;
+    --copy-border: 1.5px solid #efe4d2;
+    --copy-tracking: 0.2em;
+    /* par claro: o hero é roxo chapado, o verde escuro padrão não separaria */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
   }
 
   .logo-wrap {
@@ -95,53 +96,6 @@ const letters = [...page.code];
     font-size: 1.05rem;
   }
 
-  .code {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  /* Letras em círculos, como o "BAZAR" das vitrines Fábula */
-  .letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0;
-  }
-
-  .letters span {
-    display: grid;
-    place-items: center;
-    width: 3.1rem;
-    height: 3.1rem;
-    border: 2.5px solid #efe4d2;
-    border-radius: 50%;
-    font-size: 1.55rem;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  .copy {
-    min-width: 7rem;
-    padding: 0.75rem 1.2rem;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: #efe4d2;
-    background: transparent;
-    border: 1.5px solid #efe4d2;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: transform 140ms var(--ease-out);
-  }
-
-  .copy:active {
-    transform: scale(0.97);
-  }
-
   .content :global(.signed) {
     color: #efe4d2;
   }
@@ -162,14 +116,6 @@ const letters = [...page.code];
 
     h1 {
       font-size: 2.3rem;
-    }
-
-    /* os círculos são o código: ficam do tamanho que estavam enquanto o
-       título recua, para o código virar o maior elemento do bloco */
-    .letters span {
-      width: 2.7rem;
-      height: 2.7rem;
-      font-size: 1.3rem;
     }
   }
 </style>
