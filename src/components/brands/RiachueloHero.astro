@@ -69,6 +69,11 @@ const { page } = Astro.props;
     --copy-ink: #1f3a33;
     --copy-border: none;
     --copy-radius: 999px;
+    /* par claro: o --code-bg de alfa 0.07 sobre o verde do hero compõe #2d453e.
+       A vitrine é escura apesar da cor clara do token; com o verde padrão o
+       botão copiado caía para 1.70 contra ela. */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
     --btn-bg: #ece3d7;
     --btn-ink: #1f3a33;
   }

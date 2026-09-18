@@ -28,6 +28,13 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
+  /* Estado "copiado": par de cor medido em vez de opacity. Rebaixar a tinta
+     única do botão levava oh-boy a 4.04 e live a 3.05 — mesmo motivo pelo qual
+     o opacity já saiu de .groups__note e .codebox__label. Heroes de fundo
+     escuro sobrescrevem com o par claro. */
+  --copied-bg: #14713f;
+  --copied-ink: #ffffff;
+
   color-scheme: light;
 }
 
@@ -392,10 +399,8 @@ a {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .groups__item:hover {
-    opacity: 0.9;
-  }
-
+  /* sem opacity: o painel tem uma tinta só e rebaixá-la derrubava oh-boy para
+     3.95 e live para 4.39. O avanço da seta já sinaliza o hover. */
   .groups__item:hover .groups__arrow {
     transform: translateX(3px);
   }

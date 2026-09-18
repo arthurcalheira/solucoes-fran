@@ -1,5 +1,6 @@
 ---
 import CopyScript from './CopyScript.astro';
+import Icon from './Icon.astro';
 
 const { code, label = 'Seu código', class: className } = Astro.props;
 ---
@@ -9,6 +10,7 @@ const { code, label = 'Seu código', class: className } = Astro.props;
     <span class="codebox__value">{code}</span>
   </span>
   <button class="codebox__copy" type="button" data-copy={code}>
+    <Icon name="check" size={15} class="codebox__check" />
     <span data-copy-text>Copiar</span>
   </button>
   <span class="visually-hidden" aria-live="polite" data-copy-status></span>
@@ -66,8 +68,11 @@ const { code, label = 'Seu código', class: className } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.4rem;
     flex: 0 0 auto;
-    min-width: 6.75rem;
+    /* larga o bastante para caber "Copiado!" + check sem crescer: a troca de
+       estado não pode empurrar o layout da vitrine */
+    min-width: 9rem;
     min-height: 2.75rem;
     padding: 0.65rem 1rem;
     font-family: var(--font-body);
@@ -82,7 +87,8 @@ const { code, label = 'Seu código', class: className } = Astro.props;
     cursor: pointer;
     transition:
       transform 140ms var(--ease-out),
-      opacity 140ms var(--ease-out);
+      background-color 140ms var(--ease-out),
+      color 140ms var(--ease-out);
   }
 
   .codebox__copy:active {
@@ -90,7 +96,34 @@ const { code, label = 'Seu código', class: className } = Astro.props;
   }
 
   .codebox__copy[data-copied='true'] {
-    opacity: 0.72;
+    background: var(--copied-bg);
+    color: var(--copied-ink);
+  }
+
+  .codebox__check {
+    display: none;
+  }
+
+  .codebox__copy[data-copied='true'] .codebox__check {
+    display: inline-block;
+  }
+
+  /* o blur funde os dois rótulos: sem ele a troca lê como dois objetos
+     trocando de lugar, não como um estado virando o outro */
+  .codebox__copy[data-copied='true'] .codebox__check,
+  .codebox__copy[data-copied='true'] [data-copy-text] {
+    animation: copy-swap 240ms var(--ease-out);
+  }
+
+  @keyframes copy-swap {
+    from {
+      filter: blur(2px);
+      opacity: 0.55;
+    }
+    to {
+      filter: blur(0);
+      opacity: 1;
+    }
   }
 
   @media (max-width: 30rem) {
