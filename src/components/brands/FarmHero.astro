@@ -184,7 +184,21 @@ const { page } = Astro.props;
     /* A arte vira faixa. Em 27rem ela sozinha comia 432px dos 844 da tela e
        jogava o botão Copiar para 905px — a ação principal nascia invisível. */
     .art {
-      height: 17rem;
+      height: 20rem;
+    }
+
+    /* a foto passa a ser medida pela altura da faixa. Com largura de 76% ela
+       renderizava 360px dentro de uma faixa de 272px e, ancorada em bottom,
+       decepava a cabeça da Fran — sobrava do queixo para baixo. */
+    .art__fran {
+      width: auto;
+      height: 94%;
+      transform: translateX(-50%);
+    }
+
+    .art__fran :global(img) {
+      width: auto;
+      height: 100%;
     }
 
     .content {
