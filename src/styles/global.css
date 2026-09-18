@@ -429,8 +429,10 @@ a {
 
 /* Entrada da vitrine: só texto — foto é o LCP e não nasce invisível */
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    animation: reveal-in 0.45s var(--ease-out) both;
+  /* o código e o CTA ficam fora da entrada: quem chega por anúncio decide em
+     segundos e a ação principal não pode nascer invisível. */
+  [data-reveal] > :not(.codebox):not(.code):not(.cta) {
+    animation: reveal-in 0.3s var(--ease-out) both;
   }
 }
 
@@ -441,6 +443,20 @@ a {
   }
   to {
     opacity: 1;
+    transform: none;
+  }
+}
+
+/* Movimento decorativo sai; o retorno de toque (scale no :active) fica, porque
+   é resposta direta à ação e não movimento ambiente. */
+@media (prefers-reduced-motion: reduce) {
+  .cta .icon,
+  .groups__arrow {
+    transition: none;
+  }
+
+  .cta:hover .icon,
+  .groups__item:hover .groups__arrow {
     transform: none;
   }
 }
