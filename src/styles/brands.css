@@ -169,9 +169,12 @@ body[data-brand='animale'] {
   --display-weight: 400;
   --display-transform: uppercase;
   --display-tracking: 0.04em;
-  --btn-bg: transparent;
-  --btn-ink: #ffffff;
-  --btn-border: 1px solid #ffffff;
+  /* Chapado: com o botão do grupo vazado ao lado, um primário também vazado
+     virava o gêmeo dele — e o vazado é que é a ação secundária. Branco sobre
+     a vitrine preta dá 21 de separação e 21 de tinta preta dentro do botão. */
+  --btn-bg: #ffffff;
+  --btn-ink: #000000;
+  --btn-border: none;
   --btn-radius: 0;
   --btn-transform: uppercase;
   --btn-tracking: 0.08em;

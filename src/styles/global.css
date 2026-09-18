@@ -115,6 +115,30 @@ a {
   }
 }
 
+/* As duas ações principais lado a lado. O contrato de direção pede o botão do
+   grupo logo depois do código, não no rodapé — era a única ação com peso de
+   bloco que a visitante só encontrava rolando a página inteira. */
+.cta-row {
+  /* grade e não flex-wrap: metade das marcas põe uppercase + letter-spacing no
+     CTA, e aí os dois rótulos somam mais de 900px numa coluna de ~560px úteis.
+     Com flex isso quebrava a linha em 12 das 14 vitrines. Duas colunas iguais
+     mantêm os botões lado a lado e deixam o rótulo quebrar dentro do botão. */
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 36rem;
+}
+
+/* Vazado na tinta corrente: herda a cor que cada vitrine já tem medida contra o
+   próprio fundo, então nenhuma marca precisa de um par de cor novo. Onde o CTA
+   principal já é vazado os tokens abaixo dão peso próprio ao botão do grupo. */
+.cta--groups {
+  background: var(--groupcta-bg, transparent);
+  color: var(--groupcta-ink, currentColor);
+  border: var(--groupcta-border, 1.5px solid currentColor);
+}
+
 /* Assinatura da Fran: presente em todas as vitrines */
 /* min-height de 44px nos links de apoio: o alvo cresce sem mexer no desenho,
    porque o conteúdo continua centrado na caixa maior. */
@@ -354,6 +378,12 @@ a {
 
   .strip__divider {
     display: none;
+  }
+
+  /* no telefone as duas colunas dariam ~165px cada, e metade das marcas usa
+     uppercase com letter-spacing: o rótulo quebraria em quatro linhas. Empilha. */
+  .cta-row {
+    grid-template-columns: 1fr;
   }
 
   .cta {

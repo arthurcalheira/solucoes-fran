@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import Icon from '../Icon.astro';
+import CtaRow from '../CtaRow.astro';
 import CodeBox from '../CodeBox.astro';
 import Signed from '../Signed.astro';
 import Logo from '../Logo.astro';
@@ -27,7 +27,7 @@ const { page } = Astro.props;
     <h1>cupom da fran</h1>
     <p class="intro">{page.benefits[0].description}</p>
     <CodeBox code={page.code} />
-    <a class="cta" href={page.storeUrl}>{page.ctaLabel} <Icon name="arrow" /></a>
+    <CtaRow page={page} />
     <Signed />
   </div>
 </section>

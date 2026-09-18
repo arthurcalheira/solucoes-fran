@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import Icon from '../Icon.astro';
+import CtaRow from '../CtaRow.astro';
 import CodeBox from '../CodeBox.astro';
 import Signed from '../Signed.astro';
 import colagem from '../../assets/brands/renner-colagem.jpg';
@@ -31,7 +31,7 @@ const { page } = Astro.props;
     <h1>cupom da fran</h1>
     <p class="sub">confira seu desconto exclusivo na renner</p>
     <CodeBox code={page.code} label={page.codeLabel} class="band" />
-    <a class="cta" href={page.storeUrl}>{page.ctaLabel} <Icon name="arrow" /></a>
+    <CtaRow page={page} />
     <Signed />
   </div>
 </section>
@@ -104,9 +104,13 @@ const { page } = Astro.props;
     align-items: flex-start;
     gap: 1.2rem;
     padding: 2rem clamp(0.5rem, 3vw, 3rem);
-    --btn-bg: #ffffff;
-    --btn-ink: #2a2a2a;
-    --btn-border: 1px solid #2a2a2a;
+    /* Sólido escuro, o mesmo tom da faixa do cupom logo acima. O branco de antes
+       dava 1.07 contra a vitrine #efeeec: com o botão do grupo vazado ao lado,
+       os dois viravam a mesma caixa de contorno escuro e o primário sumia.
+       Assim o par fica 12.31 contra a vitrine e 14.17 de tinta no botão. */
+    --btn-bg: #2b2b2b;
+    --btn-ink: #ffffff;
+    --btn-border: none;
   }
 
   .logo {
