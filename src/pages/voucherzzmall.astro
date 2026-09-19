@@ -6,7 +6,7 @@ import { voucherPages } from '../data/pages.mjs';
 
 const page = voucherPages.voucherzzmall;
 ---
-<Layout title={page.title} brand="zzmall">
+<Layout slug="voucherzzmall" page={page} brand="zzmall">
   <ZZMallHero page={page} />
   <GroupsList groups={page.groups} />
 </Layout>

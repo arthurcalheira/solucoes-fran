@@ -17,7 +17,6 @@ const offerGroups = [
 
 export const heroPages = {
   home: {
-    title: 'Cupons da Fran | Farm',
     store: 'Farm',
     accent: '#D4E000',
     accentText: 'var(--ink)',
@@ -32,7 +31,6 @@ export const heroPages = {
     groups: offerGroups,
   },
   live: {
-    title: 'Cupons da Fran | Live',
     store: 'Live',
     accent: '#A08B7C',
     accentText: 'var(--ink)',
@@ -50,7 +48,6 @@ export const heroPages = {
 
 export const couponCardPages = {
   riachuelo: {
-    title: 'Cupons da Fran | Riachuelo',
     store: 'Riachuelo',
     accent: '#00A651',
     accentText: 'var(--ink)',
@@ -65,7 +62,6 @@ export const couponCardPages = {
     groups: offerGroups,
   },
   renner: {
-    title: 'Cupons da Fran | Renner',
     store: 'Renner',
     accent: '#B30931',
     accentText: '#ffffff',
@@ -83,7 +79,6 @@ export const couponCardPages = {
 
 export const voucherPages = {
   voucherzzmall: {
-    title: 'Cupons da Fran | ZZ Mall',
     store: 'ZZ Mall',
     accent: '#3D2B1F',
     accentText: '#ffffff',
@@ -100,7 +95,6 @@ export const voucherPages = {
 
 export const sellerCodePages = {
   'oh-boy': {
-    title: 'Cupons da Fran | Oh Boy',
     store: 'Oh Boy',
     accent: '#C9A876',
     accentText: 'var(--ink)',
@@ -132,7 +126,6 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   mariafilo: {
-    title: 'Cupons da Fran | Maria Filó',
     store: 'Maria Filó',
     accent: '#A84416',
     accentText: '#ffffff',
@@ -158,7 +151,6 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   animale: {
-    title: 'Cupons da Fran | Animale',
     store: 'Animale',
     accent: '#141414',
     accentText: '#ffffff',
@@ -179,7 +171,6 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   fabula: {
-    title: 'Cupons da Fran | Fábula',
     store: 'Fábula',
     accent: '#6EC1E4',
     accentText: 'var(--ink)',
@@ -194,7 +185,6 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   offpremium: {
-    title: 'Cupons da Fran | Off Premium',
     store: 'Off Premium',
     accent: '#6E1423',
     accentText: '#ffffff',
@@ -211,7 +201,6 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   franindica: {
-    title: 'Cupons da Fran | C&A',
     store: 'C&A',
     accent: '#C31532',
     accentText: '#ffffff',
@@ -238,7 +227,6 @@ export const sellerCodePages = {
 // pode estar desatualizada — revisar com o usuário na fase de melhorias
 // (fora de escopo desta migração, ver spec).
 export const dressto = {
-  title: 'Cupons da Fran | Dress To',
   store: 'Dress To',
   accent: '#A85A38',
   accentText: '#ffffff',
@@ -280,7 +268,6 @@ export const dressto = {
 };
 
 export const lelis = {
-  title: 'Cupons da Fran | Le Lis',
   store: 'Le Lis',
   accent: '#1F3D2E',
   accentText: '#ffffff',
@@ -290,6 +277,9 @@ export const lelis = {
   ctaLabel: 'Copiei o código, ir para a loja',
   storeUrl: 'https://www.lelis.com.br/listas/workwear',
   photo: 'verde-mesa',
+  benefits: [
+    { title: 'Frete grátis', description: 'Em compras acima de 550 reais, usando o cupom da Fran' },
+  ],
   note: 'Frete grátis acima de 550 reais com o cupom acima! Copie o código, clique no botão acima e aproveite!',
   vipLabel: 'Faça Parte do Nosso Grupo VIP',
   vipUrl: 'https://chat.whatsapp.com/E4hwck6rXcyJsoE9wXzif0',

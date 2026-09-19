@@ -9,5 +9,5 @@ test('home page includes the GTM container', () => {
 
 test('home page has a real title', () => {
   const html = readFileSync('dist/index.html', 'utf8');
-  assert.match(html, /<title>Cupons da Fran \| Farm<\/title>/);
+  assert.match(html, /<title>Cupom Farm da Fran: código 7B1313 \| Cupons da Fran<\/title>/);
 });

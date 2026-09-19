@@ -1,18 +1,47 @@
 ---
 import '../styles/global.css';
 import '../styles/brands.css';
+import AboutStore from '../components/AboutStore.astro';
 import { brandFonts } from '../data/brands.mjs';
+import {
+  SITE_NAME,
+  INSTAGRAM_URL,
+  metaTitle,
+  metaDescription as buildDescription,
+  buildAbout,
+} from '../data/seo.mjs';
 
-const { title, description, brand, canonical } = Astro.props;
+const { slug, page, brand, canonical } = Astro.props;
 const GTM_ID = 'GTM-K7SLTP9D';
-const metaDescription =
-  description ?? 'Cupom de vendedora e código de desconto da Fran para suas lojas de moda favoritas.';
+const title = metaTitle(page);
+const metaDescription = buildDescription(page);
+const about = buildAbout(slug, page);
 const fonts = brandFonts[brand];
-// Absoluto assim que o domínio entrar em `site` no astro.config; até lá vai
-// relativo, que o Google também aceita. Páginas que duplicam conteúdo de outra
-// passam o caminho da versão oficial em `canonical`.
-const canonicalPath = canonical ?? Astro.url.pathname;
-const canonicalHref = Astro.site ? new URL(canonicalPath, Astro.site).href : canonicalPath;
+// Páginas que duplicam conteúdo de outra passam o caminho da versão oficial em
+// `canonical`. Sem barra final: a Vercel (`trailingSlash: false`) redireciona
+// /loja/ para /loja, e canonical apontando para um redirect é sinal ruim.
+const rawPath = canonical ?? Astro.url.pathname;
+const canonicalPath = rawPath.length > 1 ? rawPath.replace(/\/$/, '') : rawPath;
+const canonicalHref = new URL(canonicalPath, Astro.site).href;
+const siteUrl = new URL('/', Astro.site).href;
+
+const website = { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: siteUrl, name: SITE_NAME, inLanguage: 'pt-BR', publisher: { '@id': `${siteUrl}#fran` } };
+const person = { '@type': 'Person', '@id': `${siteUrl}#fran`, name: 'Fran Calheira', alternateName: '@fran.calheira', url: INSTAGRAM_URL, sameAs: [INSTAGRAM_URL] };
+const webpage = { '@type': 'WebPage', '@id': `${canonicalHref}#webpage`, url: canonicalHref, name: title, description: metaDescription, inLanguage: 'pt-BR', isPartOf: { '@id': `${siteUrl}#website` } };
+const graph = [website, person, webpage];
+if (canonicalPath !== '/') {
+  webpage.breadcrumb = { '@id': `${canonicalHref}#breadcrumb` };
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalHref}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE_NAME, item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: `Cupom ${page.store}`, item: canonicalHref },
+    ],
+  });
+}
+// `<` escapado para o JSON nunca fechar a tag <script> por engano.
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="pt-br">
@@ -22,6 +51,14 @@ const canonicalHref = Astro.site ? new URL(canonicalPath, Astro.site).href : can
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonicalHref} />
     <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={jsonLd} />
     {fonts && (
       <>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,6 +88,8 @@ const canonicalHref = Astro.site ? new URL(canonicalPath, Astro.site).href : can
         style="display:none;visibility:hidden"></iframe>
     </noscript>
     <slot />
+
+    <AboutStore about={about} />
 
     <footer class="footer">
       <span>Cupons da Fran · códigos oficiais de vendedora</span>

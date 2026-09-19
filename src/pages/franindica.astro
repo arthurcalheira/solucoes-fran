@@ -8,7 +8,7 @@ import { sellerCodePages } from '../data/pages.mjs';
 
 const page = sellerCodePages.franindica;
 ---
-<Layout title={page.title} brand="cea">
+<Layout slug="franindica" page={page} brand="cea">
   <CeaHero page={page} />
   <BenefitList benefits={page.benefits} />
   <HelpLink label={page.helpLabel} url={page.helpUrl} />

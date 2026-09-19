@@ -1,0 +1,62 @@
+---
+// Texto de apoio abaixo da vitrine: responde em linguagem direta o que a
+// visitante (e buscadores/IAs) perguntam sobre o código. Fica no fim da página
+// para não empurrar o código e o botão para fora da primeira tela.
+const { about } = Astro.props;
+---
+<section class="section about" aria-labelledby="sobre-titulo">
+  <h2 class="section__title" id="sobre-titulo">{about.heading}</h2>
+  <p class="about__lead">{about.lead}</p>
+  <ol class="about__steps">
+    {about.steps.map((step) => <li>{step}</li>)}
+  </ol>
+  <div class="about__faq">
+    {about.faq.map((item) => (
+      <div class="about__item">
+        <h3 class="about__q">{item.q}</h3>
+        <p class="about__a">{item.a}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-bottom: 1rem;
+  }
+
+  .about > * {
+    max-width: 46rem;
+  }
+
+  .about__lead {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+  }
+
+  .about__steps {
+    margin: 0 0 2rem;
+    padding-left: 1.4rem;
+  }
+
+  .about__steps li {
+    margin-bottom: 0.35rem;
+  }
+
+  .about__item {
+    margin-bottom: 1.25rem;
+  }
+
+  .about__q {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .about__a {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+</style>

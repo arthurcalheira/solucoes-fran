@@ -46,6 +46,16 @@ alias of home (confirmed against the live Builderall site, not a mistake).
   tokens), `CopyScript`, `Logo`, `Signed`, `BenefitList`, `GroupsList`, `HelpLink`,
   `SocialStrip`, `Icon` — never use a raw Unicode arrow (→, ↗) for a control.
 
+**SEO copy is derived, not typed.** `src/data/seo.mjs` builds each page's `<title>`,
+meta description and the "Como usar…" section (`AboutStore.astro`, rendered by
+`Layout.astro`) from `pages.mjs` — store, code and benefits are never duplicated there,
+so changing a code updates title, text and JSON-LD together. `Layout.astro` also emits
+Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList) and takes
+`slug` + `page` props instead of a title. Canonicals have no trailing slash (Vercel is
+`trailingSlash: false` and 308-redirects the slashed URL). `src/pages/sitemap.xml.js`
+and `public/robots.txt` are the crawl files; `/farm` is left out of the sitemap because
+it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
+
 `src/styles/global.css` is structural and brand-agnostic (`.cta`, `.perks`, `.groups`,
 `.strip`, `.section`). `Layout.astro` owns the `<head>`, font loading, and the Google
 Tag Manager snippet — the GTM ID is a single `GTM_ID` constant there; every page

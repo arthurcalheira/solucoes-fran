@@ -7,7 +7,7 @@ import { couponCardPages } from '../data/pages.mjs';
 
 const page = couponCardPages.renner;
 ---
-<Layout title={page.title} brand="renner">
+<Layout slug="renner" page={page} brand="renner">
   <RennerHero page={page} />
   <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} instagramLabel="Instagram com as novidades" />

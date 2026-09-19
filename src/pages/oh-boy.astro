@@ -8,7 +8,7 @@ import { sellerCodePages } from '../data/pages.mjs';
 
 const page = sellerCodePages['oh-boy'];
 ---
-<Layout title={page.title} brand="ohboy">
+<Layout slug="oh-boy" page={page} brand="ohboy">
   <OhBoyHero page={page} />
   <BenefitList benefits={page.benefits} />
   <HelpLink label={page.helpLabel} url={page.helpUrl} />

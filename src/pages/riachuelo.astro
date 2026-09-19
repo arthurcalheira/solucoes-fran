@@ -7,7 +7,7 @@ import { couponCardPages } from '../data/pages.mjs';
 
 const page = couponCardPages.riachuelo;
 ---
-<Layout title={page.title} brand="riachuelo">
+<Layout slug="riachuelo" page={page} brand="riachuelo">
   <RiachueloHero page={page} />
   <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} instagramLabel="Instagram com as novidades" />

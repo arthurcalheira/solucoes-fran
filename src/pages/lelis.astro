@@ -4,7 +4,7 @@ import LelisHero from '../components/brands/LelisHero.astro';
 import GroupsList from '../components/GroupsList.astro';
 import { lelis } from '../data/pages.mjs';
 ---
-<Layout title={lelis.title} brand="lelis">
+<Layout slug="lelis" page={lelis} brand="lelis">
   <LelisHero page={lelis} />
 
   <div class="strip">

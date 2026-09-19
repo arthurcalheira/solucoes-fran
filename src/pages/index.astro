@@ -7,7 +7,7 @@ import { heroPages } from '../data/pages.mjs';
 
 const page = heroPages.home;
 ---
-<Layout title={page.title} brand="farm">
+<Layout slug="home" page={page} brand="farm">
   <FarmHero page={page} />
   <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} />

@@ -5,7 +5,7 @@ import GroupsList from '../components/GroupsList.astro';
 import Icon from '../components/Icon.astro';
 import { dressto } from '../data/pages.mjs';
 ---
-<Layout title={dressto.title} brand="dressto">
+<Layout slug="dressto" page={dressto} brand="dressto">
   <DressToHero page={dressto} />
 
   <section class="section">
