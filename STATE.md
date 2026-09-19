@@ -11,27 +11,36 @@ Rode `git status` e `git diff --stat`. O resumo abaixo foi tirado em
 2026-09-18 e fica velho rápido — trate como ponto de partida, não como
 verdade atual.
 
-## Estado em 2026-09-18
+## Estado em 2026-09-19
 
-- Todo o trabalho pendente desde 2026-09-13 foi commitado, separado em
-  commits por mudança lógica (dois grupos em todas as páginas, botão do grupo
-  ao lado do CTA, pulso nos botões de grupo, feedback do Copiar, Fábula no
-  CodeBox compartilhado, passes da Farm, correções de layout, movimento).
-  Árvore limpa. Os testes (26/26) passaram sobre o estado final; os commits
-  intermediários não foram buildados um a um.
+- SEO/GEO (opção B, etapa 1 + texto de apoio) **commitado e em produção**
+  (2026-09-19, commits `f588f9c` e `20b4e90`): título/descrição únicos, OG,
+  JSON-LD, seção "Como usar…" (`seo.mjs` + `AboutStore.astro`), canonical sem
+  barra final, `sitemap.xml`, `robots.txt`. Verificado no ar: 13 URLs no
+  sitemap, GTM e links de loja idênticos ao antes. Frases de comissão/afiliada
+  e "Fran Calheira · 160 mil seguidores" confirmadas pelo usuário.
+  Decisões: sem `llms.txt` (Google diz que não ajuda), sem schema `FAQPage`
+  (rich result aposentado), sem H1 novo (arte dos heros intocada), sem
+  `og:image` nem "atualizado em" (faltam imagem e data verificada).
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
-- O link do "Grupo Renner / RCHLO / C&A" mudou de `BvwDGxSyny67OV0loLpS9p`
-  para `DypCI516GQh92YMIlphNNH` numa sessão anterior (já em produção). Não há
-  registro de onde veio a instrução — se o grupo antigo ainda for o certo,
-  reverter em `src/data/pages.mjs`.
+- O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
+  confirmado pelo usuário em 2026-09-18 como o correto.
 
 ## Próximo passo
 
-1. Subdomínios antigos do Builderall (`farm.cuponsdafran.com.br`,
-   `fabula.cuponsdafran.com.br`, `animale`, `mariafilo`, `ohboy`,
-   `offpremium` — ainda apontando pra "CDN baseada na geolocalização" do
-   Builderall) ficaram órfãos. Decidir com o usuário se apaga esses registros
-   DNS ou deixa (o site novo usa paths `/farm`, `/fabula`, não subdomínios).
-   Se algum anúncio antigo ainda aponta pra subdomínio, apagar quebra o
-   anúncio — checar antes.
+1. SEO, próximas etapas: verificar o domínio no Search Console (manual, login
+   do usuário) e enviar `https://cuponsdafran.com.br/sitemap.xml`; definir uma
+   imagem 1200×630 para `og:image`; coletar desconto médio e validade real de
+   cada código para "atualizado em" e números no texto. O plugin `claude-seo`
+   está com runtime não pronto (`/seo setup` resolve). Snapshot do estado
+   anterior de produção em `_scratch/prod-antes/` (gitignored) para comparar.
+2. Usuário decidiu (2026-09-18) apagar os 6 subdomínios antigos do
+   Builderall: `farm`, `fabula`, `animale`, `mariafilo`, `ohboy`,
+   `offpremium` (.cuponsdafran.com.br). Todos `A → 137.131.215.227` e já
+   quebrados (certificado vencido). Sem registro curinga. A remoção é manual
+   no painel `dns.builderall.com/app/domains` (exige login, sem API). **Não**
+   mexer em: `@ A 76.76.21.21`, `www` (CNAME → apex), MX `mail01.l4email.com`,
+   TXT SPF, e os CNAMEs `mail`/`webmail`/`smtp`/`pop`/`imap`. Depois de
+   apagados, confirmar NXDOMAIN (`dns.google/resolve?name=farm.cuponsdafran.com.br`
+   → `Status: 3`) e que apex, `www` e MX seguem respondendo.
