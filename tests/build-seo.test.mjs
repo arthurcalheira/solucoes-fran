@@ -54,3 +54,19 @@ test('every page has a how-to section that states its own code and store', () =>
     assert.ok((section.match(/<h3/g) ?? []).length >= 3, `${slug}: FAQ too short`);
   }
 });
+
+test('sitemap lists every canonical page once and leaves out the /farm alias', () => {
+  const xml = readFileSync('dist/sitemap.xml', 'utf8');
+  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, pageEntries.length);
+  assert.equal(new Set(locs).size, locs.length);
+  assert.ok(!locs.includes(`${SITE}/farm`));
+  for (const [slug] of pageEntries) assert.ok(locs.includes(new URL(routeFor(slug), SITE).href), slug);
+});
+
+test('robots.txt allows crawling and points at the sitemap', () => {
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  assert.match(robots, /User-agent: \*\s+Allow: \//);
+  assert.match(robots, new RegExp(`Sitemap: ${SITE}/sitemap.xml`));
+  assert.ok(!/Disallow:\s*\//.test(robots));
+});
