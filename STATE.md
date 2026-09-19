@@ -29,8 +29,8 @@ verdade atual.
 
 ## Próximo passo
 
-1. SEO, próximas etapas: verificar o domínio no Search Console (manual, login
-   do usuário) e enviar `https://cuponsdafran.com.br/sitemap.xml`; definir uma
+1. SEO, próximas etapas: Search Console já verificado (DNS TXT, propriedade de
+   domínio) e sitemap enviado com a URL completa em 2026-09-19; definir uma
    imagem 1200×630 para `og:image`; coletar desconto médio e validade real de
    cada código para "atualizado em" e números no texto. O plugin `claude-seo`
    está com runtime não pronto (`/seo setup` resolve). Snapshot do estado
