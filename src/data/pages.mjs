@@ -295,12 +295,14 @@ export const sellerCodePages = {
         // Era "NOVOMINHA, 20% acima de R$99". O cupom de primeira compra da C&A
         // hoje é PRIMEIRA, 10% no site e 20% no app (conferido no cea.com.br
         // em 2026-09-19); o mínimo de R$99 não aparece mais.
+        // A primeira frase diz de quem é o cupom: o herói afirma que a Fran não
+        // tem cupom nesta loja, e sem isso a página se contradizia.
         title: 'Até 20% OFF na primeira compra',
         description:
-          'Use o cupom PRIMEIRA: 10% de desconto no site e 20% no app da C&A. *Não acumula com outras promoções.',
+          'Esse cupom é da própria C&A, não é o meu: PRIMEIRA dá 10% de desconto no site e 20% no app. Vale junto com o meu link. *Não acumula com outras promoções.',
       },
     ],
-    helpLabel: 'Precisa de Ajuda? Clique Aqui!',
+    helpLabel: 'Tirar uma dúvida no WhatsApp',
     helpUrl: 'https://wa.link/rvdfjr',
     groups: offerGroups,
   },

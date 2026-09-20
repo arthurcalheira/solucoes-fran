@@ -7,10 +7,13 @@
 // para que a hierarquia obrigatória da vitrine não mude de página para página.
 import BenefitTag from './BenefitTag.astro';
 
-const { label = 'Como funciona', title, note, benefit, class: className } = Astro.props;
+// Sem rótulo em caixa alta acima do título: no CodeBox ele funciona porque o
+// que vem embaixo é um valor (o código), e aqui o que vem embaixo é uma frase —
+// aí ele vira etiqueta decorativa em cima de um título, que é o que a régua de
+// acabamento proíbe. O título carrega sozinho o que o bloco é.
+const { title, note, benefit, class: className } = Astro.props;
 ---
 <div class:list={['linkbox', className]}>
-  <span class="linkbox__label">{label}</span>
   <p class="linkbox__title">{title}</p>
   {note && <p class="linkbox__note">{note}</p>}
 </div>
@@ -28,18 +31,8 @@ const { label = 'Como funciona', title, note, benefit, class: className } = Astr
     text-align: left;
   }
 
-  /* mesmo rótulo do CodeBox: sem opacity, o tamanho e o peso é que separam */
-  .linkbox__label {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 0.66rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-  }
-
   .linkbox__title {
-    margin: 0.35rem 0 0;
+    margin: 0;
     font-family: var(--font-body);
     font-size: var(--link-size, clamp(1.25rem, 2.6vw, 1.6rem));
     font-weight: 800;

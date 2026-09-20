@@ -14,7 +14,6 @@ const { page } = Astro.props;
     <Logo svg={logo} label="C&A" class="brand-logo" />
     <h1>a Fran<br />indica</h1>
     <LinkBox
-      label={page.eyebrow}
       title={page.linkTitle}
       note={page.intro}
       benefit={page.highlight}
@@ -89,6 +88,18 @@ const { page } = Astro.props;
     --code-ink: #232c6e;
     --code-border: 1.5px dashed #232c6e;
     --link-radius: 22px;
+  }
+
+  /* O painel branco é estreito por desenho: a curva orgânica come a metade
+     direita, e duas colunas sobram ~200px cada. Nessa largura os dois rótulos
+     quebravam dentro da pílula e os botões ficavam de tamanhos diferentes.
+     Empilhados, cabem numa linha e ficam iguais. */
+  .content :global(.cta-row) {
+    grid-template-columns: 1fr;
+  }
+
+  .content :global(.cta) {
+    width: 100%;
   }
 
   .art {

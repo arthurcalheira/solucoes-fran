@@ -4,17 +4,16 @@ import { readFileSync } from 'node:fs';
 import { hubCards, hubExamples, hubTopics, hubShortcuts, hubOrder, matchHub, HUB_ROUTE } from '../src/data/hub.mjs';
 import { pageEntries } from '../src/data/seo.mjs';
 
-const html = readFileSync('dist/cupons/index.html', 'utf8');
+// O cartão cola "R$" ao número e "frete" a "grátis" com espaço sem quebra, para
+// a oferta não rachar no meio no celular. Normaliza antes de comparar.
+const html = readFileSync('dist/cupons/index.html', 'utf8').replace(/ /g, ' ');
 const esc = (text) => text.replace(/&/g, '&amp;');
 const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
 test('the hub shows every store with its benefit and its code', () => {
   for (const card of hubCards) {
     assert.ok(html.includes(esc(card.store)), `${card.slug}: loja ausente do hub`);
-    assert.ok(
-      html.includes(esc(card.highlight).replace(/R\$ /g, 'R$ ')),
-      `${card.slug}: benefício ausente`,
-    );
+    assert.ok(html.includes(esc(card.highlight)), `${card.slug}: benefício ausente`);
     if (card.code) assert.ok(html.includes(card.code), `${card.slug}: código ausente`);
     // Cartão liga para a página da loja, não direto para a loja: é lá que
     // mora o botão de copiar, e é lá que o GTM mede a conversão.
@@ -82,6 +81,21 @@ test('the assistant only ever recommends stores that are on the shelf', () => {
     }
   }
   for (const cut of hubShortcuts) assert.match(cut.target, /^#/, 'atalho tem que apontar para a própria página');
+});
+
+test('the assistant never announces a coupon for the store that has none', () => {
+  // A resposta aparece logo acima do cartão da C&A, que diz "sem cupom". Uma
+  // frase do assistente prometendo cupom ali contradiz a própria prateleira —
+  // foi exatamente o que aconteceu com "primeira compra".
+  for (const topic of hubTopics) {
+    if (!topic.slugs.includes('franindica')) continue;
+    assert.doesNotMatch(
+      topic.answer,
+      /cupom/i,
+      `"${topic.words[0]}": a frase promete cupom e cita a C&A, que não tem`,
+    );
+  }
+  assert.equal(matchHub('primeira compra').picked[0], 'dressto');
 });
 
 test('every suggestion chip actually returns an answer', () => {

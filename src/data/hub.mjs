@@ -73,7 +73,9 @@ export const hubTopics = [
   topic(['barat*', 'econom*', 'em conta', 'promo*', 'liquida*', 'gastar pouco', 'pouco dinheiro'], ['riachuelo', 'renner', 'franindica'], 'Melhor custo-benefício:'),
   topic(['frete', 'frete gratis'], ['live', 'dressto'], 'Com frete grátis pelo meu código:'),
   topic(['cashback', 'dinheiro de volta'], ['live', 'dressto'], 'Com cashback:'),
-  topic(['primeira compra', 'primeira vez', 'nunca comprei'], ['franindica', 'dressto'], 'Cupom de primeira compra:'),
+  // Dress To primeiro: é ela que tem cupom de boas-vindas. Na C&A o benefício
+  // é da própria loja, então a frase não pode chamar isso de "cupom meu".
+  topic(['primeira compra', 'primeira vez', 'nunca comprei'], ['dressto', 'franindica'], 'Primeira compra rende desconto extra:'),
   topic(['aniversario', 'niver'], ['dressto'], 'No mês do aniversário tem 15% extra na'),
   topic(['presente*', 'presentear'], ['home', 'dressto'], 'Para presentear:'),
   topic(['maior desconto', 'mais desconto', 'melhor cupom', 'maior cupom'], ['renner', 'home'], 'Os maiores descontos de hoje:'),
