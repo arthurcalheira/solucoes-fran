@@ -4,12 +4,25 @@ Reescrito a cada handoff. Não acumula histórico.
 
 ## Onde o trabalho está (2026-09-20)
 
-Entregue, testado e commitado: hub `/cupons`, reativação da C&A por link e
-correção do link geral da Renner. **Falta só o deploy de produção** se o commit
-final não tiver sido publicado — confira com `vercel ls --scope fran-calheira`.
+Entregue, testado, commitado e no ar: hub `/cupons`, reativação da C&A por link
+e correção do link geral da Renner. Três commits: `06265bd` (código), `c69eba3`
+(documentação), `6f1c649` (correções da revisão de acabamento).
 
-`npm test` → 54 testes, 0 falhas. Detector do Impeccable → 0 achados.
+`npm test` → 55 testes, 0 falhas. Detector do Impeccable → 0 achados.
 Contraste medido em `/cupons` e `/franindica` → 0 pares abaixo do mínimo.
+
+A revisão de acabamento do Impeccable voltou com `disposition: fix` e 8 itens;
+todos os 8 foram aplicados, reconferidos por captura e publicados. Três eram de
+veracidade, não de estética: a página da C&A afirmava "não tem cupom" no herói e
+"use o cupom PRIMEIRA" mais abaixo sem dizer de quem era cada um; o assistente
+respondia "Cupom de primeira compra: C&A e Dress To" logo acima do cartão que
+diz "sem cupom"; e o rótulo em caixa alta do `LinkBox` era kicker. Há teste de
+regressão para os dois primeiros.
+
+Uma recomendação da revisão foi recusada com motivo declarado: estender a
+remoção do rótulo em caixa alta para `.perks__title`. Ali o rótulo é o título do
+próprio cartão (a descrição é o corpo), não uma etiqueta acima de um título — e
+mudar isso mexeria nas 13 páginas de loja. Fica como decisão separada.
 
 ## O que mudou nesta sessão
 
