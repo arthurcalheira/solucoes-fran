@@ -20,10 +20,14 @@ No lint/typecheck script is configured.
 
 ## Architecture
 
-Static Astro site (no backend, no client framework) rebuilding 14 affiliate coupon
-landing pages (12 active since 2026-09-20 — `mariafilo` and `franindica` are deactivated:
-`inactive: true` in the data, page renamed `_*.astro`, redirected in `vercel.json`) — one per partner store — for `cuponsdafran.com.br`, migrated from a
-legacy Builderall Cheetah site. Real Google Ads traffic depends on this content.
+Static Astro site (no backend, no client framework): 13 affiliate coupon landing pages,
+one per partner store, plus `/cupons`, the hub that goes in the Instagram bio — for
+`cuponsdafran.com.br`, migrated from a legacy Builderall Cheetah site. Real Google Ads
+traffic depends on this content.
+
+Only `mariafilo` is deactivated (`inactive: true` in the data, page renamed `_*.astro`,
+redirected in `vercel.json`). `franindica` (C&A) was deactivated on 2026-09-20 and
+reactivated the same day with a different mechanism — see **The C&A exception** below.
 
 **All business data lives in one file: `src/data/pages.mjs`.** Coupon/seller codes,
 destination URLs, WhatsApp group links, and per-store brand accent colors are data,
@@ -47,12 +51,47 @@ alias of home (confirmed against the live Builderall site, not a mistake).
   tokens), `CopyScript`, `Logo`, `Signed`, `BenefitList`, `GroupsList`, `HelpLink`,
   `SocialStrip`, `Icon` — never use a raw Unicode arrow (→, ↗) for a control.
 
+**The C&A exception (`linkOnly`).** The FRANINDICA coupon stopped working; the
+partnership is now a parameterised Minha C&A link (`?lcea=` is the consultant id).
+`franindica` therefore has **no `code`** and carries `linkOnly: true` instead — it is
+the one page in the site that has nothing to copy. Anything that reads `page.code` has
+to branch on that flag: `metaTitle`/`metaDescription`/`buildAbout` in `seo.mjs`, the OG
+card in `gen-og.mjs` (says "Desconto", not "Cupom"), `CeaHero` (renders `LinkBox`
+instead of `CodeBox`) and `Signed` (takes a `label`, because the default signature
+promises a code). `tests/build-franindica.test.mjs` fails if a copy button, the dead
+code, or "Copiei o código" comes back. Putting `code` back is the owner's call.
+
+**The hub (`/cupons`).** `src/data/hub.mjs` + `src/components/hub/`. It lists six of the
+thirteen stores — Farm, Dress To, Live, Riachuelo, C&A, Renner — and that list is the
+owner's curation (2026-09-20), not "all active pages"; adding or removing one is her
+call. Each card wears the store's own `--accent`/`--accent-ink` through a `[data-plate]`
+block in `brands.css`, duplicated from the brand blocks on purpose (inheriting the whole
+block would drag the brand's typography in); `tests/build-hub.test.mjs` compares the two
+sides so they can't drift. The hub is also the site's internal index: every store page
+links to it from the footer, which until now was the site's biggest SEO/AI-search gap —
+nothing linked to anything.
+
+The hub's search assistant is **deterministic on purpose**. `matchHub()` in `hub.mjs`
+matches the typed text against a vocabulary of topics and returns which stores to
+surface plus the sentence to show; it runs in the browser with no network and no cost.
+The owner asked for "AI support 24/7" — what the behaviour needs is routing over six
+stores, and a text generator on a site with live paid traffic could invent a coupon
+code, the one thing PRODUCT.md marks inviolable. It lives in the data module, not in the
+component, so the tests exercise the exact function the visitor's phone runs.
+
+**The site's own colour.** `body[data-brand='hub']` is the first place the site commits
+to a colour that is not a partner's: `#d91e36`, the red the favicon already ships. Farm's
+`#ecfb00` survives on the hub only as the h1 marker and as Farm's own plate. Store pages
+are unchanged — the coupon code still renders in each brand's `--ink`.
+
 **SEO copy is derived, not typed.** `src/data/seo.mjs` builds each page's `<title>`,
 meta description and the "Como usar…" section (`AboutStore.astro`, rendered by
 `Layout.astro`) from `pages.mjs` — store, code and benefits are never duplicated there,
 so changing a code updates title, text and JSON-LD together. `Layout.astro` also emits
-Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList) and takes
-`slug` + `page` props instead of a title. Canonicals have no trailing slash (Vercel is
+Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList, plus an
+ItemList of the six stores on the hub) and takes `slug` + `page` props instead of a
+title. `pageEntries` is the store pages; `siteEntries` adds the hub and is what the
+sitemap and the `<head>` checks walk. Canonicals have no trailing slash (Vercel is
 `trailingSlash: false` and 308-redirects the slashed URL). `src/pages/sitemap.xml.js`
 and `public/robots.txt` are the crawl files; `/farm` is left out of the sitemap because
 it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
@@ -64,7 +103,8 @@ it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
 details — edit both together. The tag costs ~60px, and the site's rule is that the code
 and the main button stay in the first screen, so the mobile hero photo gives that
 space back (`.art` heights in each `*Hero.astro`, measured at 390x844). Before adding
-anything else above the fold, re-measure; on 2026-09-20 all 11 active pages kept the button on screen.
+anything else above the fold, re-measure; on 2026-09-20 all 12 store pages kept the button on screen (the C&A `LinkBox`
+replaces the code box at the same height; its `.art` went to 12.5rem like its peers).
 `UPDATED` in `seo.mjs` is the "atualizado em" date shown on every page and in the schema
 (`dateModified`): bump it by hand when the owner re-confirms the codes.
 
@@ -86,8 +126,10 @@ Tag Manager snippet — the GTM ID is a single `GTM_ID` constant there; every pa
 inherits it automatically and must not embed its own copy.
 
 **Design system record:** `.impeccable/surfaces/site.md` holds the committed direction
-contract ("Vitrine Emprestada" — each page wears its partner store's own art direction and the
-Fran signs underneath; v1 "Encarte de Loja" was never built);
+contract for the store pages ("Vitrine Emprestada" — each page wears its partner store's
+own art direction and the Fran signs underneath; v1 "Encarte de Loja" was never built);
+`.impeccable/surfaces/hub.md` holds the hub's ("Corredor de Vitrines" — the same heritage
+seen from outside: six shop plates in a row, signed by a person);
 `PRODUCT.md` holds product/business context (audience, positioning, constraints). Both
 are read by the Impeccable design skill on future design work in this repo — keep them
 current if the direction or product facts change.
@@ -104,12 +146,12 @@ current if the direction or product facts change.
   store's own live site, picked for ≥4.5:1 contrast against `--ink` or white. If you
   add or change one, recompute contrast — don't eyeball it.
 - The coupon code renders in the brand's own `--ink` (`CodeBox` falls back to it;
-  no page sets `--code-ink`). There is no `--red` token in `src/` — an earlier
-  version of this file described a "universal red" for the code that was never
-  built. The only place that red survives is the v1 history in
-  `.impeccable/surfaces/site.md` (`#D91E36`), which is where the favicon takes it
-  from. If a site-wide signature color is ever wanted, it needs deciding, not
-  documenting as if it existed.
+  no page sets `--code-ink`). There has never been a "universal red" for the code,
+  and there still isn't — an early version of this file described one that was
+  never built. What *does* exist now is a site signature colour, decided on
+  2026-09-20 and scoped to the one page that wears no partner brand: `#d91e36` in
+  `body[data-brand='hub']`, the same red the favicon and the v1 history in
+  `.impeccable/surfaces/site.md` carry. Store pages are untouched by it.
 
 ## Visual QA
 
@@ -191,7 +233,7 @@ file.
 Every test file reads real built HTML out of `dist/` (via `node:fs`) and asserts on
 literal content — codes, URLs, GTM tag presence — never a mock or a rendered
 in-memory component. `tests/build-full-site.test.mjs` is the full-site regression net
-checking all 12 active routes exist and carry the GTM tag; page-family tests
+checking all 14 active routes exist and carry the GTM tag; page-family tests
 (`build-hero.test.mjs`, `build-coupon-card.test.mjs`, etc.) check one family's shared
 component output across the pages that use it. `tests/pages-data.test.mjs` checks the
 data module directly, no build required.

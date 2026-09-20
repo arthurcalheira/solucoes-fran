@@ -1,92 +1,64 @@
-# STATE.md
+# STATE.md — handoff
 
-Handoff de sessão — o que uma sessão nova (Claude Code ou Codex) precisa saber
-antes de continuar. Não é histórico permanente: reescreva as seções abaixo a
-cada handoff, não acumule entradas antigas. Git (`git log`) já é o registro
-histórico; isto é só o estado vivo agora.
+Reescrito a cada handoff. Não acumula histórico.
 
-## Antes de fazer qualquer coisa
+## Onde o trabalho está (2026-09-20)
 
-Rode `git status` e `git diff --stat`. O resumo abaixo foi tirado em
-2026-09-18 e fica velho rápido — trate como ponto de partida, não como
-verdade atual.
+Entregue, testado e commitado: hub `/cupons`, reativação da C&A por link e
+correção do link geral da Renner. **Falta só o deploy de produção** se o commit
+final não tiver sido publicado — confira com `vercel ls --scope fran-calheira`.
 
-## Estado em 2026-09-19
+`npm test` → 54 testes, 0 falhas. Detector do Impeccable → 0 achados.
+Contraste medido em `/cupons` e `/franindica` → 0 pares abaixo do mínimo.
 
-- SEO/GEO (opção B, etapa 1 + texto de apoio) **commitado e em produção**
-  (2026-09-19, commits `f588f9c` e `20b4e90`): título/descrição únicos, OG,
-  JSON-LD, seção "Como usar…" (`seo.mjs` + `AboutStore.astro`), canonical sem
-  barra final, `sitemap.xml`, `robots.txt`. Verificado no ar: 13 URLs no
-  sitemap, GTM e links de loja idênticos ao antes. Frases de comissão/afiliada
-  e "Fran Calheira · 160 mil seguidores" confirmadas pelo usuário.
-  `og:image` por loja (`public/og/*.jpg`, gerado por `scripts/gen-og.mjs`) no ar
-  desde 2026-09-19. Decisões: sem `llms.txt` (Google diz que não ajuda), sem
-  schema `FAQPage` (rich result aposentado), sem H1 novo (arte dos heros
-  intocada), sem "atualizado em" (falta data verificada dos códigos).
-- Favicons (`public/favicon.*`, `apple-touch-icon.png`, via
-  `scripts/gen-favicon.mjs`) no ar desde 2026-09-19 — antes não havia nenhum e
-  `/favicon.ico` dava 404.
-- Auditoria de contraste por renderização (CDP/Edge, 430px, todas as 13 rotas):
-  **nenhuma falha real**. O par branco-sobre-coral do Animale que eu havia
-  sinalizado não é pintado em lugar nenhum (`--group-ink: #000000` e
-  `--btn-bg/--btn-ink` já cobrem os dois usos) — alarme falso meu. As 7 falhas
-  do Maria Filó são o falso positivo de fundo em gradiente já documentado no
-  `AGENTS.md`; por pixel renderizado dão 5.48 a 14.57.
-- Varredura das promoções públicas das 13 lojas (WebFetch nos domínios das
-  próprias lojas — **nunca** nos links `tidd.ly`, que são de afiliada e um
-  clique sujaria a atribuição). Três divergências corrigidas e no ar em
-  2026-09-19: Oh Boy 10% com AME -> 15% de cashback; C&A `NOVOMINHA` ->
-  `PRIMEIRA` (10% site / 20% app, sem mínimo); Dress To `APP15` ->
-  `BEMVINDA15`. O bazar 50% da Dress To foi confirmado e ficou.
-  `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To) não aparecem no site das lojas,
-  mas a dona confirmou em 2026-09-20 que funcionam. Riachuelo e Animale deram timeout/página
-  vazia (SPA) e não foram lidos; as páginas deles não afirmam promoção
-  pública, então não há risco aberto.
-- Benefícios dos códigos de vendedora informados pela dona em 2026-09-20 e
-  **no ar** (commits `bd3efec`, `42868fc`): Farm 10% >= R$399; Riachuelo 10%
-  >= R$99; Renner 15%; ZZ Mall 10%; Live 10% + frete grátis + cashback; Dress
-  To 10% (entrou em `specialDiscounts`, porque o herói só renderiza
-  `benefits[0]`); Oh Boy frete grátis R$280 -> R$450. Farm/Live/Riachuelo/
-  Renner/ZZ Mall ganharam `BenefitList`. Le Lis "continua valendo" (sem
-  mudança). Testes: benefício não pode citar código de outra loja; todo
-  benefício precisa aparecer no corpo da página, não só no FAQ.
-- Atualização da dona em 2026-09-20, **no ar** (`d20340b`, `0c5e63f`): Animale
-  15% + frete grátis; Fábula 10% + frete grátis acima de R$198; Off Premium
-  10%; Dress To frete grátis acima de R$400. **Maria Filó e C&A desativadas**:
-  `inactive: true` nos dados, páginas renomeadas `_mariafilo.astro` /
-  `_franindica.astro`, `/mariafilo` e `/franindica` redirecionam (307,
-  temporário) para a home, fora do sitemap. Reativar: ver comentário em
-  `pages.mjs`. Todas as páginas mostram "Atualizado em 20/09/2026" (constante
-  `UPDATED` em `seo.mjs`, **à mão**) e `dateModified` no schema.
-- Benefício do código agora **no herói**, colado no código (`highlight` em
-  `pages.mjs` -> `CodeBox`). Custou ~60px, então a foto do topo encolheu no
-  celular; medido a 390x844, o botão principal fica na tela em 11 de 11.
-  Ao mexer no topo das páginas, re-medir (script de medição em `_scratch/`
-  é local, gitignored; a regra e os números estão no `AGENTS.md`).
-  Contraste renderizado: 0 falhas em todas as rotas (Live corrigido).
-- `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To) **confirmados pela dona em
-  2026-09-20**: funcionam. A data "atualizado em 20/09/2026" cobre todas as
-  lojas ativas.
-- **Em aberto:** **campanhas do Google Ads** que apontem para `/mariafilo` ou `/franindica`
-  agora caem na home (Farm): precisam ser pausadas ou reapontadas por ela.
-- `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
-  Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
-- O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
-  confirmado pelo usuário em 2026-09-18 como o correto.
+## O que mudou nesta sessão
 
-## Próximo passo
+1. **`/cupons` — o hub da bio do Instagram.** Seis lojas (Farm, Dress To, Live,
+   Riachuelo, C&A, Renner), os dois grupos de ofertas e um assistente de busca.
+   Dados em `src/data/hub.mjs`, componentes em `src/components/hub/`, tokens em
+   `body[data-brand='hub']`. Direção registrada em `.impeccable/surfaces/hub.md`.
+   - A lista de seis é **curadoria da dona**, não "todas as ativas". As outras
+     seis páginas continuam no ar e no sitemap, só não aparecem no hub.
+   - O assistente (`matchHub`) é determinístico e roda no navegador. Ver o
+     porquê em AGENTS.md e a decisão pendente abaixo.
+2. **C&A reativada com outro mecanismo.** O cupom FRANINDICA não funciona mais;
+   a parceria é o link `https://minhacea.cea.com.br/?lcea=NDk1MjZfYmUxMDU2`.
+   `franindica` perdeu o campo `code` e ganhou `linkOnly: true`. A página não
+   oferece nada para copiar — `CeaHero` usa `LinkBox` no lugar do `CodeBox`, e a
+   assinatura diz "Indicação da", não "Código indicado pela".
+   Redirect de `/franindica` removido do `vercel.json`.
+3. **Link geral da Renner** trocado para `https://tidd.ly/4ywSP6S` (era
+   `tidd.ly/4fUB3DA`). O da Riachuelo já estava certo — nada a mudar.
+4. **Link interno.** Toda página de loja agora linka para `/cupons` no rodapé.
+   Era o maior buraco de SEO/busca por IA: nenhuma página linkava para outra.
+5. **Cor própria do site.** `#d91e36` (o vermelho do favicon) decidido como a
+   cor de assinatura, escopado só ao hub. Ver AGENTS.md, seção "Working with
+   the data".
 
-1. SEO, próximas etapas: Search Console já verificado (DNS TXT, propriedade de
-   domínio) e sitemap enviado com a URL completa em 2026-09-19; coletar desconto médio e validade real de
-   cada código para "atualizado em" e números no texto. O plugin `claude-seo`
-   está com runtime não pronto (`/seo setup` resolve). Snapshot do estado
-   anterior de produção em `_scratch/prod-antes/` (gitignored) para comparar.
-2. Usuário decidiu (2026-09-18) apagar os 6 subdomínios antigos do
-   Builderall: `farm`, `fabula`, `animale`, `mariafilo`, `ohboy`,
-   `offpremium` (.cuponsdafran.com.br). Todos `A → 137.131.215.227` e já
-   quebrados (certificado vencido). Sem registro curinga. A remoção é manual
-   no painel `dns.builderall.com/app/domains` (exige login, sem API). **Não**
-   mexer em: `@ A 76.76.21.21`, `www` (CNAME → apex), MX `mail01.l4email.com`,
-   TXT SPF, e os CNAMEs `mail`/`webmail`/`smtp`/`pop`/`imap`. Depois de
-   apagados, confirmar NXDOMAIN (`dns.google/resolve?name=farm.cuponsdafran.com.br`
-   → `Status: 3`) e que apex, `www` e MX seguem respondendo.
+## Decisões pendentes da dona
+
+1. **O assistente do hub é busca determinística, não um modelo de linguagem.**
+   Ela pediu "suporte de IA 24/7". Trocar por LLM exige uma função serverless na
+   Vercel, chave de API, custo por mensagem, endpoint público sujeito a abuso, e
+   traz risco de inventar código de cupom. Decisão de negócio, não de design.
+2. **As outras seis lojas (Oh Boy, Animale, Fábula, Off Premium, Le Lis, ZZ Mall)
+   ficaram fora do hub** porque ela listou seis marcas explicitamente. Basta
+   acrescentar a `source` em `src/data/hub.mjs` se ela quiser.
+3. Perfis sociais além do Instagram (TikTok, YouTube, @fran.na.farm) para o
+   `sameAs` do schema — perguntado, não respondido.
+
+## Pendências do lado dela (fora do código)
+
+- Pausar/repontar campanhas do Google Ads que apontem para `/mariafilo`
+  (redireciona 307 para a home). `/franindica` voltou e já não redireciona.
+- Pedir reindexação de `/cupons` e `/franindica` no Search Console, e conferir
+  se o sitemap novo foi lido (14 URLs).
+- Pôr `cuponsdafran.com.br/cupons` na bio do Instagram.
+
+## Armadilhas desta máquina
+
+- 3.7GB de RAM: `astro build` estoura se houver dev/preview server ou Chromium
+  headless aberto. Serialize. O `gen-og.mjs` chegou a falhar por ETIMEDOUT com
+  69MB livres — o timeout do Edge nele subiu para 3 min por isso.
+- Matar só o Edge desta sessão (linha de comando contendo `_scratch`), nunca o
+  navegador dela.

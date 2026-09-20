@@ -52,9 +52,14 @@ as lojas, testa os códigos, e a audiência confia que o código dela funciona.
   canal cruzado a partir das páginas.
 - Lojas parceiras atuais: Farm (+ Live/Farm Rio),
   Oh Boy, Animale, ZZ Mall, Dress To, Fábula, Off Premium,
-  Le Lis, Riachuelo, Renner. Desativadas em 2026-09-20 pela dona: Maria Filô
-  e C&A (páginas fora do ar, redirecionam para a home). Cada uma com seu próprio código/cupom e link
-  de destino — dado de negócio real, não pode ser inventado ou aproximado.
+  Le Lis, Riachuelo, Renner e C&A. Desativada em 2026-09-20 pela dona: Maria Filó
+  (página fora do ar, redireciona para a home). Cada uma com seu próprio código/cupom
+  e link de destino — dado de negócio real, não pode ser inventado ou aproximado.
+- **C&A é exceção**: o cupom não funciona mais e a parceria virou link parametrizado
+  do programa Minha C&A. A página dela não oferece código nenhum para copiar.
+- `/cupons` é o hub que vai na bio do Instagram: lista seis das lojas (Farm, Dress To,
+  Live, Riachuelo, C&A, Renner) mais os grupos de ofertas, com um assistente de busca
+  que roteia a visitante para a loja certa. A seleção de seis é curadoria da dona.
 
 ## Capabilities and Constraints
 
