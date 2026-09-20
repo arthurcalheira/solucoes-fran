@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { pageEntries, routeFor } from '../src/data/seo.mjs';
 
 const SITE = 'https://cuponsdafran.com.br';
@@ -69,4 +69,21 @@ test('robots.txt allows crawling and points at the sitemap', () => {
   assert.match(robots, /User-agent: \*\s+Allow: \//);
   assert.match(robots, new RegExp(`Sitemap: ${SITE}/sitemap.xml`));
   assert.ok(!/Disallow:\s*\//.test(robots));
+});
+
+test('every page has an og:image that exists on disk and is 1200x630', () => {
+  for (const [slug] of pageEntries) {
+    const html = htmlFor(slug);
+    assert.match(html, new RegExp(`<meta property="og:image" content="${SITE}/og/${slug}\.jpg"`), slug);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+    const file = `public/og/${slug}.jpg`;
+    assert.ok(existsSync(file), `${slug}: ${file} missing`);
+    const buf = readFileSync(file);
+    assert.ok(buf.length < 300_000, `${slug}: ${buf.length} bytes is heavy for a link preview`);
+    // JPEG: procura o marcador SOF0/SOF2 (0xFFC0/0xFFC2) e lê altura/largura
+    let i = 2;
+    while (i < buf.length && !(buf[i] === 0xff && (buf[i + 1] === 0xc0 || buf[i + 1] === 0xc2))) i += 2 + buf.readUInt16BE(i + 2);
+    assert.equal(buf.readUInt16BE(i + 5), 630, `${slug}: height`);
+    assert.equal(buf.readUInt16BE(i + 7), 1200, `${slug}: width`);
+  }
 });

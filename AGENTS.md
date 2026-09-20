@@ -56,13 +56,21 @@ Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList) a
 and `public/robots.txt` are the crawl files; `/farm` is left out of the sitemap because
 it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
 
+**Link previews.** `public/og/<slug>.jpg` (1200x630, one per page) are generated, not
+hand-made: `node scripts/gen-og.mjs [slug ...]` renders an HTML card per store from the
+`brands.css` tokens, the brand's Google Font and its campaign photo through Edge
+headless, then commits the JPEGs (needs Edge or `EDGE_PATH`, and network for the fonts).
+The coupon code is deliberately not in the image. Rerun it when a store is added or a
+brand's tokens change; provenance of the rasters is in the script header.
+
 `src/styles/global.css` is structural and brand-agnostic (`.cta`, `.perks`, `.groups`,
 `.strip`, `.section`). `Layout.astro` owns the `<head>`, font loading, and the Google
 Tag Manager snippet — the GTM ID is a single `GTM_ID` constant there; every page
 inherits it automatically and must not embed its own copy.
 
 **Design system record:** `.impeccable/surfaces/site.md` holds the committed direction
-contract ("Encarte de Loja" — Brazilian department-store promo-flyer visual world);
+contract ("Vitrine Emprestada" — each page wears its partner store's own art direction and the
+Fran signs underneath; v1 "Encarte de Loja" was never built);
 `PRODUCT.md` holds product/business context (audience, positioning, constraints). Both
 are read by the Impeccable design skill on future design work in this repo — keep them
 current if the direction or product facts change.
