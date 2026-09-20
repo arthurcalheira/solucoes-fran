@@ -23,18 +23,18 @@ Ver o último commit e `npm test` para o estado exato.
   recorte de rosto). Vale para hub, `Signed` de todas as páginas e imagens OG.
 - **C&A (`/franindica`)** — sem cupom, só o link parametrizado. Logo centralizado
   na placa do hub (viewBox recortado no glifo; antes descia 12px).
+- **Frase de abertura do hub** vem da bio dela (colada em 2026-09-20): "Eu
+  provo as tendências pra você não comprar errado" e "Looks que valorizam corpo
+  real". Manter o parágrafo em ~3 linhas no celular (a dobra depende disso).
+- **Live é voucher**, na página e no cartão (eyebrow, rótulo do box, botão,
+  h1 "Voucher da Fran"). O valor FRANCALHEIRA não mudou. O `<title>` continua
+  "Cupom Live da Fran: código …" como o da ZZ Mall, que também é voucher —
+  é a palavra que as pessoas buscam.
 - **Redes** — Instagram, TikTok e YouTube (`@fran.calheira`).
 
 ## Pendente, e só a dona destrava
 
-1. **Frase de abertura do hub.** Ela pediu que tenha mais relação com a bio do
-   Instagram. A bio não é legível sem login: falta ela colar o texto. Onde
-   mexer: `masthead__lead` em `src/components/hub/HubMasthead.astro` e a linha
-   "Moda e achados · 160 mil seguidoras".
-2. **Página da Live** ainda diz "Código de vendedora" enquanto o cartão do hub diz
-   "voucher" (a dona confirmou que o da Live é voucher; só o cartão foi mudado).
-   Trocar a página muda título/descrição de uma página com tráfego pago.
-3. **TikTok não verificado.** O @ entrou pela palavra dela.
+1. **TikTok não verificado.** O @ entrou pela palavra dela.
 
 ## Decisões dela que continuam de pé
 

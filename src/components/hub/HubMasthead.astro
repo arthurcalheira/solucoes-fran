@@ -3,6 +3,12 @@
 // a pessoa antes de qualquer oferta — por isso o rosto e o @ vêm antes do
 // título, e não uma etiqueta solta.
 //
+// As duas frases (a linha sob o @ e o parágrafo) são da própria bio dela, que
+// ela colou em 2026-09-20: "Eu provo as tendências pra você não comprar errado"
+// e "Looks que valorizam corpo real". Quem clicou na bio lê a mesma voz. O
+// parágrafo tem que continuar em ~3 linhas no celular: o cartão da Farm cabe
+// na primeira tela por causa dele.
+//
 // A espinha de seis cores no alto é o índice da página desenhado: cada faixa
 // é o --accent medido do site de uma das lojas, na mesma ordem dos cartões, e
 // a mesma cor reaparece na placa do cartão lá embaixo. Sai de hubCards, então
@@ -23,15 +29,15 @@ const { instagramUrl } = Astro.props;
       <Image src={avatar} alt="" width={96} height={96} />
       <span class="masthead__name">
         <strong>@fran.calheira</strong>
-        <small>Moda e achados · 160 mil seguidoras</small>
+        <small>Looks que valorizam corpo real</small>
       </span>
     </a>
 
     <h1>Todos os <em>cupons da Fran</em></h1>
 
     <p class="masthead__lead">
-      Seis lojas parceiras, seis descontos meus. Escolha a loja — ou me diga o
-      que você procura e eu te levo até ela.
+      Eu provo as tendências pra você não comprar errado. Escolha a loja ou me
+      diga o que procura.
     </p>
   </div>
 </header>
