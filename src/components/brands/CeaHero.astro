@@ -96,6 +96,10 @@ const { page } = Astro.props;
      Empilhados, cabem numa linha e ficam iguais. */
   .content :global(.cta-row) {
     grid-template-columns: 1fr;
+    /* mesma largura do bloco tracejado acima: sem o teto, a fileira esticava
+       com o painel e os três blocos empilhados terminavam em duas bordas
+       direitas diferentes */
+    max-width: 30rem;
   }
 
   .content :global(.cta) {
