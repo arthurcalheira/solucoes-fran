@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ZZMallHero from '../components/brands/ZZMallHero.astro';
+import BenefitList from '../components/BenefitList.astro';
 import GroupsList from '../components/GroupsList.astro';
 import { voucherPages } from '../data/pages.mjs';
 
@@ -8,5 +9,6 @@ const page = voucherPages.voucherzzmall;
 ---
 <Layout slug="voucherzzmall" page={page} brand="zzmall">
   <ZZMallHero page={page} />
+  <BenefitList benefits={page.benefits} />
   <GroupsList groups={page.groups} />
 </Layout>

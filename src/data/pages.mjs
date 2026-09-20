@@ -25,6 +25,13 @@ export const heroPages = {
     intro:
       'Copie o código, clique no botão e aproveite descontos exclusivos nas suas compras.',
     ctaLabel: 'Copiei o código, ir para a loja',
+    benefits: [
+      {
+        title: '10% OFF',
+        description:
+          'Use o código de vendedora 7B1313 e ganhe 10% de desconto em compras a partir de R$ 399,00',
+      },
+    ],
     storeUrl: 'https://www.farmrio.com.br/?utm_campaign=7b1313',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://chat.whatsapp.com/IiPRxjAbb8M2lzIpyOXAFy',
@@ -39,6 +46,13 @@ export const heroPages = {
     intro:
       'Copie o código, clique no botão e aproveite descontos exclusivos nas suas compras.',
     ctaLabel: 'Copiei o código, ir para a loja',
+    benefits: [
+      {
+        title: '10% OFF',
+        description:
+          'Use o código de vendedora FRANCALHEIRA e ganhe 10% de desconto, frete grátis e cashback',
+      },
+    ],
     storeUrl: 'https://www.liveoficial.com.br/',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     whatsappUrl: 'https://linktr.ee/FranNaFarm',
@@ -55,6 +69,13 @@ export const couponCardPages = {
     codeLabel: 'Seu cupom',
     code: 'FRANCALHEIRA',
     ctaLabel: 'Retirar cupom na loja',
+    benefits: [
+      {
+        title: '10% OFF',
+        description:
+          'Use o cupom FRANCALHEIRA e ganhe 10% de desconto em compras a partir de R$ 99,00',
+      },
+    ],
     storeUrl: 'https://tidd.ly/47QfG1s',
     photo: 'verde-telefone',
     whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
@@ -69,6 +90,12 @@ export const couponCardPages = {
     codeLabel: 'Seu cupom',
     code: 'FRANCALHEIRA',
     ctaLabel: 'Retirar cupom na loja',
+    benefits: [
+      {
+        title: '15% OFF',
+        description: 'Use o cupom FRANCALHEIRA e ganhe 15% de desconto nas suas compras',
+      },
+    ],
     storeUrl: 'https://tidd.ly/4fUB3DA',
     photo: 'tropical-corpo',
     whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
@@ -85,6 +112,12 @@ export const voucherPages = {
     eyebrow: 'Voucher de vendedora',
     code: 'ZZCUPOM4452',
     ctaLabel: 'Copiei o código, ir para a loja',
+    benefits: [
+      {
+        title: '10% OFF',
+        description: 'Use o voucher ZZCUPOM4452 e ganhe 10% de desconto nas suas compras',
+      },
+    ],
     storeUrl: 'https://zzmall.com.br/?influ=cupomdafran',
     photo: 'branco-sentada',
     whatsappLabel: 'Acesse o Grupo Vip',
@@ -113,7 +146,7 @@ export const sellerCodePages = {
       {
         title: 'Frete Grátis',
         description:
-          'Use o código de vendedora: BG37 e tenha o Frete Grátis em compras acima de R$280,00',
+          'Use o código de vendedora BG37 e tenha frete grátis em compras acima de R$ 450,00',
       },
       {
         // Era "10% de CashBack pagando com AME". A Oh Boy não cita mais a AME
@@ -240,6 +273,10 @@ export const dressto = {
       title: 'Frete Grátis',
       description:
         'Usando o código de vendedora 5KP4 no site da Dress to você ganha frete grátis nas compras acima de R$ 500,00',
+    },
+    {
+      title: '10% OFF',
+      description: 'Use o código de vendedora 5KP4 e ganhe 10% de desconto nas suas compras',
     },
   ],
   // Os 50% do bazar foram conferidos em dressto.com.br/bazar em 2026-09-19

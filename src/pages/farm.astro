@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import FarmHero from '../components/brands/FarmHero.astro';
+import BenefitList from '../components/BenefitList.astro';
 import GroupsList from '../components/GroupsList.astro';
 import SocialStrip from '../components/SocialStrip.astro';
 import { heroPages } from '../data/pages.mjs';
@@ -9,6 +10,7 @@ const page = heroPages.home;
 ---
 <Layout slug="home" page={page} brand="farm" canonical="/">
   <FarmHero page={page} />
+  <BenefitList benefits={page.benefits} />
   <GroupsList groups={page.groups} />
   <SocialStrip instagramUrl={page.instagramUrl} />
 </Layout>

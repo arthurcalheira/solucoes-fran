@@ -104,3 +104,28 @@ test('every page declares the favicons, and each icon file is built', () => {
   assert.equal(ico.readUInt16LE(0), 0);
   assert.equal(ico.readUInt16LE(2), 1);
 });
+
+test('no page quotes another page\'s seller code in its benefits', () => {
+  // As descrições repetem o código de propósito ("Use o código BG37 e..."),
+  // então um copiar-e-colar entre lojas passaria despercebido. Códigos de
+  // cupom da própria loja (PRIMEIRA, BEMVINDA15) não entram nessa checagem.
+  const codes = new Set(pageEntries.map(([, p]) => p.code));
+  for (const [slug, page] of pageEntries) {
+    const texts = [
+      ...(page.benefits ?? []),
+      ...(page.specialDiscounts ?? []),
+    ].map((b) => `${b.title} ${b.description}`).join(' ');
+    for (const code of codes) {
+      if (code === page.code) continue;
+      assert.ok(!texts.includes(code), `${slug}: benefício cita o código ${code}, que é de outra loja`);
+    }
+  }
+});
+
+test('the six pages that gained a benefit list render it', () => {
+  for (const slug of ['home', 'live', 'riachuelo', 'renner', 'voucherzzmall']) {
+    const html = htmlFor(slug);
+    assert.match(html, /class="perks"/, `${slug}: sem lista de benefícios`);
+  }
+  assert.match(readFileSync('dist/farm/index.html', 'utf8'), /class="perks"/);
+});
