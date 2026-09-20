@@ -61,28 +61,65 @@ instead of `CodeBox`) and `Signed` (takes a `label`, because the default signatu
 promises a code). `tests/build-franindica.test.mjs` fails if a copy button, the dead
 code, or "Copiei o código" comes back. Putting `code` back is the owner's call.
 
-**The hub (`/cupons`).** `src/data/hub.mjs` + `src/components/hub/`. It lists six of the
-thirteen stores — Farm, Dress To, Live, Riachuelo, C&A, Renner — and that list is the
-owner's curation (2026-09-20), not "all active pages"; adding or removing one is her
-call. Each card wears the store's own `--accent`/`--accent-ink` through a `[data-plate]`
-block in `brands.css`, duplicated from the brand blocks on purpose (inheriting the whole
-block would drag the brand's typography in); `tests/build-hub.test.mjs` compares the two
-sides so they can't drift. The hub is also the site's internal index: every store page
-links to it from the footer, which until now was the site's biggest SEO/AI-search gap —
-nothing linked to anything.
+**The hub (`/cupons`).** `src/data/hub.mjs` + `src/components/hub/`. Page order, set by
+the owner: masthead, **offer groups**, the six curated stores, the other six, socials.
+
+Two shelves, and the split is deliberate. `hubCards` is the owner's curation (Farm,
+Dress To, Live, Riachuelo, C&A, Renner); `hubMoreCards` is the rest of the active stores,
+in a quieter section below. Moving a store between them is her call, not a cleanup. Both
+render `HubCard`; the second passes `compact` (smaller plate, no code line).
+
+Each card's plate wears its store's colour through a `[data-plate]` block in
+`brands.css`. **One rule for all twelve: the plate uses the same pair that brand's
+offer-group panel uses** (`--group-bg`/`--group-ink`, falling back to
+`--accent`/`--accent-ink`). The panel solves the plate's exact problem — a flat block on
+a light page — so where the accent already failed there (Oh Boy white on cream, Fábula's
+pale lilac, Animale white on coral) the measured fix already exists. The values are
+repeated rather than inherited because inheriting the brand block would drag its
+typography in; `tests/build-hub.test.mjs` compares both sides so they can't drift.
+
+Four brands have no usable vector logo: Farm, Renner and Oh Boy are bitmaps silhouetted
+by a filter, and Off Premium and Le Lis have no file at all — those two render their name
+in the hub's own serif, a shop sign rather than a fake logotype.
+
+The **offer groups** sit above the shelves in `HubGroups`, not the shared `GroupsList`:
+each group shows the stores it covers as chips in those stores' colours, so choosing is
+recognition instead of reading a slash-separated label. The per-group store list is
+`stores` in `pages.mjs`. `build-full-site.test.mjs` checks the shared panel on the store
+pages only and skips the hub for this reason.
+
+The hub is also the site's internal index: every store page links to it from the footer,
+which until then was the site's biggest SEO/AI-search gap — nothing linked to anything.
 
 The hub's search assistant is **deterministic on purpose**. `matchHub()` in `hub.mjs`
 matches the typed text against a vocabulary of topics and returns which stores to
 surface plus the sentence to show; it runs in the browser with no network and no cost.
-The owner asked for "AI support 24/7" — what the behaviour needs is routing over six
-stores, and a text generator on a site with live paid traffic could invent a coupon
-code, the one thing PRODUCT.md marks inviolable. It lives in the data module, not in the
+The owner asked for "AI support 24/7" — what the behaviour needs is routing over the
+shelf, and a text generator on a site with live paid traffic could invent a coupon code,
+the one thing PRODUCT.md marks inviolable. It lives in the data module, not in the
 component, so the tests exercise the exact function the visitor's phone runs.
 
+Topics may only name first-shelf stores: the shelf is what reorders, so a topic naming a
+second-shelf store would point at a card that cannot move. Second-shelf stores are
+reached through **shortcuts** instead (typing "animale" jumps to `#mais`), which is also
+how `#grupos` and `#redes` work. Tests enforce both halves: topic slugs stay inside
+`hubOrder`, and every shortcut's anchor exists in the built HTML. An answer that names
+C&A may never use the word "cupom" — the card right under it says it has none.
+
+The reorder is animated with FLIP in `HubStores.astro` (measure, move, animate back from
+the old box), the page's one authored motion, skipped entirely under
+`prefers-reduced-motion` — the measurement does not even run.
+
 **The site's own colour.** `body[data-brand='hub']` is the first place the site commits
-to a colour that is not a partner's: `#d91e36`, the red the favicon already ships. Farm's
-`#ecfb00` survives on the hub only as the h1 marker and as Farm's own plate. Store pages
-are unchanged — the coupon code still renders in each brand's `--ink`.
+to a colour that is not a partner's: `#d91e36`, the red the favicon already ships. It
+fills the offer-group band and marks the assistant's recommendation. Farm's `#ecfb00`
+survives on the hub only as the h1 marker and as Farm's own plate. Store pages are
+unchanged — the coupon code still renders in each brand's `--ink`.
+
+**Profiles.** `SOCIAL_URLS` in `seo.mjs` (Instagram, TikTok and YouTube, all
+`@fran.calheira`) feeds the schema's `sameAs` and the hub's social strip. The YouTube
+channel was verified by fetch; TikTok blocks automated reads, so that one is recorded on
+the owner's word — noted in the source rather than presented as checked.
 
 **SEO copy is derived, not typed.** `src/data/seo.mjs` builds each page's `<title>`,
 meta description and the "Como usar…" section (`AboutStore.astro`, rendered by
@@ -176,6 +213,18 @@ server or headless Chromium is still running when the build starts. Kill
 `chrome.exe` and any stale `npm run dev` process before running `npm run
 build`/`npm test`, and never run a build while a CDP/Chromium screenshot
 session is active in parallel — serialize them.
+
+**The other memory hog is OneDrive, and it is not obvious.** This project lives inside
+the OneDrive folder, so a session that writes many files sets `OneDrive.Sync.Service`
+churning: on 2026-09-20 it held **4.1 GB of commit charge** and the build died with
+`memory allocation of N bytes failed` while free physical memory merely looked low.
+Diagnose by commit charge, not working set — sort processes by `PageFileUsage` with
+`Get-CimInstance Win32_Process`, and compare total commit against
+`TotalVirtualMemorySize`. If commit sits near the limit, stopping
+`OneDrive.Sync.Service` frees it (14.4 GB to 9.6 GB here). It does **not** come back on
+its own once `OneDrive.exe` is gone too, so relaunch OneDrive from
+`%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe /background` afterwards — the owner's
+sync must never be left stopped.
 
 ## Re-cutting a Fran photo (chroma-key)
 

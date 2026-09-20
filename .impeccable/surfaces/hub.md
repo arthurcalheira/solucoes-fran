@@ -34,9 +34,15 @@ nos grupos de ofertas — o outro link que ela põe na bio.
 FIRST VIEWPORT: Espinha de seis cores sangrando de borda a borda no topo, cada
 faixa a cor de uma loja, na mesma ordem dos cartões. Abaixo, avatar + @ + linha
 de identificação; h1 em serifada caixa alta com marca-texto amarela; uma linha de
-promessa. Logo em seguida o campo do assistente com as sugestões em pílula, e o
-primeiro cartão já dentro da primeira tela em 390x844. Nada de etiqueta solta
-acima do título.
+promessa. Em seguida, sangrada na cor de assinatura, a faixa dos grupos de
+oferta: cada grupo mostrando em etiquetas coloridas as lojas que cobre. Nada de
+etiqueta solta acima do título.
+
+Revisão de 2026-09-20, a pedido da dona: os grupos subiram para cá, antes das
+lojas — o link da bio serve às duas coisas e o grupo é o canal que ela mantém.
+O custo é conhecido e aceito: em 390x844 o primeiro cartão de loja passou a
+nascer logo abaixo da dobra, em vez de dentro dela. As lojas ganharam uma
+segunda prateleira, mais discreta, com as outras seis parceiras.
 
 FORM: Corredor de Vitrines — placa de loja + texto, na herança de diretório de
 shopping, que é a mesma herança de "Vitrine Emprestada" em `site.md` vista de
