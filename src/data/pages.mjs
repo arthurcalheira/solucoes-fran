@@ -116,9 +116,10 @@ export const sellerCodePages = {
           'Use o código de vendedora: BG37 e tenha o Frete Grátis em compras acima de R$280,00',
       },
       {
-        title: '10% de Cashback',
-        description:
-          'Pague com AME e tenha 10% de CashBack do valor total das suas compras',
+        // Era "10% de CashBack pagando com AME". A Oh Boy não cita mais a AME
+        // em lugar nenhum e anuncia 15% no próprio site (conferido 2026-09-19).
+        title: '15% de cashback',
+        description: 'A Oh Boy oferece 15% de cashback nas compras pelo site.',
       },
     ],
     helpLabel: 'Precisa de Ajuda? Clique Aqui!',
@@ -212,9 +213,12 @@ export const sellerCodePages = {
     photo: 'tropical-apontando',
     benefits: [
       {
-        title: '20% OFF na primeira compra',
+        // Era "NOVOMINHA, 20% acima de R$99". O cupom de primeira compra da C&A
+        // hoje é PRIMEIRA, 10% no site e 20% no app (conferido no cea.com.br
+        // em 2026-09-19); o mínimo de R$99 não aparece mais.
+        title: 'Até 20% OFF na primeira compra',
         description:
-          'Use o cupom: NOVOMINHA e tenha 20% de desconto adicional na sua primeira compra acima de 99,00. *Válido para vestuário e calçados',
+          'Use o cupom PRIMEIRA: 10% de desconto no site e 20% no app da C&A. *Não acumula com outras promoções.',
       },
     ],
     helpLabel: 'Precisa de Ajuda? Clique Aqui!',
@@ -223,9 +227,6 @@ export const sellerCodePages = {
   },
 };
 
-// Conteúdo replicado tal como está no ar hoje. A promoção "Bazar 50% OFF"
-// pode estar desatualizada — revisar com o usuário na fase de melhorias
-// (fora de escopo desta migração, ver spec).
 export const dressto = {
   store: 'Dress To',
   accent: '#A85A38',
@@ -241,6 +242,8 @@ export const dressto = {
         'Usando o código de vendedora 5KP4 no site da Dress to você ganha frete grátis nas compras acima de R$ 500,00',
     },
   ],
+  // Os 50% do bazar foram conferidos em dressto.com.br/bazar em 2026-09-19
+  // (peças marcadas -50%). É promoção sazonal: reconferir antes de afirmar.
   currentPromo: {
     title: 'BAZAR: 50% OFF',
     description:
@@ -248,9 +251,12 @@ export const dressto = {
   },
   specialDiscounts: [
     {
-      title: 'Cupom no App: APP15',
+      // Era "APP15". O cupom de primeira compra anunciado pela Dress To é
+      // BEMVINDA15 (conferido na home e no /bazar em 2026-09-19); APP15 não
+      // aparece mais em lugar nenhum do site.
+      title: 'Primeira compra: BEMVINDA15',
       description:
-        'Esta é sua primeira compra? Maravilha! Então você terá 15% de desconto. Baixe o App Dress To e receba todas as novidades.',
+        'Esta é sua primeira compra? Use o cupom BEMVINDA15 e ganhe 15% de desconto.',
     },
     {
       title: 'Cupom Niver: NIVER15',
