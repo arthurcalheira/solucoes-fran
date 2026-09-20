@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/brands.css';
 import AboutStore from '../components/AboutStore.astro';
 import { brandFonts } from '../data/brands.mjs';
+import { HUB_ROUTE, hubCards } from '../data/hub.mjs';
 import {
   SITE_NAME,
   INSTAGRAM_URL,
@@ -39,8 +40,30 @@ if (canonicalPath !== '/') {
     '@id': `${canonicalHref}#breadcrumb`,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE_NAME, item: siteUrl },
-      { '@type': 'ListItem', position: 2, name: `Cupom ${page.store}`, item: canonicalHref },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: page.kind === 'hub' ? 'Todos os cupons' : `Cupom ${page.store}`,
+        item: canonicalHref,
+      },
     ],
+  });
+}
+// O hub é a única página que fala de todas as lojas: declara a lista em
+// schema para que busca e resposta de IA consigam ler "quais são os códigos
+// da Fran" de uma vez, em vez de juntar 13 páginas soltas.
+if (page.kind === 'hub') {
+  graph.push({
+    '@type': 'ItemList',
+    '@id': `${canonicalHref}#lojas`,
+    name: `Lojas parceiras de ${SITE_NAME}`,
+    numberOfItems: hubCards.length,
+    itemListElement: hubCards.map((card, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: card.store,
+      url: new URL(card.href, Astro.site).href,
+    })),
   });
 }
 // `<` escapado para o JSON nunca fechar a tag <script> por engano.
@@ -67,7 +90,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`Cupom ${page.store} da Fran`} />
+    <meta property="og:image:alt" content={page.kind === 'hub' ? SITE_NAME : `Cupom ${page.store} da Fran`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={jsonLd} />
@@ -105,7 +128,13 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
     <footer class="footer">
       <span>Cupons da Fran · códigos oficiais de vendedora</span>
-      <a href="https://www.instagram.com/fran.calheira">@fran.calheira</a>
+      <span class="footer__links">
+        {/* Até aqui nenhuma página linkava para outra: quem chegava por anúncio
+            numa loja não descobria as demais, e buscador/IA via 13 páginas
+            soltas em vez de um site. O hub é o índice dessa lista. */}
+        {canonicalPath !== HUB_ROUTE && <a class="footer__index" href={HUB_ROUTE}>Ver todos os cupons</a>}
+        <a href={INSTAGRAM_URL}>@fran.calheira</a>
+      </span>
     </footer>
   </body>
 </html>

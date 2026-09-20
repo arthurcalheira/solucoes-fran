@@ -17,8 +17,9 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { pageEntries } from '../src/data/seo.mjs';
+import { siteEntries } from '../src/data/seo.mjs';
 import { brandFonts } from '../src/data/brands.mjs';
+import { hubCards } from '../src/data/hub.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const EDGE =
@@ -99,7 +100,7 @@ body{width:1200px;height:630px;overflow:hidden;display:grid;grid-template-column
 </style></head><body>
 <div class="left">
   <div class="kicker">Cupons da Fran</div>
-  <div><div class="h"><span class="pre">Cupom</span><span class="store" id="store">${esc(page.store)}</span></div>
+  <div><div class="h"><span class="pre">${page.linkOnly ? 'Desconto' : 'Cupom'}</span><span class="store" id="store">${esc(page.store)}</span></div>
   <div class="sign">da Fran</div></div>
   <div class="by"><img src="${url('src/assets/fran/avatar.jpg')}" alt=""><span>@fran.calheira</span></div>
 </div>
@@ -114,16 +115,53 @@ document.fonts.ready.then(() => {
 </script></body></html>`;
 }
 
+// O hub não é loja: não tem foto de campanha nem nome único para ocupar a
+// imagem. A prévia dele mostra o que ele é — a lista das lojas, sob a mesma
+// espinha de seis cores que abre a página.
+function hubHtml() {
+  const t = tokensOf('hub');
+  const url = (p) => pathToFileURL(resolve(ROOT, p)).href;
+  const plates = hubCards
+    .map((card) => `<span style="background:${tokensOf(card.brand).accent}"></span>`)
+    .join('');
+  const names = hubCards.map((card) => `<li>${esc(card.store)}</li>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?${brandFonts.hub}&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:630px;overflow:hidden;color:${t.ink};font-family:${t['font-body']};
+  background:linear-gradient(168deg,#ffffff 0%,#fffbe8 55%,#fff1f3 100%)}
+.spine{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:16px}
+.spine span{display:block;height:100%}
+.pad{padding:56px 64px 46px;height:614px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.h{font-family:${t['font-display']};text-transform:uppercase;letter-spacing:.01em;
+  font-weight:400;font-size:112px;line-height:.92}
+.h em{font-style:normal;padding:0 .12em;background:linear-gradient(transparent 56%,${t['hub-mark']} 56%)}
+ul{display:flex;flex-wrap:wrap;gap:12px 14px;list-style:none}
+li{padding:8px 20px 10px;border:1.5px solid ${t.ink};border-radius:999px;font-size:27px;font-weight:600}
+.by{display:flex;align-items:center;gap:16px;font-size:27px;font-weight:500}
+.by img{width:62px;height:62px;border-radius:50%;object-fit:cover}
+</style></head><body>
+<div class="spine">${plates}</div>
+<div class="pad">
+  <div class="h">Todos os <em>cupons da&nbsp;Fran</em></div>
+  <ul>${names}</ul>
+  <div class="by"><img src="${url('src/assets/fran/avatar.jpg')}" alt=""><span>@fran.calheira</span></div>
+</div>
+<script>document.fonts.ready.then(() => { document.title = 'ready'; });</script>
+</body></html>`;
+}
+
 const only = process.argv.slice(2);
 mkdirSync(TMP, { recursive: true });
 mkdirSync(resolve(ROOT, 'public/og'), { recursive: true });
 if (!existsSync(EDGE)) throw new Error(`Edge não encontrado em ${EDGE} (defina EDGE_PATH)`);
 
-for (const [slug, page] of pageEntries) {
+for (const [slug, page] of siteEntries) {
   if (only.length && !only.includes(slug)) continue;
   const file = resolve(TMP, `${slug}.html`);
   const shot = resolve(TMP, `${slug}.png`);
-  writeFileSync(file, html(slug, page));
+  writeFileSync(file, page.kind === 'hub' ? hubHtml() : html(slug, page));
   execFileSync(
     EDGE,
     [
@@ -132,7 +170,10 @@ for (const [slug, page] of pageEntries) {
       '--window-size=1200,630', '--virtual-time-budget=12000',
       `--screenshot=${shot}`, pathToFileURL(file).href,
     ],
-    { stdio: 'ignore', timeout: 90000 },
+    // 3 min, e não 1: nesta máquina (3.7GB) o Edge headless leva minutos
+    // quando o editor já comeu a RAM, e o timeout curto matava o processo no
+    // meio do render em vez de sinalizar o problema real.
+    { stdio: 'ignore', timeout: 180000 },
   );
   const out = resolve(ROOT, `public/og/${slug}.jpg`);
   await sharp(shot).extract({ left: 0, top: 0, width: 1200, height: 630 }).jpeg({ quality: 86, mozjpeg: true }).toFile(out);

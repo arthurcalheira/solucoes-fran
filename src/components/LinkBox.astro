@@ -1,0 +1,58 @@
+---
+// O que ocupa o lugar do CodeBox na loja que não tem código para copiar.
+// Hoje isso é só a C&A (`linkOnly` em pages.mjs): a parceria dela é por link
+// parametrizado, então o bloco de alto contraste do herói não anuncia um
+// código — anuncia que não existe um, e que a ação é o botão logo abaixo.
+// Mantém a mesma posição, o mesmo peso e os mesmos tokens de cor do CodeBox
+// para que a hierarquia obrigatória da vitrine não mude de página para página.
+import BenefitTag from './BenefitTag.astro';
+
+const { label = 'Como funciona', title, note, benefit, class: className } = Astro.props;
+---
+<div class:list={['linkbox', className]}>
+  <span class="linkbox__label">{label}</span>
+  <p class="linkbox__title">{title}</p>
+  {note && <p class="linkbox__note">{note}</p>}
+</div>
+<BenefitTag benefit={benefit} />
+
+<style>
+  .linkbox {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem 1.25rem 1.15rem;
+    background: var(--code-bg, var(--surface));
+    color: var(--code-ink, var(--ink));
+    border: var(--code-border, 1px solid var(--line));
+    border-radius: var(--link-radius, var(--card-radius));
+    text-align: left;
+  }
+
+  /* mesmo rótulo do CodeBox: sem opacity, o tamanho e o peso é que separam */
+  .linkbox__label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+
+  .linkbox__title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-body);
+    font-size: var(--link-size, clamp(1.25rem, 2.6vw, 1.6rem));
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* tinta secundária medida, não opacity — mesmo motivo do .codebox__label */
+  .linkbox__note {
+    margin: 0.55rem 0 0;
+    color: var(--link-note-ink, var(--ink-soft));
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+// /cupons — o hub que vai na bio do Instagram.
+//
+// É a única página do site que não veste uma loja parceira: aqui a vitrine é
+// dela. Por isso também é a única com `data-brand="hub"` (tokens em
+// brands.css) e a única que lista as outras — o que, de quebra, deu ao site o
+// índice interno que ele não tinha: até agora nenhuma página linkava para
+// outra, e buscador e IA viam 13 páginas soltas em vez de um site só.
+import Layout from '../layouts/Layout.astro';
+import HubMasthead from '../components/hub/HubMasthead.astro';
+import HubStores from '../components/hub/HubStores.astro';
+import GroupsList from '../components/GroupsList.astro';
+import SocialStrip from '../components/SocialStrip.astro';
+import { hubPage, HUB_SLUG } from '../data/hub.mjs';
+---
+<Layout slug={HUB_SLUG} page={hubPage} brand="hub">
+  <HubMasthead instagramUrl={hubPage.instagramUrl} />
+
+  <HubStores />
+
+  <GroupsList
+    groups={hubPage.groups}
+    heading="Entre nos meus grupos de ofertas"
+    note="É no grupo que eu aviso primeiro: cupom novo, promoção relâmpago e queima de estoque. Escolha o grupo das lojas que você mais compra."
+  />
+
+  <div id="instagram">
+    <SocialStrip instagramUrl={hubPage.instagramUrl} instagramLabel="Me seguir no Instagram" />
+  </div>
+</Layout>
+
+<style is:global>
+  /* Superfícies que o navegador desenha e que também são da página: sem isto a
+     seleção volta ao azul do sistema no meio de uma paleta que não tem azul. */
+  body[data-brand='hub'] ::selection {
+    background: var(--hub-mark);
+    color: var(--ink);
+  }
+</style>

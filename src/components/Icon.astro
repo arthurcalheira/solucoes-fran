@@ -11,6 +11,17 @@ const { name, size = 18, class: className } = Astro.props;
     <path d="M8 6h10v10M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 )}
+{name === 'search' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
+    <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2.2" />
+    <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+  </svg>
+)}
+{name === 'close' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
+    <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+  </svg>
+)}
 {name === 'check' && (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" class:list={['icon', className]}>
     <path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />

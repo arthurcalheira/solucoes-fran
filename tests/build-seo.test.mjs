@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { pageEntries, routeFor } from '../src/data/seo.mjs';
+import { pageEntries, siteEntries, routeFor } from '../src/data/seo.mjs';
 
+// `pageEntries` = páginas de loja (têm código e benefício).
+// `siteEntries` = tudo que vira rota indexável, o hub /cupons incluído.
 const SITE = 'https://cuponsdafran.com.br';
 const htmlFor = (slug) =>
   readFileSync(slug === 'home' ? 'dist/index.html' : `dist/${slug}/index.html`, 'utf8');
@@ -12,10 +14,14 @@ const jsonLdOf = (html) =>
 
 test('every page has a unique title with store and code, and a bounded description', () => {
   const titles = new Set();
-  for (const [slug, page] of pageEntries) {
+  for (const [slug, page] of siteEntries) {
     const html = htmlFor(slug);
     const title = html.match(/<title>([^<]*)<\/title>/)[1];
-    assert.ok(title.includes(esc(page.store)) && title.includes(page.code), `${slug}: title ${title}`);
+    assert.ok(title.includes(esc(page.store)), `${slug}: title ${title}`);
+    // A C&A não tem código (`linkOnly`) e o hub não é loja: o que o título
+    // precisa prometer neles é o mecanismo, não um código que não existe.
+    if (page.code) assert.ok(title.includes(page.code), `${slug}: title sem o código`);
+    else if (page.linkOnly) assert.match(title, /link/i, `${slug}: title não fala do link`);
     assert.ok(!titles.has(title), `${slug}: duplicate title`);
     titles.add(title);
     const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
@@ -26,7 +32,7 @@ test('every page has a unique title with store and code, and a bounded descripti
 });
 
 test('canonical has no trailing slash (Vercel redirects the slashed URL)', () => {
-  for (const [slug] of pageEntries) {
+  for (const [slug] of siteEntries) {
     const href = htmlFor(slug).match(/<link rel="canonical" href="([^"]*)"/)[1];
     assert.equal(href, new URL(routeFor(slug), SITE).href, slug);
     assert.ok(href === `${SITE}/` || !href.endsWith('/'), `${slug}: ${href}`);
@@ -36,7 +42,7 @@ test('canonical has no trailing slash (Vercel redirects the slashed URL)', () =>
 });
 
 test('every page carries valid JSON-LD with WebSite, Person and WebPage', () => {
-  for (const [slug] of pageEntries) {
+  for (const [slug] of siteEntries) {
     const data = jsonLdOf(htmlFor(slug));
     const types = data['@graph'].map((n) => n['@type']);
     for (const t of ['WebSite', 'Person', 'WebPage']) assert.ok(types.includes(t), `${slug}: ${t}`);
@@ -49,7 +55,9 @@ test('every page has a how-to section that states its own code and store', () =>
     const html = htmlFor(slug);
     const section = html.match(/<section class="section about[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, `${slug}: missing about section`);
-    assert.ok(section.includes(page.code), `${slug}: about lacks code`);
+    // A C&A não tem código: o que o texto dela tem que explicar é o link.
+    if (page.code) assert.ok(section.includes(page.code), `${slug}: about lacks code`);
+    else assert.match(section, /link/i, `${slug}: about não explica o link`);
     assert.ok(section.includes(esc(page.store)), `${slug}: about lacks store`);
     assert.ok((section.match(/<h3/g) ?? []).length >= 3, `${slug}: FAQ too short`);
   }
@@ -58,10 +66,10 @@ test('every page has a how-to section that states its own code and store', () =>
 test('sitemap lists every canonical page once and leaves out the /farm alias', () => {
   const xml = readFileSync('dist/sitemap.xml', 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, pageEntries.length);
+  assert.equal(locs.length, siteEntries.length);
   assert.equal(new Set(locs).size, locs.length);
   assert.ok(!locs.includes(`${SITE}/farm`));
-  for (const [slug] of pageEntries) assert.ok(locs.includes(new URL(routeFor(slug), SITE).href), slug);
+  for (const [slug] of siteEntries) assert.ok(locs.includes(new URL(routeFor(slug), SITE).href), slug);
 });
 
 test('robots.txt allows crawling and points at the sitemap', () => {
@@ -72,7 +80,7 @@ test('robots.txt allows crawling and points at the sitemap', () => {
 });
 
 test('every page has an og:image that exists on disk and is 1200x630', () => {
-  for (const [slug] of pageEntries) {
+  for (const [slug] of siteEntries) {
     const html = htmlFor(slug);
     assert.match(html, new RegExp(`<meta property="og:image" content="${SITE}/og/${slug}\.jpg"`), slug);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
@@ -89,7 +97,7 @@ test('every page has an og:image that exists on disk and is 1200x630', () => {
 });
 
 test('every page declares the favicons, and each icon file is built', () => {
-  for (const [slug] of pageEntries) {
+  for (const [slug] of siteEntries) {
     const html = htmlFor(slug);
     assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/, slug);
     assert.match(html, /<link rel="icon" href="\/favicon-32\.png"/, slug);
@@ -109,7 +117,7 @@ test('no page quotes another page\'s seller code in its benefits', () => {
   // As descrições repetem o código de propósito ("Use o código BG37 e..."),
   // então um copiar-e-colar entre lojas passaria despercebido. Códigos de
   // cupom da própria loja (PRIMEIRA, BEMVINDA15) não entram nessa checagem.
-  const codes = new Set(pageEntries.map(([, p]) => p.code));
+  const codes = new Set(pageEntries.map(([, p]) => p.code).filter(Boolean));
   for (const [slug, page] of pageEntries) {
     const texts = [
       ...(page.benefits ?? []),
@@ -147,7 +155,7 @@ test('every benefit is visible in the page body, not only in the FAQ text', () =
 });
 
 test('every page states the "atualizado em" date, in text and in the schema', () => {
-  for (const [slug] of pageEntries) {
+  for (const [slug] of siteEntries) {
     const html = htmlFor(slug);
     assert.match(html, /Atualizado em <time[^>]*datetime="2026-09-20"[^>]*>20\/09\/2026<\/time>/, slug);
     const page = jsonLdOf(html)['@graph'].find((n) => n['@type'] === 'WebPage');

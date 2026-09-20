@@ -2,7 +2,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/mariafilo", "destination": "/", "permanent": false },
-    { "source": "/franindica", "destination": "/", "permanent": false }
+    { "source": "/mariafilo", "destination": "/", "permanent": false }
   ]
 }

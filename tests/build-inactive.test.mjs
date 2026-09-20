@@ -4,10 +4,12 @@ import { readFileSync, existsSync } from 'node:fs';
 import { sellerCodePages } from '../src/data/pages.mjs';
 import { pageEntries } from '../src/data/seo.mjs';
 
-// Maria Filó e C&A foram desativadas pela dona em 2026-09-20. O código e os
-// componentes continuam no repo (reativar = `inactive: false` + renomear a
-// página de volta), mas nada disso pode chegar ao ar.
-const INACTIVE = ['mariafilo', 'franindica'];
+// Maria Filó foi desativada pela dona em 2026-09-20. O código e os componentes
+// continuam no repo (reativar = `inactive: false` + renomear a página de
+// volta), mas nada disso pode chegar ao ar.
+// A C&A também estava aqui e voltou no mesmo dia, com outro mecanismo — ver
+// tests/build-franindica.test.mjs.
+const INACTIVE = ['mariafilo'];
 
 test('inactive pages are flagged in the data and out of the page list', () => {
   for (const slug of INACTIVE) {
@@ -33,4 +35,12 @@ test('inactive pages redirect to the home page (temporary, so it can be undone)'
     assert.equal(rule.destination, '/');
     assert.equal(rule.permanent, false);
   }
+});
+
+test('a reactivated page keeps no redirect behind it', () => {
+  // /franindica voltou ao ar: se o redirect tivesse ficado, a Vercel serviria
+  // o 307 e a página nova nunca apareceria.
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  assert.ok(!redirects.some((r) => r.source === '/franindica'), 'redirect de /franindica ainda existe');
+  assert.ok(existsSync('dist/franindica/index.html'), 'dist/franindica não foi construída');
 });

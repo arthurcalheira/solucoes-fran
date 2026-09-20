@@ -1,0 +1,560 @@
+---
+// A prateleira de lojas do hub e o assistente que leva até a certa.
+//
+// O assistente responde na hora, no próprio navegador: o vocabulário vem de
+// hub.mjs e casa termo por termo. Não é um modelo de linguagem de propósito —
+// o site é estático, e um chat que gera texto poderia inventar um código de
+// cupom, que é justamente o dado de negócio que não pode sair errado daqui.
+// O que ele faz é o que foi pedido: ler o que a visitante digitou e dizer em
+// qual botão clicar. Sem rede, sem custo por mensagem e sem resposta inventada.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import { hubCards, hubExamples } from '../../data/hub.mjs';
+import farmLogo from '../../assets/logos/farm.png';
+import rennerLogo from '../../assets/logos/renner.png';
+import dresstoLogo from '../../assets/logos/dressto.svg?raw';
+import liveLogo from '../../assets/logos/live.svg?raw';
+import riachueloLogo from '../../assets/logos/riachuelo.svg?raw';
+import ceaLogo from '../../assets/logos/cea.svg?raw';
+
+// Os dois logos que só existem em bitmap não aceitam `currentColor`: viram
+// silhueta pelo filtro, escura ou clara conforme a tinta da placa.
+const raster = {
+  farm: { src: farmLogo, mark: 'dark' },
+  renner: { src: rennerLogo, mark: 'light' },
+};
+const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo, cea: ceaLogo };
+---
+<section class="section stores" id="lojas">
+  <h2 class="section__title">As seis lojas e os códigos</h2>
+
+  <div class="ask" role="search">
+    <label class="ask__label" for="ask-input">Não sabe por onde começar? Me diz o que você procura.</label>
+    <div class="ask__field">
+      <Icon name="search" size={19} class="ask__icon" />
+      <input
+        class="ask__input"
+        id="ask-input"
+        type="search"
+        autocomplete="off"
+        enterkeyhint="search"
+        placeholder="vestido de festa, jeans, academia…"
+        data-ask-input
+      />
+      <button class="ask__clear" type="button" hidden data-ask-clear>
+        <Icon name="close" size={16} />
+        <span class="visually-hidden">Limpar a busca</span>
+      </button>
+    </div>
+
+    <ul class="ask__examples">
+      {hubExamples.map((example) => (
+        <li>
+          <button class="ask__chip" type="button" data-ask-chip={example}>{example}</button>
+        </li>
+      ))}
+    </ul>
+
+    <p class="ask__answer" role="status" aria-live="polite" data-ask-answer></p>
+  </div>
+
+  <ul class="shelf" data-shelf>
+    {hubCards.map((card) => (
+      <li class="shelf__item" data-slug={card.slug}>
+        <a class="card" href={card.href} data-plate={card.brand}>
+          <span class="card__plate">
+            <span class="card__mark">
+              {vector[card.brand] ? (
+                <Logo svg={vector[card.brand]} label={card.store} recolor />
+              ) : (
+                <Image
+                  src={raster[card.brand].src}
+                  alt={card.store}
+                  class="card__raster"
+                  data-mark={raster[card.brand].mark}
+                  widths={[180, 360]}
+                  sizes="110px"
+                />
+              )}
+            </span>
+          </span>
+
+          <span class="card__body">
+            <span class="card__store">{card.store}</span>
+            <span class="card__benefit">{card.highlight.replace(/R\$ /g, 'R$ ')}</span>
+            <span class="card__code">
+              {card.code ? `código ${card.code}` : 'sem cupom — é pelo meu link'}
+            </span>
+            <span class="card__pick">para você</span>
+          </span>
+
+          <span class="card__arrow"><Icon name="arrow" size={20} /></span>
+        </a>
+      </li>
+    ))}
+    <li class="shelf__rest" hidden data-shelf-rest><span>Outras lojas</span></li>
+  </ul>
+</section>
+
+<script>
+  import { matchHub, hubOrder } from '../../data/hub.mjs';
+
+  const shelf = document.querySelector<HTMLUListElement>('[data-shelf]');
+  const input = document.querySelector<HTMLInputElement>('[data-ask-input]');
+  const clear = document.querySelector<HTMLButtonElement>('[data-ask-clear]');
+  const answer = document.querySelector<HTMLParagraphElement>('[data-ask-answer]');
+  const rest = document.querySelector<HTMLLIElement>('[data-shelf-rest]');
+
+  if (shelf && input && clear && answer && rest) {
+    const items = new Map<string, HTMLLIElement>(
+      [...shelf.querySelectorAll<HTMLLIElement>('.shelf__item')].map((li) => [li.dataset.slug ?? '', li]),
+    );
+
+    // Reordena no DOM, e não por `order` no CSS: com `order` a ordem que se lê
+    // na tela deixa de ser a ordem do teclado e do leitor de tela. São seis
+    // itens — mover de verdade é barato e continua certo.
+    function place(order: string[], marked: Set<string>) {
+      let divided = false;
+      for (const slug of order) {
+        const item = items.get(slug);
+        if (!item) continue;
+        const hit = marked.has(slug);
+        if (hit) item.dataset.match = 'hit';
+        else delete item.dataset.match;
+        if (!hit && !divided && marked.size > 0) {
+          shelf!.append(rest!);
+          divided = true;
+        }
+        shelf!.append(item);
+      }
+      if (!divided) shelf!.append(rest!);
+      rest!.hidden = !divided;
+    }
+
+    function reset() {
+      place(hubOrder, new Set());
+      answer!.textContent = '';
+      delete answer!.dataset.state;
+    }
+
+    function say(text: string, target?: string) {
+      answer!.textContent = text;
+      answer!.dataset.state = 'on';
+      if (!target) return;
+      const jump = document.createElement('a');
+      jump.href = target;
+      jump.className = 'ask__jump';
+      jump.textContent = 'Ver agora';
+      answer!.append(' ', jump);
+    }
+
+    function run(raw: string) {
+      clear!.hidden = raw.trim().length === 0;
+      const result = matchHub(raw);
+
+      if (!result) return reset();
+
+      if (result.kind === 'shortcut') {
+        place(hubOrder, new Set());
+        return say(result.answer, result.target);
+      }
+
+      if (result.kind === 'miss') {
+        place(hubOrder, new Set());
+        answer!.textContent =
+          'Essa eu não sei responder por aqui. Dá uma olhada nas seis lojas abaixo, ou me chama no Direct: @fran.calheira.';
+        answer!.dataset.state = 'off';
+        return;
+      }
+
+      place(result.order, new Set(result.picked));
+      say(result.answer);
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => run(input.value), 140);
+    });
+
+    // Enter não envia nada (a resposta já é ao vivo): só fecha o teclado.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      clearTimeout(timer);
+      run(input.value);
+      input.blur();
+    });
+
+    clear.addEventListener('click', () => {
+      input.value = '';
+      clear.hidden = true;
+      reset();
+      input.focus();
+    });
+
+    for (const chip of document.querySelectorAll<HTMLButtonElement>('[data-ask-chip]')) {
+      chip.addEventListener('click', () => {
+        input.value = chip.dataset.askChip ?? '';
+        run(input.value);
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        shelf.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      });
+    }
+  }
+</script>
+
+<style>
+  .stores {
+    padding-top: 2.5rem;
+  }
+
+  /* ---------- Assistente ---------- */
+
+  .ask {
+    margin: 0 0 1.5rem;
+  }
+
+  .ask__label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .ask__field {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.2rem 0.3rem 0.2rem 1.1rem;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+  }
+
+  .ask__field:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .ask__icon {
+    flex: 0 0 auto;
+  }
+
+  .ask__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--ink);
+    /* o cursor também é superfície do navegador: sem isto ele volta ao preto
+       do sistema no meio de uma página que não tem preto puro */
+    caret-color: var(--accent);
+  }
+
+  .ask__input:focus {
+    outline: none;
+  }
+
+  /* 5.98:1 — placeholder segue o mínimo de texto de corpo, não o cinza padrão */
+  .ask__input::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  .ask__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* [hidden] do navegador é regra de elemento e perde para a classe: sem isto
+     o botão de limpar nasce visível com o campo vazio. */
+  .ask__clear[hidden] {
+    display: none;
+  }
+
+  .ask__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    color: var(--btn-ink);
+    background: var(--btn-bg);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .ask__examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ask__chip {
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+
+  .ask__chip:active {
+    transform: scale(0.97);
+  }
+
+  /* A resposta é a voz dela, e é a única coisa da página composta na serifada
+     fora dos títulos — é assim que ela se separa dos cartões, sem precisar de
+     tarja colorida nem de ícone de robô. */
+  .ask__answer {
+    margin: 0;
+  }
+
+  .ask__answer[data-state] {
+    margin-top: 1rem;
+    padding: 0.9rem 1.15rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+    font-weight: 400;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .ask__answer[data-state='off'] {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .ask__jump {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Prateleira ---------- */
+
+  .shelf {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: stretch;
+    min-height: 5.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+
+  .card:active {
+    transform: scale(0.99);
+  }
+
+  .card__plate {
+    display: grid;
+    place-items: center;
+    padding: 0.75rem 0.6rem;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    /* o amarelo da Farm separa só 1.14:1 do cartão claro: sem esta linha a
+       placa dela não tem borda interna nenhuma */
+    border-right: 1px solid color-mix(in srgb, var(--plate-ink) 22%, transparent);
+  }
+
+  .card__mark {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 2.1rem;
+  }
+
+  /* os logos têm proporções muito diferentes (de 1:1 a 6.8:1): a caixa é fixa
+     e cada marca se encaixa nela pelo lado que primeiro encosta */
+  .card__mark :global(svg),
+  .card__mark :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .card__raster[data-mark='dark'] {
+    filter: brightness(0);
+  }
+
+  .card__raster[data-mark='light'] {
+    filter: brightness(0) invert(1);
+  }
+
+  .card__body {
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.9rem 0.5rem 0.9rem 1rem;
+  }
+
+  .card__store {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .card__benefit {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* 5.63:1 sobre a superfície do cartão */
+  .card__code {
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* precisa ser um elemento desta vitrine: o <svg> vem do componente Icon e
+     não recebe o escopo de estilo daqui, então align-self não chegava nele */
+  .card__arrow {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    margin: 0 1rem 0 0.25rem;
+  }
+
+  /* Recomendado pelo assistente. O anel é inset para não empurrar o layout, e
+     vem acompanhado da etiqueta: estado sinalizado só por cor não serve para
+     quem não distingue o vermelho. */
+  /* em pseudo-elemento, e não em box-shadow do próprio cartão: a placa colorida
+     é filha e pintava por cima da sombra interna, comendo o lado esquerdo do anel */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .shelf__item[data-match='hit'] .card::after {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .card__pick {
+    display: none;
+    justify-self: start;
+    margin-top: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .shelf__item[data-match='hit'] .card__pick {
+    display: block;
+  }
+
+  .shelf__rest {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(44, 44, 44, 0.12);
+    }
+
+    .card:hover .card__arrow {
+      transform: translateX(3px);
+    }
+
+    .ask__chip:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  .card__arrow {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card__arrow,
+    .ask__chip {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .card {
+      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+      min-height: 6.5rem;
+    }
+
+    .card__mark {
+      width: 6rem;
+      height: 2.6rem;
+    }
+
+    .card__store {
+      font-size: 1.7rem;
+    }
+
+    .card__benefit {
+      font-size: 0.92rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shelf__rest {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

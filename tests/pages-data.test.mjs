@@ -40,7 +40,10 @@ test('sellerCodePages covers all six seller-code stores', () => {
   for (const key of ['oh-boy', 'mariafilo', 'animale', 'fabula', 'offpremium', 'franindica']) {
     const p = sellerCodePages[key];
     assert.ok(p, `missing sellerCodePages.${key}`);
-    assert.equal(typeof p.code, 'string');
+    // A C&A perdeu o cupom em 2026-09-20 e virou `linkOnly`: continua nesta
+    // família porque o componente é o mesmo, mas ela não tem código.
+    if (p.linkOnly) assert.equal(p.code, undefined, `${key}: linkOnly com código`);
+    else assert.equal(typeof p.code, 'string');
     assert.match(p.storeUrl, /^https:\/\//);
     assert.match(p.ctaLabel, /loja/i);
   }

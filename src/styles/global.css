@@ -391,11 +391,27 @@ a {
   color: var(--ink-soft);
 }
 
+.footer__links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
 .footer a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   text-decoration: none;
+}
+
+/* O índice é o único link do rodapé que leva a outra página do site: sublinhado
+   para não virar mais uma linha de texto cinza. */
+.footer__index {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 @media (hover: hover) and (pointer: fine) {

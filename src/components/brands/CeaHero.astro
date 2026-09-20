@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import CtaRow from '../CtaRow.astro';
-import CodeBox from '../CodeBox.astro';
+import LinkBox from '../LinkBox.astro';
 import Signed from '../Signed.astro';
 import Logo from '../Logo.astro';
 import photo from '../../assets/brands/cea.jpg';
@@ -13,10 +13,15 @@ const { page } = Astro.props;
   <div class="content" data-reveal>
     <Logo svg={logo} label="C&A" class="brand-logo" />
     <h1>a Fran<br />indica</h1>
-    <p class="intro">{page.intro}</p>
-    <CodeBox code={page.code} label={page.eyebrow} class="dashed" />
+    <LinkBox
+      label={page.eyebrow}
+      title={page.linkTitle}
+      note={page.intro}
+      benefit={page.highlight}
+      class="dashed"
+    />
     <CtaRow page={page} />
-    <Signed />
+    <Signed label="Indicação da" />
   </div>
 
   <div class="art" aria-hidden="true">
@@ -55,9 +60,10 @@ const { page } = Astro.props;
     color: #201e1e;
   }
 
-  /* O título é a legenda do código, não um segundo jeito de dizer a mesma
-     coisa: FRANINDICA se lê "a Fran indica". Por isso ele cede o tamanho
-     para o cupom logo abaixo, em vez de disputar com ele. */
+  /* O título era a legenda do código (FRANINDICA se lia "a Fran indica").
+     O código saiu em 2026-09-20 e a frase ficou: virou a afirmação literal
+     da página, que é exatamente o que a parceria por link é. Continua cedendo
+     o tamanho para o bloco logo abaixo, em vez de disputar com ele. */
   h1 {
     margin: 0;
     font-weight: 800;
@@ -74,19 +80,15 @@ const { page } = Astro.props;
     color: #616870;
   }
 
-  /* Cupom tracejado, como o "MAISMODA" do site. O azul da marca fica só aqui:
-     é o único lugar da página onde ele precisa ser notado. 12.67:1 no branco. */
+  /* Bloco tracejado, como os avisos de oferta do site da C&A. O azul da marca
+     fica só aqui: é o único lugar da página onde ele precisa ser notado.
+     12.67:1 no branco. A pílula saiu junto com o cupom: o bloco carrega uma
+     frase agora, e frase em pílula quebra torta na segunda linha. */
   .content :global(.dashed) {
     --code-bg: #ffffff;
     --code-ink: #232c6e;
     --code-border: 1.5px dashed #232c6e;
-    --code-radius: 999px;
-    --code-weight: 800;
-    --code-size: clamp(1.8rem, 3.4vw, 2.6rem);
-    --copy-bg: #201e1e;
-    --copy-ink: #ffffff;
-    --copy-border: none;
-    --copy-radius: 999px;
+    --link-radius: 22px;
   }
 
   .art {
@@ -118,10 +120,12 @@ const { page } = Astro.props;
     /* A foto vira faixa sangrada. Antes ela ocupava 485px dos 844 da tela e
        empurrava o Copiar para 916px — a ação principal nascia invisível.
        A curva orgânica sai do painel branco (que no celular virava um simples
-       canto arredondado) e passa para a base da foto, onde sobrevive. */
+       canto arredondado) e passa para a base da foto, onde sobrevive.
+       12.5rem, e não 16, pelo mesmo motivo das outras vitrines: o bloco ganhou
+       a etiqueta de benefício e ela precisa caber acima da dobra. */
     .art {
       order: -1;
-      height: 16rem;
+      height: 12.5rem;
       padding: 0;
     }
 
@@ -141,9 +145,7 @@ const { page } = Astro.props;
     /* tem que ser o mesmo seletor do bloco lá de cima: custom property escrita
        no próprio .dashed ganha da que o .content passaria por herança */
     .content :global(.dashed) {
-      --code-size: 2.1rem;
-      --code-tracking: 0.04em;
-      --code-radius: 24px;
+      --link-size: 1.35rem;
     }
 
     h1 {

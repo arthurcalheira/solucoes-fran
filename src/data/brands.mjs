@@ -15,4 +15,7 @@ export const brandFonts = {
   cea: 'family=Urbanist:wght@400;500;700;800',
   dressto: 'family=Jost:wght@400;500;700&family=Playfair+Display:wght@500;700',
   lelis: 'family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;500',
+  // O hub não é loja: usa o par da Farm porque foi a vitrine que a dona pediu
+  // como referência de estilo — e porque é dali que a marca dela vem.
+  hub: 'family=Montserrat:wght@400;500;600;700&family=Instrument+Serif:ital@0;1',
 };

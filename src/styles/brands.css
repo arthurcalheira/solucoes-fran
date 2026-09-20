@@ -284,6 +284,71 @@ body[data-brand='dressto'] {
   --perk-title: #9e5330;
 }
 
+/* O hub (/cupons) é a única página que não veste uma loja parceira: é a da
+   própria Fran. Herda a gramática da vitrine da Farm — a referência que a dona
+   pediu — mas a cor de assinatura aqui é o vermelho do site (#d91e36, o mesmo
+   que o favicon já usa), porque o amarelo é da Farm e esta página lista seis
+   lojas. O amarelo sobrevive só na marcação do título, como lembrança de onde
+   a marca começou. Medidos: tinta 13.97 no fundo, secundária 5.98, branco
+   sobre o vermelho 5.01. */
+body[data-brand='hub'] {
+  --bg: #ffffff;
+  --surface: #faf8f3;
+  --ink: #2c2c2c;
+  --ink-soft: #66635e;
+  --line: rgba(44, 44, 44, 0.14);
+  --accent: #d91e36;
+  --accent-ink: #ffffff;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.01em;
+  --btn-bg: #2c2c2c;
+  --btn-ink: #ffffff;
+  --btn-radius: 999px;
+  --btn-weight: 600;
+  --btn-tracking: 0;
+  --card-radius: 18px;
+  --hub-mark: #ecfb00;
+}
+
+/* Placas de marca dos cartões do hub: só o par de cor de cada loja, sem a
+   fonte nem a forma — o cartão é do hub, a cor é da loja. São os mesmos
+   valores de --accent/--accent-ink dos blocos acima, repetidos de propósito:
+   herdar o bloco inteiro traria a tipografia da marca junto e o hub viraria
+   seis páginas empilhadas. `tests/build-hub.test.mjs` compara os dois lados,
+   então uma cor que mude ali sem mudar aqui quebra o build. */
+[data-plate='farm'] {
+  --plate-bg: #ecfb00;
+  --plate-ink: #333333;
+}
+
+[data-plate='dressto'] {
+  --plate-bg: #9e5330;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='live'] {
+  --plate-bg: #ff3b5c;
+  --plate-ink: #1d1d1d;
+}
+
+[data-plate='riachuelo'] {
+  --plate-bg: #1f3a33;
+  --plate-ink: #ece3d7;
+}
+
+[data-plate='cea'] {
+  --plate-bg: #232c6e;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='renner'] {
+  --plate-bg: #2b2b2b;
+  --plate-ink: #ffffff;
+}
+
 body[data-brand='lelis'] {
   --bg: #ffffff;
   --surface: #f5f1ea;

@@ -2,9 +2,11 @@
 import { Image } from 'astro:assets';
 import avatar from '../assets/fran/avatar.jpg';
 
-const { class: className } = Astro.props;
+// `label` existe por causa da C&A, que não tem código: a assinatura padrão
+// afirmaria um código que a página inteira diz não existir.
+const { class: className, label = 'Código indicado pela' } = Astro.props;
 ---
 <a class:list={['signed', className]} href="https://www.instagram.com/fran.calheira">
   <Image src={avatar} alt="" width={72} height={72} />
-  <span>Código indicado pela <strong>@fran.calheira</strong></span>
+  <span>{label} <strong>@fran.calheira</strong></span>
 </a>

@@ -1,9 +1,9 @@
-import { pageEntries, routeFor } from '../data/seo.mjs';
+import { siteEntries, routeFor } from '../data/seo.mjs';
 
 // `/farm` fica de fora: é alias de `/` (canonical aponta para a home).
 // Sem <lastmod>: uma data fixa seria chute, e data de build mente a cada deploy.
 export function GET({ site }) {
-  const urls = pageEntries
+  const urls = siteEntries
     .map(([slug]) => new URL(routeFor(slug), site).href)
     .map((loc) => `  <url><loc>${loc}</loc></url>`)
     .join('\n');

@@ -15,9 +15,11 @@ const routes = [
   'lelis',
   'riachuelo',
   'renner',
+  'franindica',
+  'cupons',
 ];
 
-test('all 12 active routes exist and load GTM', () => {
+test('all 14 active routes exist and load GTM', () => {
   for (const route of routes) {
     const path = route === 'index' ? 'dist/index.html' : `dist/${route}/index.html`;
     assert.ok(existsSync(path), `missing build output for ${route}`);

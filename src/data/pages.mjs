@@ -100,7 +100,9 @@ export const couponCardPages = {
         description: 'Use o cupom FRANCALHEIRA e ganhe 15% de desconto nas suas compras',
       },
     ],
-    storeUrl: 'https://tidd.ly/4fUB3DA',
+    // Link geral de afiliada da Renner, confirmado pela dona em 2026-09-20
+    // (substitui tidd.ly/4fUB3DA, que era o link antigo da campanha).
+    storeUrl: 'https://tidd.ly/4ywSP6S',
     photo: 'tropical-corpo',
     whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
@@ -269,17 +271,24 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   franindica: {
-    // Desativada pela dona em 2026-09-20. Mesmo procedimento de `mariafilo`
-    // (src/pages/_franindica.astro, redirect em vercel.json, gen-og.mjs franindica).
-    inactive: true,
+    // Reativada pela dona em 2026-09-20, com o mecanismo trocado: o código
+    // FRANINDICA não funciona mais e a parceria passou a ser por link
+    // parametrizado do programa Minha C&A (`lcea=` é o id da consultora).
+    // Por isso `linkOnly`: esta é a única página do site sem código para
+    // copiar — quem monta o herói/SEO tem que ler essa flag, não assumir
+    // `page.code`. Se um dia voltar a existir cupom, é só repor `code` e
+    // tirar `linkOnly`.
+    linkOnly: true,
     store: 'C&A',
+    highlight: 'Até 20% OFF na primeira compra',
     accent: '#C31532',
     accentText: '#ffffff',
-    eyebrow: 'Código do consultor',
-    code: 'FRANINDICA',
-    intro: 'Basta adicionar o código na sacola e aproveitar 10% OFF.',
-    ctaLabel: 'Copiei o código, ir para a loja',
-    storeUrl: 'https://www.cea.com.br/',
+    eyebrow: 'Link de consultora',
+    linkTitle: 'Na C&A não tem cupom: é pelo meu link',
+    intro:
+      'Clique no botão e sua compra já entra pela minha indicação — sem custo nenhum a mais para você.',
+    ctaLabel: 'Ir para a loja pelo meu link',
+    storeUrl: 'https://minhacea.cea.com.br/?lcea=NDk1MjZfYmUxMDU2',
     photo: 'tropical-apontando',
     benefits: [
       {
