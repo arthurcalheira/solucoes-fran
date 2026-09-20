@@ -19,7 +19,7 @@ const { page } = Astro.props;
     <p class="eyebrow">{page.eyebrow}</p>
     <h1>Cupom da Fran</h1>
     <p class="intro">{page.intro}</p>
-    <CodeBox code={page.code} />
+    <CodeBox code={page.code} benefit={page.highlight} />
     <CtaRow page={page} />
     <Signed />
   </div>
@@ -104,7 +104,7 @@ const { page } = Astro.props;
     }
 
     .art {
-      height: 16rem;
+      height: 12.5rem;
     }
 
     .content {

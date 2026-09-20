@@ -42,7 +42,7 @@ body[data-brand='live'] {
   --btn-tracking: 0.08em;
   --btn-weight: 700;
   --card-radius: 4px;
-  --perk-title: #ff3b5c;
+  --perk-title: #ff4a68; /* #ff3b5c dava 4.35:1 sobre a superfície; este dá 4.63 */
 }
 
 body[data-brand='riachuelo'] {

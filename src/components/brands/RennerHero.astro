@@ -30,7 +30,7 @@ const { page } = Astro.props;
     <div class="logo"><Image src={logo} alt="Renner" width={140} height={40} /></div>
     <h1>cupom da fran</h1>
     <p class="sub">confira seu desconto exclusivo na renner</p>
-    <CodeBox code={page.code} label={page.codeLabel} class="band" />
+    <CodeBox code={page.code} benefit={page.highlight} label={page.codeLabel} class="band" />
     <CtaRow page={page} />
     <Signed />
   </div>
@@ -160,7 +160,7 @@ const { page } = Astro.props;
     }
 
     .art {
-      height: 16rem;
+      height: 12.5rem;
     }
 
     .content {

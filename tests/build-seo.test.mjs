@@ -154,3 +154,20 @@ test('every page states the "atualizado em" date, in text and in the schema', ()
     assert.equal(page.dateModified, '2026-09-20', slug);
   }
 });
+
+test('the hero shows each page\'s benefit highlight, and its numbers match the details', () => {
+  for (const [slug, page] of pageEntries) {
+    assert.ok(page.highlight, `${slug}: sem highlight`);
+    const html = htmlFor(slug);
+    const tag = html.match(/<p class="codebox__benefit"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+    // o herói cola "R$" ao número com espaço sem quebra: normaliza antes de comparar
+    assert.ok(tag.replace(/\u00a0/g, ' ').includes(page.highlight.replace(/&/g, '&amp;')), `${slug}: destaque ausente do herói`);
+    // O destaque duplica fatos que já estão em benefits/specialDiscounts: se um
+    // for editado sozinho (280 -> 450 num lugar só), o teste pega a divergência.
+    const { highlight, ...rest } = page;
+    const details = JSON.stringify(rest);
+    for (const n of highlight.match(/\d+/g) ?? []) {
+      assert.ok(details.includes(n), `${slug}: "${highlight}" cita ${n}, que não consta nos detalhes`);
+    }
+  }
+});

@@ -27,7 +27,7 @@ const { page } = Astro.props;
     <span class="pill">{page.eyebrow}</span>
     <h1>Cupom da Fran <em>na Farm</em></h1>
     <p class="intro">{page.intro}</p>
-    <CodeBox code={page.code} />
+    <CodeBox code={page.code} benefit={page.highlight} />
     <CtaRow page={page} />
     <Signed />
   </div>
@@ -184,7 +184,7 @@ const { page } = Astro.props;
     /* A arte vira faixa. Em 27rem ela sozinha comia 432px dos 844 da tela e
        jogava o botão Copiar para 905px — a ação principal nascia invisível. */
     .art {
-      height: 20rem;
+      height: 14.5rem;
     }
 
     /* a foto passa a ser medida pela altura da faixa. Com largura de 76% ela

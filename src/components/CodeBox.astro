@@ -2,7 +2,7 @@
 import CopyScript from './CopyScript.astro';
 import Icon from './Icon.astro';
 
-const { code, label = 'Seu código', class: className } = Astro.props;
+const { code, label = 'Seu código', benefit, class: className } = Astro.props;
 ---
 <div class:list={['codebox', className]} data-copy-scope>
   <span class="codebox__text">
@@ -16,9 +16,37 @@ const { code, label = 'Seu código', class: className } = Astro.props;
   <span class="visually-hidden" aria-live="polite" data-copy-status></span>
 </div>
 
+{benefit && (
+  <p class="codebox__benefit">
+    <Icon name="check" size={14} />
+    <span>{benefit.replace(/R\$ /g, 'R$\u00a0')}</span>
+  </p>
+)}
+
 <CopyScript />
 
 <style>
+  /* O benefício do código, colado nele: par --ink/--bg da marca (>= 7.6:1 em
+     todas as marcas), então fica legível sobre foto, gradiente ou cor chapada. */
+  .codebox__benefit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.65rem 0 0;
+    padding: 0.45rem 0.95rem;
+    background: var(--ink);
+    color: var(--bg);
+    /* contorno intermediário: no Riachuelo o painel já é da cor da tinta e a
+       tag sumia no fundo */
+    border: 1px solid color-mix(in srgb, var(--bg) 55%, var(--ink));
+    border-radius: var(--card-radius);
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
   .codebox {
     display: flex;
     align-items: center;

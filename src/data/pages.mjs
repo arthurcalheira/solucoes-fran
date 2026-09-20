@@ -18,6 +18,7 @@ const offerGroups = [
 export const heroPages = {
   home: {
     store: 'Farm',
+    highlight: '10% OFF a partir de R$ 399',
     accent: '#D4E000',
     accentText: 'var(--ink)',
     eyebrow: 'Código de vendedora',
@@ -39,6 +40,7 @@ export const heroPages = {
   },
   live: {
     store: 'Live',
+    highlight: '10% OFF + frete grátis + cashback',
     accent: '#A08B7C',
     accentText: 'var(--ink)',
     eyebrow: 'Código de vendedora',
@@ -63,6 +65,7 @@ export const heroPages = {
 export const couponCardPages = {
   riachuelo: {
     store: 'Riachuelo',
+    highlight: '10% OFF a partir de R$ 99',
     accent: '#00A651',
     accentText: 'var(--ink)',
     eyebrow: 'Cupom de desconto',
@@ -84,6 +87,7 @@ export const couponCardPages = {
   },
   renner: {
     store: 'Renner',
+    highlight: '15% OFF',
     accent: '#B30931',
     accentText: '#ffffff',
     eyebrow: 'Cupom de desconto',
@@ -107,6 +111,7 @@ export const couponCardPages = {
 export const voucherPages = {
   voucherzzmall: {
     store: 'ZZ Mall',
+    highlight: '10% OFF',
     accent: '#3D2B1F',
     accentText: '#ffffff',
     eyebrow: 'Voucher de vendedora',
@@ -129,6 +134,7 @@ export const voucherPages = {
 export const sellerCodePages = {
   'oh-boy': {
     store: 'Oh Boy',
+    highlight: 'Frete grátis acima de R$ 450',
     accent: '#C9A876',
     accentText: 'var(--ink)',
     eyebrow: 'Código de vendedora',
@@ -191,6 +197,7 @@ export const sellerCodePages = {
   },
   animale: {
     store: 'Animale',
+    highlight: '15% OFF + frete grátis',
     accent: '#141414',
     accentText: '#ffffff',
     eyebrow: 'Código de vendedora',
@@ -215,6 +222,7 @@ export const sellerCodePages = {
   },
   fabula: {
     store: 'Fábula',
+    highlight: '10% OFF + frete grátis acima de R$ 198',
     accent: '#6EC1E4',
     accentText: 'var(--ink)',
     eyebrow: 'Código de vendedora',
@@ -239,6 +247,7 @@ export const sellerCodePages = {
   },
   offpremium: {
     store: 'Off Premium',
+    highlight: '10% OFF',
     accent: '#6E1423',
     accentText: '#ffffff',
     eyebrow: 'Código de vendedora',
@@ -290,6 +299,7 @@ export const sellerCodePages = {
 
 export const dressto = {
   store: 'Dress To',
+  highlight: '10% OFF + frete grátis acima de R$ 400',
   accent: '#A85A38',
   accentText: '#ffffff',
   eyebrow: 'Código de vendedora',
@@ -342,6 +352,7 @@ export const dressto = {
 
 export const lelis = {
   store: 'Le Lis',
+  highlight: 'Frete grátis acima de R$ 550',
   accent: '#1F3D2E',
   accentText: '#ffffff',
   eyebrow: 'Cupom exclusivo',
