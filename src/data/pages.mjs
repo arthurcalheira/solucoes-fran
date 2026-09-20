@@ -48,16 +48,19 @@ export const heroPages = {
     highlight: '10% OFF + frete grátis + cashback',
     accent: '#A08B7C',
     accentText: 'var(--ink)',
-    eyebrow: 'Código de vendedora',
+    // Na Live o desconto é um voucher (a dona confirmou em 2026-09-20). O valor
+    // do código, FRANCALHEIRA, não mudou — só a palavra em volta dele.
+    eyebrow: 'Voucher de vendedora',
+    codeLabel: 'Seu voucher',
     code: 'FRANCALHEIRA',
     intro:
-      'Copie o código, clique no botão e aproveite descontos exclusivos nas suas compras.',
-    ctaLabel: 'Copiei o código, ir para a loja',
+      'Copie o voucher, clique no botão e aproveite descontos exclusivos nas suas compras.',
+    ctaLabel: 'Copiei o voucher, ir para a loja',
     benefits: [
       {
         title: '10% OFF',
         description:
-          'Use o código de vendedora FRANCALHEIRA e ganhe 10% de desconto, frete grátis e cashback',
+          'Use o voucher de vendedora FRANCALHEIRA e ganhe 10% de desconto, frete grátis e cashback',
       },
     ],
     storeUrl: 'https://www.liveoficial.com.br/',
