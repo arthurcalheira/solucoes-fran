@@ -65,10 +65,10 @@ verdade atual.
   Ao mexer no topo das páginas, re-medir (script de medição em `_scratch/`
   é local, gitignored; a regra e os números estão no `AGENTS.md`).
   Contraste renderizado: 0 falhas em todas as rotas (Live corrigido).
-- **Ainda não confirmados pela dona:** `BEMVINDA20` (Oh Boy) e `NIVER15`
-  (Dress To) seguem nas páginas sob a data "atualizado em 20/09/2026" — se
-  não funcionarem mais, a data está afirmando algo que não foi verificado.
-  **Campanhas do Google Ads** que apontem para `/mariafilo` ou `/franindica`
+- `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To) **confirmados pela dona em
+  2026-09-20**: funcionam. A data "atualizado em 20/09/2026" cobre todas as
+  lojas ativas.
+- **Em aberto:** **campanhas do Google Ads** que apontem para `/mariafilo` ou `/franindica`
   agora caem na home (Farm): precisam ser pausadas ou reapontadas por ela.
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
