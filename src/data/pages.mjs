@@ -274,10 +274,6 @@ export const dressto = {
       description:
         'Usando o código de vendedora 5KP4 no site da Dress to você ganha frete grátis nas compras acima de R$ 500,00',
     },
-    {
-      title: '10% OFF',
-      description: 'Use o código de vendedora 5KP4 e ganhe 10% de desconto nas suas compras',
-    },
   ],
   // Os 50% do bazar foram conferidos em dressto.com.br/bazar em 2026-09-19
   // (peças marcadas -50%). É promoção sazonal: reconferir antes de afirmar.
@@ -287,6 +283,12 @@ export const dressto = {
       'A promo atual do site da Dress To é: Bazar 50% OFF com código de vendedora 5KP4, + frete grátis (acima de R$500) com o código de vendedora 5KP4. Promo por tempo limitado.',
   },
   specialDiscounts: [
+    {
+      // O herói só mostra benefits[0]; um desconto novo precisa entrar aqui
+      // para aparecer na página.
+      title: '10% OFF com o código 5KP4',
+      description: 'Use o código de vendedora 5KP4 e ganhe 10% de desconto nas suas compras.',
+    },
     {
       // Era "APP15". O cupom de primeira compra anunciado pela Dress To é
       // BEMVINDA15 (conferido na home e no /bazar em 2026-09-19); APP15 não

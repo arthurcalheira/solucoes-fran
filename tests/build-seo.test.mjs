@@ -129,3 +129,19 @@ test('the six pages that gained a benefit list render it', () => {
   }
   assert.match(readFileSync('dist/farm/index.html', 'utf8'), /class="perks"/);
 });
+
+test('every benefit is visible in the page body, not only in the FAQ text', () => {
+  // O herói do Dress To mostra só benefits[0]; um benefício adicionado depois
+  // ficaria só no texto do FAQ. A checagem exclui a seção "about".
+  // Le Lis: o frete grátis aparece no herói pelo `note` (outra redação); o campo
+  // `benefits` existe só para alimentar o texto do FAQ.
+  const shownElsewhere = new Set(['lelis']);
+  for (const [slug, page] of pageEntries) {
+    if (shownElsewhere.has(slug)) continue;
+    const html = htmlFor(slug).replace(/<section class="section about[\s\S]*?<\/section>/, '');
+    for (const b of [...(page.benefits ?? []), ...(page.specialDiscounts ?? [])]) {
+      const first = b.description.split(/[.:]/)[0].slice(0, 28).replace(/&/g, '&amp;');
+      assert.ok(html.includes(first), `${slug}: "${b.title}" não aparece fora do FAQ`);
+    }
+  }
+});
