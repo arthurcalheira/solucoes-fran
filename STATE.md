@@ -23,6 +23,20 @@ verdade atual.
   desde 2026-09-19. Decisões: sem `llms.txt` (Google diz que não ajuda), sem
   schema `FAQPage` (rich result aposentado), sem H1 novo (arte dos heros
   intocada), sem "atualizado em" (falta data verificada dos códigos).
+- Favicons (`public/favicon.*`, `apple-touch-icon.png`, via
+  `scripts/gen-favicon.mjs`) no ar desde 2026-09-19 — antes não havia nenhum e
+  `/favicon.ico` dava 404.
+- Auditoria de contraste por renderização (CDP/Edge, 430px, todas as 13 rotas):
+  **nenhuma falha real**. O par branco-sobre-coral do Animale que eu havia
+  sinalizado não é pintado em lugar nenhum (`--group-ink: #000000` e
+  `--btn-bg/--btn-ink` já cobrem os dois usos) — alarme falso meu. As 7 falhas
+  do Maria Filó são o falso positivo de fundo em gradiente já documentado no
+  `AGENTS.md`; por pixel renderizado dão 5.48 a 14.57.
+- Pesquisa de promoção das lojas (WebFetch, 2026-09-19) achou divergências
+  **ainda não corrigidas no site**: Dress To anuncia `BEMVINDA15` na primeira
+  compra (nossa página diz `APP15`), `NIVER15` e "Bazar 50% OFF" não aparecem
+  mais; Oh Boy anuncia 15% de cashback (nossa página diz 10% com AME).
+  Não alterei nada — é dado de negócio, precisa da confirmação da dona.
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
 - O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
