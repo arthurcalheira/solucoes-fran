@@ -19,9 +19,10 @@ verdade atual.
   barra final, `sitemap.xml`, `robots.txt`. Verificado no ar: 13 URLs no
   sitemap, GTM e links de loja idênticos ao antes. Frases de comissão/afiliada
   e "Fran Calheira · 160 mil seguidores" confirmadas pelo usuário.
-  Decisões: sem `llms.txt` (Google diz que não ajuda), sem schema `FAQPage`
-  (rich result aposentado), sem H1 novo (arte dos heros intocada), sem
-  `og:image` nem "atualizado em" (faltam imagem e data verificada).
+  `og:image` por loja (`public/og/*.jpg`, gerado por `scripts/gen-og.mjs`) no ar
+  desde 2026-09-19. Decisões: sem `llms.txt` (Google diz que não ajuda), sem
+  schema `FAQPage` (rich result aposentado), sem H1 novo (arte dos heros
+  intocada), sem "atualizado em" (falta data verificada dos códigos).
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
 - O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
@@ -30,8 +31,7 @@ verdade atual.
 ## Próximo passo
 
 1. SEO, próximas etapas: Search Console já verificado (DNS TXT, propriedade de
-   domínio) e sitemap enviado com a URL completa em 2026-09-19; definir uma
-   imagem 1200×630 para `og:image`; coletar desconto médio e validade real de
+   domínio) e sitemap enviado com a URL completa em 2026-09-19; coletar desconto médio e validade real de
    cada código para "atualizado em" e números no texto. O plugin `claude-seo`
    está com runtime não pronto (`/seo setup` resolve). Snapshot do estado
    anterior de produção em `_scratch/prod-antes/` (gitignored) para comparar.
