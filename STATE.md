@@ -38,9 +38,8 @@ verdade atual.
   2026-09-19: Oh Boy 10% com AME -> 15% de cashback; C&A `NOVOMINHA` ->
   `PRIMEIRA` (10% site / 20% app, sem mínimo); Dress To `APP15` ->
   `BEMVINDA15`. O bazar 50% da Dress To foi confirmado e ficou.
-  Não confirmados, mantidos e pendentes de resposta da dona: `BEMVINDA20`
-  (Oh Boy) e `NIVER15` (Dress To) — não aparecem no site das lojas, mas
-  ausência não prova que morreram. Riachuelo e Animale deram timeout/página
+  `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To) não aparecem no site das lojas,
+  mas a dona confirmou em 2026-09-20 que funcionam. Riachuelo e Animale deram timeout/página
   vazia (SPA) e não foram lidos; as páginas deles não afirmam promoção
   pública, então não há risco aberto.
 - Benefícios dos códigos de vendedora informados pela dona em 2026-09-20 e
