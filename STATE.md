@@ -17,7 +17,7 @@ Ver o último commit e `npm test` para o estado exato.
     acima da busca quebra isso — remedir.
   - Segunda prateleira agora mostra o código como a de cima. **Oh Boy saiu do
     hub** (a página continua no ar). Palavra do cartão: cupom (Renner,
-    Riachuelo, Live, Le Lis), voucher (ZZ Mall), código (o resto).
+    Riachuelo, Le Lis), voucher (Live, ZZ Mall), código (o resto).
   - Assistente de busca determinístico (`matchHub`), FLIP na reordenação.
 - **Foto**: `src/assets/fran/avatar.jpg` é a foto que ela mandou (480x480,
   recorte de rosto). Vale para hub, `Signed` de todas as páginas e imagens OG.
@@ -31,9 +31,9 @@ Ver o último commit e `npm test` para o estado exato.
    Instagram. A bio não é legível sem login: falta ela colar o texto. Onde
    mexer: `masthead__lead` em `src/components/hub/HubMasthead.astro` e a linha
    "Moda e achados · 160 mil seguidoras".
-2. **Confirmar duas leituras minhas do último pedido:** "voucher no da live" foi
-   lido como voucher na ZZ Mall (Live ficou "cupom"); e a página da Live ainda
-   diz "Código de vendedora" enquanto o cartão diz "cupom".
+2. **Página da Live** ainda diz "Código de vendedora" enquanto o cartão do hub diz
+   "voucher" (a dona confirmou que o da Live é voucher; só o cartão foi mudado).
+   Trocar a página muda título/descrição de uma página com tráfego pago.
 3. **TikTok não verificado.** O @ entrou pela palavra dela.
 
 ## Decisões dela que continuam de pé

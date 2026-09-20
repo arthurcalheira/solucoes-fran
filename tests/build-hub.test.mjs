@@ -41,9 +41,9 @@ test('the hub shows every store with its benefit, in both shelves', () => {
 
 test('each card calls the discount by the word the owner asked for', () => {
   const word = (slug) => [...hubCards, ...hubMoreCards].find((c) => c.slug === slug).codeWord;
-  // Pedido da dona (2026-09-20): cupom em Renner, Riachuelo e Live; voucher na ZZ Mall.
-  for (const slug of ['renner', 'riachuelo', 'live']) assert.equal(word(slug), 'cupom', slug);
-  assert.equal(word('voucherzzmall'), 'voucher');
+  // Pedido da dona (2026-09-20): cupom em Renner e Riachuelo; voucher na Live e na ZZ Mall.
+  for (const slug of ['renner', 'riachuelo']) assert.equal(word(slug), 'cupom', slug);
+  for (const slug of ['live', 'voucherzzmall']) assert.equal(word(slug), 'voucher', slug);
   assert.equal(word('home'), 'código', 'a Farm continua "código de vendedora"');
   // Nenhum cartão pode chamar de "código" o que ela pediu para chamar de cupom.
   assert.ok(!/card__code[^>]*>\s*código FRANCALHEIRA/.test(html), 'sobrou "código FRANCALHEIRA" em cartão');

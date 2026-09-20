@@ -71,7 +71,7 @@ render `HubCard`; the second passes `compact` (smaller plate) and shows the code
 like the first. **Oh Boy has no hub card** (owner's request, 2026-09-20); its page stays
 live and in the sitemap. Each card's code line uses `card.codeWord`, taken from the
 page's `eyebrow` ("Cupom de desconto" -> cupom, "Voucher de vendedora" -> voucher,
-"Código de vendedora" -> código), with one owner-requested override: Live says "cupom"
+"Código de vendedora" -> código), with one owner-requested override: Live says "voucher"
 on the card while its own page still says "Código de vendedora".
 
 Each card's plate wears its store's colour through a `[data-plate]` block in

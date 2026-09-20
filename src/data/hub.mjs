@@ -40,8 +40,8 @@ const more = [
 // `eyebrow` da própria página (Renner/Riachuelo/Le Lis dizem cupom, ZZ Mall diz
 // voucher), então o cartão não inventa um vocabulário que a página desmente.
 // A Live é a exceção: a página dela ainda diz "Código de vendedora", mas a dona
-// pediu "cupom" no cartão (2026-09-20).
-const WORD_OVERRIDE = { live: 'cupom' };
+// confirmou que o dela é "voucher" e pediu essa palavra no cartão (2026-09-20).
+const WORD_OVERRIDE = { live: 'voucher' };
 const wordOf = (slug, page) => WORD_OVERRIDE[slug] ?? page.eyebrow.split(' ')[0].toLowerCase();
 
 // Um cartão por loja. `brand` é a chave de body[data-brand] em brands.css —
