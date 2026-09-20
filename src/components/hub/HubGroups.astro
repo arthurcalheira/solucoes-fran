@@ -1,0 +1,164 @@
+---
+// Os grupos de oferta, em cima e com peso próprio.
+//
+// Reestruturado a pedido da dona: antes era um painel com dois botões cujo
+// rótulo era uma string ("Grupo Renner / RCHLO / C&A"), e a visitante tinha
+// que ler para descobrir qual servia para ela. Agora cada grupo MOSTRA as
+// lojas que cobre, nas mesmas placas de cor que ela acabou de ver (ou vai
+// ver) na prateleira — a escolha vira reconhecimento em vez de leitura.
+// As lojas de cada grupo vêm de `stores` em pages.mjs, não digitadas aqui.
+import Icon from '../Icon.astro';
+import { hubCards } from '../../data/hub.mjs';
+
+const { groups } = Astro.props;
+const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
+---
+<section class="hgroups" id="grupos">
+  <div class="hgroups__inner">
+    <h2 class="hgroups__title">Entre no meu grupo de ofertas</h2>
+    <p class="hgroups__note">
+      É no grupo que eu aviso primeiro: cupom novo, promoção relâmpago e queima
+      de estoque. Escolha pelo que você mais compra.
+    </p>
+
+    <ul class="hgroups__list">
+      {groups.map((group) => (
+        <li>
+          <a class="gcard" href={group.url}>
+            <span class="gcard__stores">
+              {(group.stores ?? []).map((slug) => (
+                <span class="gcard__chip" data-plate={byslug[slug]?.brand}>
+                  {byslug[slug]?.store}
+                </span>
+              ))}
+            </span>
+            <span class="gcard__go">
+              <Icon name="whatsapp" size={20} />
+              <span>Entrar no grupo</span>
+              <Icon name="arrow" size={18} class="gcard__arrow" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Faixa sangrada logo abaixo da apresentação: é a segunda razão da página
+     existir (o outro link que ela põe na bio), então ocupa largura inteira em
+     vez de virar mais um cartão no meio da lista. Branco sobre o vermelho da
+     assinatura dá 5.01:1. */
+  .hgroups {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .hgroups__inner {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 2rem;
+  }
+
+  .hgroups__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    text-transform: var(--display-transform);
+    letter-spacing: var(--display-tracking);
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    line-height: 1.05;
+  }
+
+  .hgroups__note {
+    margin: 0.5rem 0 1.15rem;
+    max-width: 48ch;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .hgroups__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gcard {
+    display: grid;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1rem 1.15rem 1.1rem;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: var(--card-radius);
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .gcard:active {
+    transform: scale(0.99);
+  }
+
+  .gcard__stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Cada loja na sua própria cor, a mesma da placa do cartão lá embaixo.
+     O contorno existe pelo amarelo da Farm, que separa só 1.08:1 do branco. */
+  .gcard__chip {
+    padding: 0.25rem 0.7rem 0.3rem;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    border: 1px solid color-mix(in srgb, var(--plate-ink) 25%, transparent);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .gcard__go {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .gcard__go > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .gcard__arrow {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcard:hover .gcard__arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gcard,
+    .gcard__arrow {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .hgroups__inner {
+      padding: 2.5rem 1.5rem 2.75rem;
+    }
+
+    .hgroups__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

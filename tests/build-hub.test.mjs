@@ -1,8 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { hubCards, hubExamples, hubTopics, hubShortcuts, hubOrder, matchHub, HUB_ROUTE } from '../src/data/hub.mjs';
-import { pageEntries } from '../src/data/seo.mjs';
+import {
+  hubCards,
+  hubMoreCards,
+  hubExamples,
+  hubTopics,
+  hubShortcuts,
+  hubOrder,
+  matchHub,
+  HUB_ROUTE,
+} from '../src/data/hub.mjs';
+import { pageEntries, SOCIAL_URLS } from '../src/data/seo.mjs';
 
 // O cartão cola "R$" ao número e "frete" a "grátis" com espaço sem quebra, para
 // a oferta não rachar no meio no celular. Normaliza antes de comparar.
@@ -10,15 +19,29 @@ const html = readFileSync('dist/cupons/index.html', 'utf8').replace(/ /g, ' ');
 const esc = (text) => text.replace(/&/g, '&amp;');
 const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
-test('the hub shows every store with its benefit and its code', () => {
-  for (const card of hubCards) {
+test('the hub shows every store with its benefit, in both shelves', () => {
+  for (const card of [...hubCards, ...hubMoreCards]) {
     assert.ok(html.includes(esc(card.store)), `${card.slug}: loja ausente do hub`);
     assert.ok(html.includes(esc(card.highlight)), `${card.slug}: benefício ausente`);
-    if (card.code) assert.ok(html.includes(card.code), `${card.slug}: código ausente`);
     // Cartão liga para a página da loja, não direto para a loja: é lá que
     // mora o botão de copiar, e é lá que o GTM mede a conversão.
-    assert.match(html, new RegExp(`class="card" href="${card.href}"`), `${card.slug}: link do cartão`);
+    assert.match(html, new RegExp(`href="${card.href}"`), `${card.slug}: link do cartão`);
   }
+  // O código só aparece na prateleira de cima; a de baixo é secundária.
+  for (const card of hubCards) {
+    if (card.code) assert.ok(html.includes(card.code), `${card.slug}: código ausente`);
+  }
+});
+
+test('the two shelves stay distinct: six curated, six more', () => {
+  assert.equal(hubCards.length, 6);
+  assert.equal(hubMoreCards.length, 6);
+  assert.deepEqual(
+    hubMoreCards.filter((card) => hubOrder.includes(card.slug)),
+    [],
+    'loja repetida nas duas prateleiras',
+  );
+  assert.match(html, /id="mais"/, 'sem a seção das outras lojas');
 });
 
 test('the hub sends the C&A card to the link, never to a coupon', () => {
@@ -40,10 +63,31 @@ test('the hub declares the store list in schema, with the real routes', () => {
   }
 });
 
-test('the hub carries both offer groups, which is why it goes in the bio', () => {
-  assert.match(html, /groups__panel/);
-  assert.match(html, /Grupo Farm \/ Dress to/);
-  assert.match(html, /Grupo Renner \/ RCHLO \/ C&amp;A/);
+test('the schema links every profile the owner confirmed', () => {
+  const person = jsonLd['@graph'].find((node) => node['@type'] === 'Person');
+  assert.deepEqual(person.sameAs, SOCIAL_URLS);
+  assert.equal(SOCIAL_URLS.length, 3, 'Instagram, TikTok e YouTube');
+  for (const url of SOCIAL_URLS) assert.ok(html.includes(url), `${url} não aparece na página`);
+});
+
+test('the offer groups come before the stores, and name the stores they cover', () => {
+  // A dona pediu os grupos em cima: se um refactor os empurrar para baixo das
+  // lojas de novo, isto aqui pega.
+  const groups = html.indexOf('id="grupos"');
+  const stores = html.indexOf('id="lojas"');
+  assert.ok(groups > 0 && stores > 0, 'faltou uma das duas âncoras');
+  assert.ok(groups < stores, 'o bloco de grupos caiu abaixo das lojas');
+
+  // Cada grupo mostra as lojas que cobre em vez de só repetir o rótulo.
+  assert.match(html, /gcard__chip/, 'os grupos não mostram as lojas que cobrem');
+  for (const slug of ['home', 'dressto', 'renner', 'riachuelo', 'franindica']) {
+    const card = hubCards.find((c) => c.slug === slug);
+    assert.match(
+      html,
+      new RegExp(`data-plate="${card.brand}"[^>]*>\\s*${esc(card.store)}`),
+      `${slug}: sem etiqueta no cartão de grupo`,
+    );
+  }
 });
 
 test('every store page links back to the hub, and the hub does not link to itself', () => {
@@ -54,33 +98,41 @@ test('every store page links back to the hub, and the hub does not link to itsel
   assert.ok(!html.includes(`class="footer__index" href="${HUB_ROUTE}"`), 'o hub linka para ele mesmo');
 });
 
-test('the brand plates repeat the same colors the store pages use', () => {
-  // As placas dos cartões repetem --accent/--accent-ink de cada marca de
-  // propósito (herdar o bloco inteiro traria a tipografia junto). Este teste é
-  // o que impede os dois lados de divergirem em silêncio.
+test('the brand plates repeat the same pair the store pages already use', () => {
+  // Regra única: a placa usa o par do painel de grupos daquela marca
+  // (--group-bg/--group-ink), que cai em --accent/--accent-ink quando não há
+  // override. O painel resolve o mesmo problema da placa — bloco chapado em
+  // página clara — então onde o accent já falhava lá, a correção medida vale
+  // aqui. Este teste é o que impede os dois lados de divergirem em silêncio.
   const css = readFileSync('src/styles/brands.css', 'utf8');
   const read = (selector) => {
-    const block = css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1];
-    assert.ok(block, `sem bloco para ${selector}`);
+    const i = css.indexOf(selector);
+    assert.ok(i > 0, `sem bloco para ${selector}`);
+    const block = css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i));
     return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   };
-  for (const card of hubCards) {
-    const brand = read(`body\\[data-brand='${card.brand}'\\]`);
-    const plate = read(`\\[data-plate='${card.brand}'\\]`);
-    assert.equal(plate['plate-bg'], brand.accent, `${card.brand}: --plate-bg divergiu de --accent`);
-    assert.equal(plate['plate-ink'], brand['accent-ink'], `${card.brand}: --plate-ink divergiu`);
+  for (const card of [...hubCards, ...hubMoreCards]) {
+    const brand = read(`body[data-brand='${card.brand}']`);
+    const plate = read(`[data-plate='${card.brand}']`);
+    assert.equal(plate['plate-bg'], brand['group-bg'] ?? brand.accent, `${card.brand}: --plate-bg divergiu`);
+    assert.equal(plate['plate-ink'], brand['group-ink'] ?? brand['accent-ink'], `${card.brand}: --plate-ink divergiu`);
   }
 });
 
-test('the assistant only ever recommends stores that are on the shelf', () => {
+test('the assistant only ever points at something that exists on the page', () => {
   const known = new Set(hubOrder);
   for (const topic of hubTopics) {
     assert.ok(topic.slugs.length > 0, `tópico "${topic.words[0]}" sem loja`);
     for (const slug of topic.slugs) {
-      assert.ok(known.has(slug), `tópico "${topic.words[0]}" aponta para ${slug}, que não está no hub`);
+      // Um tópico só pode recomendar loja da prateleira de cima: a de baixo não
+      // é reordenável, então a frase apontaria para um cartão que não se move.
+      assert.ok(known.has(slug), `tópico "${topic.words[0]}" aponta para ${slug}, fora da prateleira`);
     }
   }
-  for (const cut of hubShortcuts) assert.match(cut.target, /^#/, 'atalho tem que apontar para a própria página');
+  for (const cut of hubShortcuts) {
+    assert.match(cut.target, /^#/, 'atalho tem que apontar para a própria página');
+    assert.ok(html.includes(`id="${cut.target.slice(1)}"`), `âncora ${cut.target} não existe na página`);
+  }
 });
 
 test('the assistant never announces a coupon for the store that has none', () => {
@@ -106,6 +158,16 @@ test('every suggestion chip actually returns an answer', () => {
     assert.ok(result && result.kind === 'hit', `a sugestão "${example}" não achou loja nenhuma`);
     assert.ok(result.picked.length > 0);
     assert.equal(result.order.length, hubOrder.length, `"${example}": a prateleira perdeu ou ganhou loja`);
+  }
+});
+
+test('typing a secondary store name leads to it instead of recommending it', () => {
+  for (const card of hubMoreCards) {
+    const result = matchHub(card.store);
+    assert.ok(result, `"${card.store}" não casou com nada`);
+    assert.equal(result.kind, 'shortcut', `"${card.store}" deveria ser atalho, não recomendação`);
+    assert.equal(result.target, '#mais');
+    assert.ok(result.answer.includes(card.store), `o atalho de ${card.store} não cita a loja`);
   }
 });
 

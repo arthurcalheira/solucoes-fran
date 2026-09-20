@@ -4,28 +4,37 @@
 // É a única página do site que não veste uma loja parceira: aqui a vitrine é
 // dela. Por isso também é a única com `data-brand="hub"` (tokens em
 // brands.css) e a única que lista as outras — o que, de quebra, deu ao site o
-// índice interno que ele não tinha: até agora nenhuma página linkava para
+// índice interno que ele não tinha: até então nenhuma página linkava para
 // outra, e buscador e IA viam 13 páginas soltas em vez de um site só.
+//
+// Ordem dos blocos, decidida pela dona em 2026-09-20: os grupos de oferta vêm
+// ANTES das lojas. O link da bio serve às duas coisas, e o grupo é o canal que
+// ela mantém — a lista de lojas continua logo abaixo, dentro do primeiro rolar.
 import Layout from '../layouts/Layout.astro';
 import HubMasthead from '../components/hub/HubMasthead.astro';
+import HubGroups from '../components/hub/HubGroups.astro';
 import HubStores from '../components/hub/HubStores.astro';
-import GroupsList from '../components/GroupsList.astro';
+import HubMore from '../components/hub/HubMore.astro';
 import SocialStrip from '../components/SocialStrip.astro';
 import { hubPage, HUB_SLUG } from '../data/hub.mjs';
+import { TIKTOK_URL, YOUTUBE_URL } from '../data/seo.mjs';
 ---
 <Layout slug={HUB_SLUG} page={hubPage} brand="hub">
   <HubMasthead instagramUrl={hubPage.instagramUrl} />
 
+  <HubGroups groups={hubPage.groups} />
+
   <HubStores />
 
-  <GroupsList
-    groups={hubPage.groups}
-    heading="Entre nos meus grupos de ofertas"
-    note="É no grupo que eu aviso primeiro: cupom novo, promoção relâmpago e queima de estoque. Escolha o grupo das lojas que você mais compra."
-  />
+  <HubMore />
 
-  <div id="instagram">
-    <SocialStrip instagramUrl={hubPage.instagramUrl} instagramLabel="Me seguir no Instagram" />
+  <div id="redes">
+    <SocialStrip
+      instagramUrl={hubPage.instagramUrl}
+      instagramLabel="Me seguir no Instagram"
+      tiktokUrl={TIKTOK_URL}
+      youtubeUrl={YOUTUBE_URL}
+    />
   </div>
 </Layout>
 

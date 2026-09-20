@@ -9,7 +9,7 @@
 // Como nas outras páginas, nada de loja é digitado aqui: loja, código,
 // benefício e URL saem de pages.mjs, então mudar um código lá muda o cartão,
 // o texto do assistente e o schema junto.
-import { heroPages, couponCardPages, sellerCodePages, dressto } from './pages.mjs';
+import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis } from './pages.mjs';
 
 export const HUB_SLUG = 'cupons';
 export const HUB_ROUTE = '/cupons';
@@ -23,9 +23,21 @@ const source = [
   ['renner', couponCardPages.renner, 'renner'],
 ];
 
+// As outras seis lojas ativas. Ficam numa seção própria abaixo das seis
+// escolhidas: continuam no ar e no sitemap, e agora também têm porta de
+// entrada pelo hub, sem disputar espaço com a curadoria dela.
+const more = [
+  ['oh-boy', sellerCodePages['oh-boy'], 'ohboy'],
+  ['animale', sellerCodePages.animale, 'animale'],
+  ['fabula', sellerCodePages.fabula, 'fabula'],
+  ['offpremium', sellerCodePages.offpremium, 'offpremium'],
+  ['lelis', lelis, 'lelis'],
+  ['voucherzzmall', voucherPages.voucherzzmall, 'zzmall'],
+];
+
 // Um cartão por loja. `brand` é a chave de body[data-brand] em brands.css —
 // a placa do cartão veste a cor medida do site da própria loja.
-export const hubCards = source.map(([slug, page, brand]) => ({
+const toCard = ([slug, page, brand]) => ({
   slug,
   brand,
   href: slug === 'home' ? '/' : `/${slug}`,
@@ -33,9 +45,12 @@ export const hubCards = source.map(([slug, page, brand]) => ({
   highlight: page.highlight,
   code: page.code ?? null,
   linkOnly: Boolean(page.linkOnly),
-}));
+});
 
-const bySlug = Object.fromEntries(source.map(([slug, page]) => [slug, page.store]));
+export const hubCards = source.map(toCard);
+export const hubMoreCards = more.map(toCard);
+
+const bySlug = Object.fromEntries([...source, ...more].map(([slug, page]) => [slug, page.store]));
 
 // Frase pronta a partir das lojas, para não repetir redação em 30 tópicos.
 const pick = (slugs) => {
@@ -96,10 +111,27 @@ export const hubShortcuts = [
     answer: 'Os grupos de ofertas estão logo abaixo — é lá que eu aviso das promoções relâmpago.',
   },
   {
-    words: ['instagram', 'insta', 'seguir', 'direct', 'perfil'],
-    target: '#instagram',
-    answer: 'Me chama no Direct: @fran.calheira. O link está no fim da página.',
+    words: ['instagram', 'insta', 'seguir', 'direct', 'perfil', 'tiktok', 'youtube'],
+    target: '#redes',
+    answer: 'Me acha como @fran.calheira no Instagram, no TikTok e no YouTube. Os links estão no fim da página.',
   },
+  // As seis lojas da seção de baixo entram como atalho, e não como tópico: a
+  // prateleira de cima só conhece as seis escolhidas, então uma resposta que
+  // recomendasse uma delas apontaria para um cartão que não está lá. Assim,
+  // quem digita o nome é levado até ela; quem digita "vestido" continua
+  // recebendo a curadoria.
+  ...[
+    ['Oh Boy', ['oh boy', 'ohboy']],
+    ['Animale', ['animale']],
+    ['Fábula', ['fabula']],
+    ['Off Premium', ['off premium', 'offpremium']],
+    ['Le Lis', ['le lis', 'lelis', 'le lis blanc']],
+    ['ZZ Mall', ['zz mall', 'zzmall', 'zz']],
+  ].map(([store, words]) => ({
+    words,
+    target: '#mais',
+    answer: `A ${store} está logo abaixo, em "mais lojas parceiras".`,
+  })),
 ];
 
 // Sugestões visíveis: dão o tom do que dá para perguntar sem obrigar a

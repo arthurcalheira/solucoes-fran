@@ -19,7 +19,7 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { siteEntries } from '../src/data/seo.mjs';
 import { brandFonts } from '../src/data/brands.mjs';
-import { hubCards } from '../src/data/hub.mjs';
+import { hubCards, hubMoreCards } from '../src/data/hub.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const EDGE =
@@ -124,7 +124,10 @@ function hubHtml() {
   const plates = hubCards
     .map((card) => `<span style="background:${tokensOf(card.brand).accent}"></span>`)
     .join('');
-  const names = hubCards.map((card) => `<li>${esc(card.store)}</li>`).join('');
+  // A ultima pilula conta as outras seis: sem ela a imagem promete "todos"
+  // e mostra metade das lojas que a pagina tem.
+  const names = hubCards.map((card) => `<li>${esc(card.store)}</li>`).join('')
+    + `<li class="more">+ ${hubMoreCards.length} lojas</li>`;
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?${brandFonts.hub}&display=block" rel="stylesheet">
 <style>
@@ -139,6 +142,7 @@ body{width:1200px;height:630px;overflow:hidden;color:${t.ink};font-family:${t['f
 .h em{font-style:normal;padding:0 .12em;background:linear-gradient(transparent 56%,${t['hub-mark']} 56%)}
 ul{display:flex;flex-wrap:wrap;gap:12px 14px;list-style:none}
 li{padding:8px 20px 10px;border:1.5px solid ${t.ink};border-radius:999px;font-size:27px;font-weight:600}
+li.more{background:${t.ink};color:${t.bg};border-color:${t.ink}}
 .by{display:flex;align-items:center;gap:16px;font-size:27px;font-weight:500}
 .by img{width:62px;height:62px;border-radius:50%;object-fit:cover}
 </style></head><body>

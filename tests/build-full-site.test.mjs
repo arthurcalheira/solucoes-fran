@@ -28,8 +28,11 @@ test('all 14 active routes exist and load GTM', () => {
   }
 });
 
-test('every route shows the offer-group panel with both groups', () => {
-  for (const route of routes) {
+test('every store page shows the shared offer-group panel with both groups', () => {
+  // O hub tem bloco de grupos próprio (reestruturado a pedido da dona, com as
+  // lojas de cada grupo em etiquetas de cor em vez de um rótulo escrito), e
+  // fica acima das lojas. Quem cobre aquele é tests/build-hub.test.mjs.
+  for (const route of routes.filter((r) => r !== 'cupons')) {
     const path = route === 'index' ? 'dist/index.html' : `dist/${route}/index.html`;
     const html = readFileSync(path, 'utf8');
     assert.match(html, /groups__panel/, `${route} is missing the offer-group panel`);

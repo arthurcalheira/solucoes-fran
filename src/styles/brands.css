@@ -313,12 +313,19 @@ body[data-brand='hub'] {
   --hub-mark: #ecfb00;
 }
 
-/* Placas de marca dos cartões do hub: só o par de cor de cada loja, sem a
-   fonte nem a forma — o cartão é do hub, a cor é da loja. São os mesmos
-   valores de --accent/--accent-ink dos blocos acima, repetidos de propósito:
-   herdar o bloco inteiro traria a tipografia da marca junto e o hub viraria
-   seis páginas empilhadas. `tests/build-hub.test.mjs` compara os dois lados,
-   então uma cor que mude ali sem mudar aqui quebra o build. */
+/* Placas de marca dos cartões do hub: só o par de cor de cada loja, sem a fonte
+   nem a forma — o cartão é do hub, a cor é da loja.
+   A regra é uma só: a placa usa o MESMO par que o painel de grupos daquela
+   marca usa (--group-bg/--group-ink), que cai em --accent/--accent-ink quando
+   não há override. Não é coincidência: o painel de grupos resolve exatamente o
+   mesmo problema da placa — um bloco chapado numa página clara —, então onde o
+   accent já falhava lá (Oh Boy branco no creme, Fábula lilás claro, Animale
+   branco sobre coral) a correção medida já existe e vale aqui.
+   Repetido de propósito em vez de herdado: herdar o bloco inteiro traria a
+   tipografia da marca junto e o hub viraria doze páginas empilhadas.
+   `tests/build-hub.test.mjs` compara os dois lados, então uma cor que mude ali
+   sem mudar aqui quebra o build. Todos os doze pares medidos em >= 4.5:1. */
+
 [data-plate='farm'] {
   --plate-bg: #ecfb00;
   --plate-ink: #333333;
@@ -346,6 +353,36 @@ body[data-brand='hub'] {
 
 [data-plate='renner'] {
   --plate-bg: #2b2b2b;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='ohboy'] {
+  --plate-bg: #c9a876;
+  --plate-ink: #3f3f40;
+}
+
+[data-plate='animale'] {
+  --plate-bg: #e0533d;
+  --plate-ink: #000000;
+}
+
+[data-plate='fabula'] {
+  --plate-bg: #5d4a8a;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='offpremium'] {
+  --plate-bg: #7a1a22;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='lelis'] {
+  --plate-bg: #000000;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='zzmall'] {
+  --plate-bg: #000000;
   --plate-ink: #ffffff;
 }
 

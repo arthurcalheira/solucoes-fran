@@ -6,18 +6,27 @@ const {
   instagramLabel = 'Seguir no Instagram',
   whatsappUrl,
   whatsappLabel = 'Entrar no grupo VIP',
+  tiktokUrl,
+  youtubeUrl,
 } = Astro.props;
+
+// Vira lista para o separador não depender de qual combinação de redes a
+// página passou — o hub mostra três, as páginas de loja continuam mostrando
+// uma ou duas, e ninguém precisa mexer no marcador entre elas.
+const links = [
+  instagramUrl && { url: instagramUrl, label: instagramLabel },
+  tiktokUrl && { url: tiktokUrl, label: 'Seguir no TikTok' },
+  youtubeUrl && { url: youtubeUrl, label: 'Ver no YouTube' },
+  whatsappUrl && { url: whatsappUrl, label: whatsappLabel },
+].filter(Boolean);
 ---
 <nav class="strip" aria-label="Continuar acompanhando">
-  {instagramUrl && (
-    <a class="strip__link" href={instagramUrl}>
-      {instagramLabel} <Icon name="external" size={15} />
-    </a>
-  )}
-  {instagramUrl && whatsappUrl && <span class="strip__divider" aria-hidden="true"></span>}
-  {whatsappUrl && (
-    <a class="strip__link" href={whatsappUrl}>
-      {whatsappLabel} <Icon name="external" size={15} />
-    </a>
-  )}
+  {links.map((link, i) => (
+    <>
+      {i > 0 && <span class="strip__divider" aria-hidden="true"></span>}
+      <a class="strip__link" href={link.url}>
+        {link.label} <Icon name="external" size={15} />
+      </a>
+    </>
+  ))}
 </nav>

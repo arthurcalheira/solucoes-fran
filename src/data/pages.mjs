@@ -4,13 +4,18 @@
 // os dois ao invés de mostrar só um.
 // Ficam numa constante só porque estavam copiados página a página e os rótulos
 // já tinham divergido em três versões diferentes para o mesmo link.
+// `stores` são os slugs das lojas que cada grupo cobre. Só o hub usa esse
+// campo, para o cartão do grupo mostrar de quais lojas ele avisa em vez de
+// só repetir o rótulo — as outras páginas continuam lendo só label e url.
 const offerGroups = [
   {
     label: 'Grupo Farm / Dress to',
+    stores: ['home', 'dressto'],
     url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
   },
   {
     label: 'Grupo Renner / RCHLO / C&A',
+    stores: ['renner', 'riachuelo', 'franindica'],
     url: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
   },
 ];

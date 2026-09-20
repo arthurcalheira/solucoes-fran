@@ -1,5 +1,5 @@
 ---
-// A prateleira de lojas do hub e o assistente que leva até a certa.
+// A prateleira das seis lojas escolhidas e o assistente que leva até a certa.
 //
 // O assistente responde na hora, no próprio navegador: o vocabulário vem de
 // hub.mjs e casa termo por termo. Não é um modelo de linguagem de propósito —
@@ -7,24 +7,9 @@
 // cupom, que é justamente o dado de negócio que não pode sair errado daqui.
 // O que ele faz é o que foi pedido: ler o que a visitante digitou e dizer em
 // qual botão clicar. Sem rede, sem custo por mensagem e sem resposta inventada.
-import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
-import Logo from '../Logo.astro';
+import HubCard from './HubCard.astro';
 import { hubCards, hubExamples } from '../../data/hub.mjs';
-import farmLogo from '../../assets/logos/farm.png';
-import rennerLogo from '../../assets/logos/renner.png';
-import dresstoLogo from '../../assets/logos/dressto.svg?raw';
-import liveLogo from '../../assets/logos/live.svg?raw';
-import riachueloLogo from '../../assets/logos/riachuelo.svg?raw';
-import ceaLogo from '../../assets/logos/cea.svg?raw';
-
-// Os dois logos que só existem em bitmap não aceitam `currentColor`: viram
-// silhueta pelo filtro, escura ou clara conforme a tinta da placa.
-const raster = {
-  farm: { src: farmLogo, mark: 'dark' },
-  renner: { src: rennerLogo, mark: 'light' },
-};
-const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo, cea: ceaLogo };
 ---
 <section class="section stores" id="lojas">
   <h2 class="section__title">As seis lojas e os códigos</h2>
@@ -62,40 +47,10 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
   <ul class="shelf" data-shelf>
     {hubCards.map((card) => (
       <li class="shelf__item" data-slug={card.slug}>
-        <a class="card" href={card.href} data-plate={card.brand}>
-          <span class="card__plate">
-            <span class="card__mark">
-              {vector[card.brand] ? (
-                <Logo svg={vector[card.brand]} label={card.store} recolor />
-              ) : (
-                <Image
-                  src={raster[card.brand].src}
-                  alt={card.store}
-                  class="card__raster"
-                  data-mark={raster[card.brand].mark}
-                  widths={[180, 360]}
-                  sizes="110px"
-                />
-              )}
-            </span>
-          </span>
-
-          <span class="card__body">
-            <span class="card__store">{card.store}</span>
-            <span class="card__benefit">
-              {card.highlight.replace(/R\$ /g, 'R$\u00a0').replace(/frete grátis/g, 'frete\u00a0grátis')}
-            </span>
-            <span class="card__code">
-              {card.code ? `código ${card.code}` : 'sem cupom — é pelo meu link'}
-            </span>
-            <span class="card__pick">para você</span>
-          </span>
-
-          <span class="card__arrow"><Icon name="arrow" size={20} /></span>
-        </a>
+        <HubCard card={card} />
       </li>
     ))}
-    <li class="shelf__rest" hidden data-shelf-rest><span>Outras lojas</span></li>
+    <li class="shelf__rest" hidden data-shelf-rest><span>Outras da lista</span></li>
   </ul>
 </section>
 
@@ -117,10 +72,11 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
     // na tela deixa de ser a ordem do teclado e do leitor de tela. São seis
     // itens — mover de verdade é barato e continua certo.
     //
-    // O corredor tem que se reorganizar à vista: sem isto os cartões trocavam de
-    // lugar num corte e a visitante não via que a resposta mexeu na prateleira.
-    // FLIP: mede antes, move no DOM, anima do lugar antigo para o novo. É o
-    // único movimento autoral da página, e sai inteiro com reduced-motion.
+    // O corredor tem que se reorganizar à vista: sem isto os cartões trocavam
+    // de lugar num corte e a visitante não via que a resposta mexeu na
+    // prateleira. FLIP: mede antes, move no DOM, anima do lugar antigo para o
+    // novo. É o único movimento autoral da página, e sai inteiro com
+    // reduced-motion — nem a medição roda.
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function place(order: string[], marked: Set<string>) {
@@ -190,7 +146,7 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
       if (result.kind === 'miss') {
         place(hubOrder, new Set());
         answer!.textContent =
-          'Essa eu não sei responder por aqui. Dá uma olhada nas seis lojas abaixo, ou me chama no Direct: @fran.calheira.';
+          'Essa eu não sei responder por aqui. Dá uma olhada nas lojas abaixo, ou me chama no Direct: @fran.calheira.';
         answer!.dataset.state = 'off';
         return;
       }
@@ -225,8 +181,7 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
       chip.addEventListener('click', () => {
         input.value = chip.dataset.askChip ?? '';
         run(input.value);
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        shelf.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+        shelf.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
       });
     }
   }
@@ -388,146 +343,10 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
     list-style: none;
   }
 
-  /* na grade de duas colunas do desktop o <li> estica mas o <a> não ia junto:
-     um cartão de duas linhas e um de uma linha terminavam em alturas diferentes */
+  /* o <li> estica na grade de duas colunas; o cartão dentro dele tem
+     height: 100% para que uma linha a mais de oferta não desalinhe a fileira */
   .shelf__item {
     display: grid;
-  }
-
-  .card {
-    position: relative;
-    display: grid;
-    /* 5rem, e não 6: a coluna de texto ficava com ~166px e "10% OFF a partir de
-       R$ 399" precisa de ~185px, então a oferta — a única coisa que o cartão
-       existe para dizer — quebrava com órfã */
-    grid-template-columns: 5rem minmax(0, 1fr) auto;
-    align-items: stretch;
-    min-height: 5.75rem;
-    height: 100%;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--card-radius);
-    overflow: hidden;
-    text-decoration: none;
-    color: var(--ink);
-    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
-  }
-
-  .card:active {
-    transform: scale(0.99);
-  }
-
-  .card__plate {
-    display: grid;
-    place-items: center;
-    padding: 0.75rem 0.6rem;
-    background: var(--plate-bg);
-    color: var(--plate-ink);
-    /* o amarelo da Farm separa só 1.14:1 do cartão claro: sem esta linha a
-       placa dela não tem borda interna nenhuma */
-    border-right: 1px solid color-mix(in srgb, var(--plate-ink) 22%, transparent);
-  }
-
-  .card__mark {
-    display: grid;
-    place-items: center;
-    width: 3.6rem;
-    height: 2rem;
-  }
-
-  /* os logos têm proporções muito diferentes (de 1:1 a 6.8:1): a caixa é fixa
-     e cada marca se encaixa nela pelo lado que primeiro encosta */
-  .card__mark :global(svg),
-  .card__mark :global(img) {
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-
-  .card__raster[data-mark='dark'] {
-    filter: brightness(0);
-  }
-
-  .card__raster[data-mark='light'] {
-    filter: brightness(0) invert(1);
-  }
-
-  .card__body {
-    display: grid;
-    align-content: center;
-    gap: 0.15rem;
-    min-width: 0;
-    padding: 0.9rem 0.35rem 0.9rem 0.85rem;
-  }
-
-  .card__store {
-    font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-    font-size: 1.4rem;
-    line-height: 1;
-  }
-
-  .card__benefit {
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-
-  /* 5.63:1 sobre a superfície do cartão */
-  .card__code {
-    color: var(--ink-soft);
-    font-size: 0.74rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-  }
-
-  /* precisa ser um elemento desta vitrine: o <svg> vem do componente Icon e
-     não recebe o escopo de estilo daqui, então align-self não chegava nele */
-  .card__arrow {
-    display: grid;
-    place-items: center;
-    align-self: center;
-    margin: 0 0.85rem 0 0.25rem;
-  }
-
-  /* Recomendado pelo assistente. O anel é inset para não empurrar o layout, e
-     vem acompanhado da etiqueta: estado sinalizado só por cor não serve para
-     quem não distingue o vermelho. */
-  /* em pseudo-elemento, e não em box-shadow do próprio cartão: a placa colorida
-     é filha e pintava por cima da sombra interna, comendo o lado esquerdo do anel */
-  .card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  .shelf__item[data-match='hit'] .card::after {
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-
-  .card__pick {
-    display: none;
-    justify-self: start;
-    margin-top: 0.35rem;
-    padding: 0.2rem 0.6rem;
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-radius: 999px;
-    font-size: 0.66rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  .shelf__item[data-match='hit'] .card__pick {
-    display: block;
   }
 
   .shelf__rest {
@@ -540,48 +359,14 @@ const vector = { dressto: dresstoLogo, live: liveLogo, riachuelo: riachueloLogo,
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .card:hover {
-      box-shadow: 0 6px 18px rgba(44, 44, 44, 0.12);
-    }
-
-    .card:hover .card__arrow {
-      transform: translateX(3px);
-    }
-
     .ask__chip:hover {
       border-color: var(--ink);
     }
   }
 
-  .card__arrow {
-    transition: transform 180ms var(--ease-out);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .card,
-    .card__arrow,
     .ask__chip {
       transition: none;
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .card {
-      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
-      min-height: 6.5rem;
-    }
-
-    .card__mark {
-      width: 6rem;
-      height: 2.6rem;
-    }
-
-    .card__store {
-      font-size: 1.7rem;
-    }
-
-    .card__benefit {
-      font-size: 0.92rem;
     }
   }
 

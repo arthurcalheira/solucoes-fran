@@ -7,6 +7,7 @@ import { HUB_ROUTE, hubCards } from '../data/hub.mjs';
 import {
   SITE_NAME,
   INSTAGRAM_URL,
+  SOCIAL_URLS,
   metaTitle,
   metaDescription as buildDescription,
   buildAbout,
@@ -30,7 +31,7 @@ const siteUrl = new URL('/', Astro.site).href;
 const ogImage = new URL(`/og/${slug}.jpg`, Astro.site).href;
 
 const website = { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: siteUrl, name: SITE_NAME, inLanguage: 'pt-BR', publisher: { '@id': `${siteUrl}#fran` } };
-const person = { '@type': 'Person', '@id': `${siteUrl}#fran`, name: 'Fran Calheira', alternateName: '@fran.calheira', url: INSTAGRAM_URL, sameAs: [INSTAGRAM_URL] };
+const person = { '@type': 'Person', '@id': `${siteUrl}#fran`, name: 'Fran Calheira', alternateName: '@fran.calheira', url: INSTAGRAM_URL, sameAs: SOCIAL_URLS };
 const webpage = { '@type': 'WebPage', '@id': `${canonicalHref}#webpage`, url: canonicalHref, name: title, description: metaDescription, inLanguage: 'pt-BR', dateModified: UPDATED.iso, isPartOf: { '@id': `${siteUrl}#website` } };
 const graph = [website, person, webpage];
 if (canonicalPath !== '/') {
