@@ -34,7 +34,8 @@ Ver o último commit e `npm test` para o estado exato.
 
 ## Pendente, e só a dona destrava
 
-1. **TikTok não verificado.** O @ entrou pela palavra dela.
+Nada no momento. O @ do TikTok foi reconfirmado por ela (o TikTok segue sem
+leitura automática, então não há verificação independente).
 
 ## Decisões dela que continuam de pé
 

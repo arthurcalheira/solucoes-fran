@@ -9,7 +9,8 @@ export const SITE_NAME = 'Cupons da Fran';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fran.calheira';
 // Redes confirmadas pela dona em 2026-09-20 (mesmo @ nas três). O canal do
 // YouTube responde e traz o nome dela no título; o TikTok bloqueia leitura
-// automática, então esse entrou pela palavra dela, não por verificação.
+// automática, então esse entrou pela palavra dela, não por verificação — e ela
+// reconfirmou o @ depois (2026-09-20).
 // Alimentam o `sameAs` do schema — é assim que busca e resposta de IA ligam
 // as contas à mesma pessoa.
 export const TIKTOK_URL = 'https://www.tiktok.com/@fran.calheira';
