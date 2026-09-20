@@ -32,11 +32,19 @@ verdade atual.
   `--btn-bg/--btn-ink` já cobrem os dois usos) — alarme falso meu. As 7 falhas
   do Maria Filó são o falso positivo de fundo em gradiente já documentado no
   `AGENTS.md`; por pixel renderizado dão 5.48 a 14.57.
-- Pesquisa de promoção das lojas (WebFetch, 2026-09-19) achou divergências
-  **ainda não corrigidas no site**: Dress To anuncia `BEMVINDA15` na primeira
-  compra (nossa página diz `APP15`), `NIVER15` e "Bazar 50% OFF" não aparecem
-  mais; Oh Boy anuncia 15% de cashback (nossa página diz 10% com AME).
-  Não alterei nada — é dado de negócio, precisa da confirmação da dona.
+- Varredura das promoções públicas das 13 lojas (WebFetch nos domínios das
+  próprias lojas — **nunca** nos links `tidd.ly`, que são de afiliada e um
+  clique sujaria a atribuição). Três divergências corrigidas e no ar em
+  2026-09-19: Oh Boy 10% com AME -> 15% de cashback; C&A `NOVOMINHA` ->
+  `PRIMEIRA` (10% site / 20% app, sem mínimo); Dress To `APP15` ->
+  `BEMVINDA15`. O bazar 50% da Dress To foi confirmado e ficou.
+  Não confirmados, mantidos e pendentes de resposta da dona: `BEMVINDA20`
+  (Oh Boy) e `NIVER15` (Dress To) — não aparecem no site das lojas, mas
+  ausência não prova que morreram. Riachuelo e Animale deram timeout/página
+  vazia (SPA) e não foram lidos; as páginas deles não afirmam promoção
+  pública, então não há risco aberto.
+  Não tocado: tudo que depende do acordo de vendedora dela (frete grátis com
+  o código, percentuais) — espera a tabela que ela vai mandar.
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
 - O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
