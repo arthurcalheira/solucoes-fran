@@ -56,6 +56,11 @@ Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList) a
 and `public/robots.txt` are the crawl files; `/farm` is left out of the sitemap because
 it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
 
+**Favicon.** `public/favicon.{svg,ico}`, `favicon-16/32.png` and `apple-touch-icon.png`
+come from `node scripts/gen-favicon.mjs` (a red coupon with an "F"; the 16px variant
+drops the coupon notches on purpose). One icon for the whole site, not one per brand —
+the tab identifies "Cupons da Fran", not the partner store.
+
 **Link previews.** `public/og/<slug>.jpg` (1200x630, one per page) are generated, not
 hand-made: `node scripts/gen-og.mjs [slug ...]` renders an HTML card per store from the
 `brands.css` tokens, the brand's Google Font and its campaign photo through Edge
@@ -86,10 +91,13 @@ current if the direction or product facts change.
 - Per-store `accent`/`accentText` pairs are real colors sampled from each partner
   store's own live site, picked for ≥4.5:1 contrast against `--ink` or white. If you
   add or change one, recompute contrast — don't eyeball it.
-- The coupon-code display color is always the site's own universal red
-  (`--red` / `--accent` default), independent of the per-store accent — that
-  distinction (site brand vs. partner-store brand, both visible at once) is
-  deliberate, not an inconsistency to unify.
+- The coupon code renders in the brand's own `--ink` (`CodeBox` falls back to it;
+  no page sets `--code-ink`). There is no `--red` token in `src/` — an earlier
+  version of this file described a "universal red" for the code that was never
+  built. The only place that red survives is the v1 history in
+  `.impeccable/surfaces/site.md` (`#D91E36`), which is where the favicon takes it
+  from. If a site-wide signature color is ever wanted, it needs deciding, not
+  documenting as if it existed.
 
 ## Visual QA
 

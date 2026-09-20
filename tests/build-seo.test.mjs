@@ -87,3 +87,20 @@ test('every page has an og:image that exists on disk and is 1200x630', () => {
     assert.equal(buf.readUInt16BE(i + 7), 1200, `${slug}: width`);
   }
 });
+
+test('every page declares the favicons, and each icon file is built', () => {
+  for (const [slug] of pageEntries) {
+    const html = htmlFor(slug);
+    assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/, slug);
+    assert.match(html, /<link rel="icon" href="\/favicon-32\.png"/, slug);
+    assert.match(html, /<link rel="icon" href="\/favicon-16\.png"/, slug);
+    assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/, slug);
+  }
+  for (const f of ['favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png']) {
+    assert.ok(existsSync(`dist/${f}`), `dist/${f} missing`);
+  }
+  // O .ico precisa do cabeçalho ICO (0,1,1), senão o navegador ignora
+  const ico = readFileSync('dist/favicon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+});
