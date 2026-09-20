@@ -91,7 +91,7 @@ const WHO_IS_FRAN = {
 };
 
 // Hub: não há um código para explicar, e sim como a página inteira funciona.
-// Fala das doze lojas, não só das seis em destaque — a página mostra as duas
+// Fala de todas as lojas do hub, não só das seis em destaque — a página mostra as duas
 // prateleiras, e um texto que citasse metade ficaria mentindo por omissão.
 // É também a passagem que uma resposta de IA tem mais chance de citar inteira,
 // então ela carrega loja, código e benefício juntos.
@@ -100,7 +100,7 @@ function hubAbout() {
   const withCode = all.filter((card) => card.code);
   return {
     heading: 'Como usar os cupons da Fran',
-    lead: `Em destaque estão as seis lojas que a Fran mais usa — ${storeList()} —, e logo abaixo ficam mais seis parceiras: ${hubMoreCards
+    lead: `Em destaque estão as seis lojas que a Fran mais usa — ${storeList()} —, e logo abaixo ficam outras parceiras: ${hubMoreCards
       .map((card) => card.store)
       .join(', ')}. Cada uma tem o seu próprio código; só a C&A não tem cupom, porque a indicação da Fran vai pelo link da página dela.`,
     steps: [
@@ -112,7 +112,7 @@ function hubAbout() {
       {
         q: 'Quais lojas têm cupom da Fran, e qual é o código de cada uma?',
         a: `${withCode
-          .map((card) => `Na ${card.store}: código ${card.code}, ${card.highlight}`)
+          .map((card) => `Na ${card.store}: ${card.codeWord} ${card.code}, ${card.highlight}`)
           .join('. ')}. Na C&A o benefício vem do link de consultora, não de cupom.`,
       },
       {

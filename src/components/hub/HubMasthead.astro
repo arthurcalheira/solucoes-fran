@@ -57,7 +57,9 @@ const { instagramUrl } = Astro.props;
   .masthead__inner {
     max-width: 64rem;
     margin: 0 auto;
-    padding: 2rem 1.5rem 2.25rem;
+    /* mais justo que antes no celular: os grupos e o primeiro código têm que
+       caber na mesma tela que a apresentação */
+    padding: 1.1rem 1.5rem 1.4rem;
   }
 
   .masthead__who {
@@ -92,11 +94,11 @@ const { instagramUrl } = Astro.props;
   }
 
   h1 {
-    margin: 1.25rem 0 0;
+    margin: 0.8rem 0 0;
     font-family: var(--font-display);
     font-weight: 400;
     text-transform: uppercase;
-    font-size: clamp(2.5rem, 9vw, 4.6rem);
+    font-size: clamp(2.25rem, 9vw, 4.6rem);
     line-height: 0.94;
     letter-spacing: 0.01em;
   }
@@ -111,11 +113,11 @@ const { instagramUrl } = Astro.props;
   }
 
   .masthead__lead {
-    margin: 1rem 0 0;
+    margin: 0.7rem 0 0;
     max-width: 34ch;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.45;
   }
 
   @media (min-width: 56rem) {

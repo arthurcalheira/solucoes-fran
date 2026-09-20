@@ -188,14 +188,20 @@ import { hubCards, hubExamples } from '../../data/hub.mjs';
 </script>
 
 <style>
+  /* Espaço de cima enxuto no celular: os códigos precisam nascer dentro da
+     primeira tela (pedido da dona). A barra de busca em si não mudou. */
   .stores {
-    padding-top: 2.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .stores .section__title {
+    margin-bottom: 0.85rem;
   }
 
   /* ---------- Assistente ---------- */
 
   .ask {
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.25rem;
   }
 
   .ask__label {
@@ -371,6 +377,14 @@ import { hubCards, hubExamples } from '../../data/hub.mjs';
   }
 
   @media (min-width: 56rem) {
+    .stores {
+      padding-top: 2.5rem;
+    }
+
+    .stores .section__title {
+      margin-bottom: 1.25rem;
+    }
+
     .shelf {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

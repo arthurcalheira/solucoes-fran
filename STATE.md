@@ -2,49 +2,39 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
-## Onde o trabalho está (2026-09-20)
+## Onde o trabalho está (2026-09-20, segunda rodada)
 
-Tudo entregue, testado, commitado e no ar. `npm test` → 58 testes, 0 falhas.
-Detector do Impeccable → 0 achados. Contraste medido em `/cupons` e
-`/franindica` → 0 pares abaixo do mínimo.
-
-Último commit publicado: `b48f3ac`.
+Entregue, testado e no ar: foto nova, hub enxuto, código nas duas prateleiras.
+Ver o último commit e `npm test` para o estado exato.
 
 ## O que existe hoje
 
-- **`/cupons`** — o hub da bio do Instagram. Ordem da página, definida pela
-  dona: apresentação → **grupos de oferta** → as seis lojas escolhidas →
-  mais seis parceiras → redes sociais → texto de apoio.
-  - Duas prateleiras: `hubCards` (curadoria dela) e `hubMoreCards` (o resto
-    das lojas ativas, em seção mais discreta). Trocar loja de prateleira é
-    decisão dela.
-  - Assistente de busca determinístico (`matchHub`), com movimento FLIP na
-    reordenação. Ver AGENTS.md para a regra tópico × atalho.
-  - Grupos reestruturados: cada um mostra as lojas que cobre em etiquetas da
-    cor de cada marca, em vez de um rótulo escrito.
-- **C&A (`/franindica`)** — sem cupom. A parceria é o link
-  `https://minhacea.cea.com.br/?lcea=NDk1MjZfYmUxMDU2`. A página não oferece
-  nada para copiar, e há teste que quebra se o código morto voltar.
-- **Redes** — Instagram, TikTok e YouTube (`@fran.calheira`) no `sameAs` do
-  schema e na faixa social do hub.
+- **`/cupons`** — o hub da bio do Instagram. Ordem: apresentação → **grupos de
+  oferta** (faixa vermelha enxuta: uma linha por grupo, sem parágrafo) → as seis
+  lojas escolhidas → mais cinco parceiras → redes → texto de apoio.
+  - No 390x844 o cartão da Farm, com o código, termina em 835px: cabe na
+    primeira tela. Mexer na altura da apresentação, dos grupos ou do espaço
+    acima da busca quebra isso — remedir.
+  - Segunda prateleira agora mostra o código como a de cima. **Oh Boy saiu do
+    hub** (a página continua no ar). Palavra do cartão: cupom (Renner,
+    Riachuelo, Live, Le Lis), voucher (ZZ Mall), código (o resto).
+  - Assistente de busca determinístico (`matchHub`), FLIP na reordenação.
+- **Foto**: `src/assets/fran/avatar.jpg` é a foto que ela mandou (480x480,
+  recorte de rosto). Vale para hub, `Signed` de todas as páginas e imagens OG.
+- **C&A (`/franindica`)** — sem cupom, só o link parametrizado. Logo centralizado
+  na placa do hub (viewBox recortado no glifo; antes descia 12px).
+- **Redes** — Instagram, TikTok e YouTube (`@fran.calheira`).
 
 ## Pendente, e só a dona destrava
 
-1. **Foto do site.** Ela pediu para trocar `src/assets/fran/avatar.jpg` pela
-   foto atual do Instagram. O Instagram não entrega foto de perfil sem login
-   — nem por fetch nem por og:image —, então ela precisa mandar o arquivo.
-   Ao trocar: manter o nome e o recorte quadrado; a imagem é usada no hub,
-   no `Signed` de todas as páginas e nas imagens OG (rodar
-   `node scripts/gen-og.mjs` depois).
-2. **Frase de abertura do hub.** Ela pediu que tenha mais relação com a bio
-   do Instagram dela. A bio também não é legível sem login. Falta ela colar o
-   texto. Onde mexer: `masthead__lead` em
-   `src/components/hub/HubMasthead.astro` (hoje: "Seis lojas parceiras, seis
-   descontos meus…"), e a linha de identificação logo acima ("Moda e achados ·
-   160 mil seguidoras").
-3. **TikTok não verificado.** `https://www.tiktok.com/@fran.calheira` entrou
-   pela palavra dela; o TikTok bloqueia leitura automática. Se o @ estiver
-   errado, o `sameAs` do schema aponta para o nada.
+1. **Frase de abertura do hub.** Ela pediu que tenha mais relação com a bio do
+   Instagram. A bio não é legível sem login: falta ela colar o texto. Onde
+   mexer: `masthead__lead` em `src/components/hub/HubMasthead.astro` e a linha
+   "Moda e achados · 160 mil seguidoras".
+2. **Confirmar duas leituras minhas do último pedido:** "voucher no da live" foi
+   lido como voucher na ZZ Mall (Live ficou "cupom"); e a página da Live ainda
+   diz "Código de vendedora" enquanto o cartão diz "cupom".
+3. **TikTok não verificado.** O @ entrou pela palavra dela.
 
 ## Decisões dela que continuam de pé
 

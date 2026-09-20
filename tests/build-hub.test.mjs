@@ -27,15 +27,34 @@ test('the hub shows every store with its benefit, in both shelves', () => {
     // mora o botão de copiar, e é lá que o GTM mede a conversão.
     assert.match(html, new RegExp(`href="${card.href}"`), `${card.slug}: link do cartão`);
   }
-  // O código só aparece na prateleira de cima; a de baixo é secundária.
-  for (const card of hubCards) {
-    if (card.code) assert.ok(html.includes(card.code), `${card.slug}: código ausente`);
+  // O código aparece nas duas prateleiras, com a palavra que a loja usa.
+  for (const card of [...hubCards, ...hubMoreCards]) {
+    if (card.code) {
+      assert.match(
+        html,
+        new RegExp(`card__code[^>]*>\\s*${card.codeWord} ${card.code}\\s*<`),
+        `${card.slug}: linha "${card.codeWord} ${card.code}" ausente do cartão`,
+      );
+    }
   }
 });
 
-test('the two shelves stay distinct: six curated, six more', () => {
+test('each card calls the discount by the word the owner asked for', () => {
+  const word = (slug) => [...hubCards, ...hubMoreCards].find((c) => c.slug === slug).codeWord;
+  // Pedido da dona (2026-09-20): cupom em Renner, Riachuelo e Live; voucher na ZZ Mall.
+  for (const slug of ['renner', 'riachuelo', 'live']) assert.equal(word(slug), 'cupom', slug);
+  assert.equal(word('voucherzzmall'), 'voucher');
+  assert.equal(word('home'), 'código', 'a Farm continua "código de vendedora"');
+  // Nenhum cartão pode chamar de "código" o que ela pediu para chamar de cupom.
+  assert.ok(!/card__code[^>]*>\s*código FRANCALHEIRA/.test(html), 'sobrou "código FRANCALHEIRA" em cartão');
+});
+
+test('the two shelves stay distinct: six curated, five more, no Oh Boy', () => {
   assert.equal(hubCards.length, 6);
-  assert.equal(hubMoreCards.length, 6);
+  assert.equal(hubMoreCards.length, 5);
+  // A dona tirou o botão da Oh Boy do hub; a página dela continua existindo.
+  assert.ok(![...hubCards, ...hubMoreCards].some((c) => c.slug === 'oh-boy'));
+  assert.ok(!html.includes('href="/oh-boy"'), 'o botão da Oh Boy voltou ao hub');
   assert.deepEqual(
     hubMoreCards.filter((card) => hubOrder.includes(card.slug)),
     [],
@@ -77,6 +96,11 @@ test('the offer groups come before the stores, and name the stores they cover', 
   const stores = html.indexOf('id="lojas"');
   assert.ok(groups > 0 && stores > 0, 'faltou uma das duas âncoras');
   assert.ok(groups < stores, 'o bloco de grupos caiu abaixo das lojas');
+
+  // Faixa enxuta: sem o parágrafo de apoio que a dona mandou tirar, para os
+  // códigos caberem na primeira tela do celular.
+  assert.ok(!html.includes('hgroups__note'), 'o parágrafo sob o título dos grupos voltou');
+  assert.ok(!html.includes('aviso primeiro'), 'o texto de apoio dos grupos voltou');
 
   // Cada grupo mostra as lojas que cobre em vez de só repetir o rótulo.
   assert.match(html, /gcard__chip/, 'os grupos não mostram as lojas que cobrem');

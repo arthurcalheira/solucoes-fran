@@ -23,17 +23,26 @@ const source = [
   ['renner', couponCardPages.renner, 'renner'],
 ];
 
-// As outras seis lojas ativas. Ficam numa seção própria abaixo das seis
+// As outras lojas ativas. Ficam numa seção própria abaixo das seis
 // escolhidas: continuam no ar e no sitemap, e agora também têm porta de
 // entrada pelo hub, sem disputar espaço com a curadoria dela.
+// A Oh Boy ficou de fora a pedido da dona (2026-09-20): a página dela segue no
+// ar, só não tem botão aqui.
 const more = [
-  ['oh-boy', sellerCodePages['oh-boy'], 'ohboy'],
   ['animale', sellerCodePages.animale, 'animale'],
   ['fabula', sellerCodePages.fabula, 'fabula'],
   ['offpremium', sellerCodePages.offpremium, 'offpremium'],
   ['lelis', lelis, 'lelis'],
   ['voucherzzmall', voucherPages.voucherzzmall, 'zzmall'],
 ];
+
+// Como cada loja chama o que a Fran dá: "cupom", "código" ou "voucher". Sai do
+// `eyebrow` da própria página (Renner/Riachuelo/Le Lis dizem cupom, ZZ Mall diz
+// voucher), então o cartão não inventa um vocabulário que a página desmente.
+// A Live é a exceção: a página dela ainda diz "Código de vendedora", mas a dona
+// pediu "cupom" no cartão (2026-09-20).
+const WORD_OVERRIDE = { live: 'cupom' };
+const wordOf = (slug, page) => WORD_OVERRIDE[slug] ?? page.eyebrow.split(' ')[0].toLowerCase();
 
 // Um cartão por loja. `brand` é a chave de body[data-brand] em brands.css —
 // a placa do cartão veste a cor medida do site da própria loja.
@@ -44,6 +53,7 @@ const toCard = ([slug, page, brand]) => ({
   store: page.store,
   highlight: page.highlight,
   code: page.code ?? null,
+  codeWord: wordOf(slug, page),
   linkOnly: Boolean(page.linkOnly),
 });
 
@@ -115,13 +125,12 @@ export const hubShortcuts = [
     target: '#redes',
     answer: 'Me acha como @fran.calheira no Instagram, no TikTok e no YouTube. Os links estão no fim da página.',
   },
-  // As seis lojas da seção de baixo entram como atalho, e não como tópico: a
+  // As lojas da seção de baixo entram como atalho, e não como tópico: a
   // prateleira de cima só conhece as seis escolhidas, então uma resposta que
   // recomendasse uma delas apontaria para um cartão que não está lá. Assim,
   // quem digita o nome é levado até ela; quem digita "vestido" continua
-  // recebendo a curadoria.
+  // recebendo a curadoria. Oh Boy não está aqui porque não tem cartão.
   ...[
-    ['Oh Boy', ['oh boy', 'ohboy']],
     ['Animale', ['animale']],
     ['Fábula', ['fabula']],
     ['Off Premium', ['off premium', 'offpremium']],

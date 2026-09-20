@@ -62,23 +62,28 @@ promises a code). `tests/build-franindica.test.mjs` fails if a copy button, the 
 code, or "Copiei o código" comes back. Putting `code` back is the owner's call.
 
 **The hub (`/cupons`).** `src/data/hub.mjs` + `src/components/hub/`. Page order, set by
-the owner: masthead, **offer groups**, the six curated stores, the other six, socials.
+the owner: masthead, **offer groups**, the six curated stores, the other five, socials.
 
 Two shelves, and the split is deliberate. `hubCards` is the owner's curation (Farm,
 Dress To, Live, Riachuelo, C&A, Renner); `hubMoreCards` is the rest of the active stores,
 in a quieter section below. Moving a store between them is her call, not a cleanup. Both
-render `HubCard`; the second passes `compact` (smaller plate, no code line).
+render `HubCard`; the second passes `compact` (smaller plate) and shows the code line
+like the first. **Oh Boy has no hub card** (owner's request, 2026-09-20); its page stays
+live and in the sitemap. Each card's code line uses `card.codeWord`, taken from the
+page's `eyebrow` ("Cupom de desconto" -> cupom, "Voucher de vendedora" -> voucher,
+"Código de vendedora" -> código), with one owner-requested override: Live says "cupom"
+on the card while its own page still says "Código de vendedora".
 
 Each card's plate wears its store's colour through a `[data-plate]` block in
-`brands.css`. **One rule for all twelve: the plate uses the same pair that brand's
+`brands.css`. **One rule for every brand: the plate uses the same pair that brand's
 offer-group panel uses** (`--group-bg`/`--group-ink`, falling back to
 `--accent`/`--accent-ink`). The panel solves the plate's exact problem — a flat block on
-a light page — so where the accent already failed there (Oh Boy white on cream, Fábula's
+a light page — so where the accent already failed there (Fábula's
 pale lilac, Animale white on coral) the measured fix already exists. The values are
 repeated rather than inherited because inheriting the brand block would drag its
 typography in; `tests/build-hub.test.mjs` compares both sides so they can't drift.
 
-Four brands have no usable vector logo: Farm, Renner and Oh Boy are bitmaps silhouetted
+Some brands have no usable vector logo: Farm and Renner are bitmaps silhouetted
 by a filter, and Off Premium and Le Lis have no file at all — those two render their name
 in the hub's own serif, a shop sign rather than a fake logotype.
 
@@ -86,7 +91,15 @@ The **offer groups** sit above the shelves in `HubGroups`, not the shared `Group
 each group shows the stores it covers as chips in those stores' colours, so choosing is
 recognition instead of reading a slash-separated label. The per-group store list is
 `stores` in `pages.mjs`. `build-full-site.test.mjs` checks the shared panel on the store
-pages only and skips the hub for this reason.
+pages only and skips the hub for this reason. The band is deliberately small — one row per
+group (chips left, "Entrar" pill right), no supporting paragraph — so that at 390x844 the
+first store card and its code sit inside the first screen. Measured: Farm's card ends at
+835px of 844. If the masthead, groups or the space above the search grow, that breaks;
+re-measure before adding height up there.
+
+Logo plates: `.card__mark` has a fixed box and a fixed grid track, and the SVG fills it.
+Without that, a square SVG with 56x56 attributes (C&A) overflowed the 2rem box and
+landed 12px low; its viewBox is also cropped to the glyph in `HubCard` (`tight`).
 
 The hub is also the site's internal index: every store page links to it from the footer,
 which until then was the site's biggest SEO/AI-search gap — nothing linked to anything.

@@ -40,9 +40,13 @@ etiqueta solta acima do título.
 
 Revisão de 2026-09-20, a pedido da dona: os grupos subiram para cá, antes das
 lojas — o link da bio serve às duas coisas e o grupo é o canal que ela mantém.
-O custo é conhecido e aceito: em 390x844 o primeiro cartão de loja passou a
-nascer logo abaixo da dobra, em vez de dentro dela. As lojas ganharam uma
-segunda prateleira, mais discreta, com as outras seis parceiras.
+Segunda revisão, mesmo dia: ela pediu a faixa menor e sem o parágrafo de apoio
+para que os códigos aparecessem ao abrir. Agora cada grupo é uma linha (lojas à
+esquerda, botão "Entrar" à direita) e a apresentação está mais justa; em
+390x844 o cartão da Farm, com o código, termina em 835px. Isso é uma restrição
+de projeto, não acaso: remedir antes de somar altura ali. As lojas ganharam uma
+segunda prateleira, mais discreta, com as outras parceiras (sem a Oh Boy, que ela
+tirou) e com o código na linha, como a de cima.
 
 FORM: Corredor de Vitrines — placa de loja + texto, na herança de diretório de
 shopping, que é a mesma herança de "Vitrine Emprestada" em `site.md` vista de

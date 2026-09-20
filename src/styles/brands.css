@@ -356,11 +356,6 @@ body[data-brand='hub'] {
   --plate-ink: #ffffff;
 }
 
-[data-plate='ohboy'] {
-  --plate-bg: #c9a876;
-  --plate-ink: #3f3f40;
-}
-
 [data-plate='animale'] {
   --plate-bg: #e0533d;
   --plate-ink: #000000;
