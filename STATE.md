@@ -43,8 +43,19 @@ verdade atual.
   ausência não prova que morreram. Riachuelo e Animale deram timeout/página
   vazia (SPA) e não foram lidos; as páginas deles não afirmam promoção
   pública, então não há risco aberto.
-  Não tocado: tudo que depende do acordo de vendedora dela (frete grátis com
-  o código, percentuais) — espera a tabela que ela vai mandar.
+- Benefícios dos códigos de vendedora informados pela dona em 2026-09-20 e
+  **no ar** (commits `bd3efec`, `42868fc`): Farm 10% >= R$399; Riachuelo 10%
+  >= R$99; Renner 15%; ZZ Mall 10%; Live 10% + frete grátis + cashback; Dress
+  To 10% (entrou em `specialDiscounts`, porque o herói só renderiza
+  `benefits[0]`); Oh Boy frete grátis R$280 -> R$450. Farm/Live/Riachuelo/
+  Renner/ZZ Mall ganharam `BenefitList`. Le Lis "continua valendo" (sem
+  mudança). Testes: benefício não pode citar código de outra loja; todo
+  benefício precisa aparecer no corpo da página, não só no FAQ.
+  **Aguardando resposta dela:** Animale (duas linhas que se contradizem: 15% +
+  frete grátis vs 10% a partir de R$198); Dress To (o frete grátis acima de
+  R$500 ainda vale?); Maria Filó, Fábula, Off Premium e C&A (ficaram de fora
+  da lista dela); `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To).
+  "Atualizado em" só entra quando as 13 estiverem confirmadas.
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
 - O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
