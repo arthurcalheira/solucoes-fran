@@ -145,3 +145,12 @@ test('every benefit is visible in the page body, not only in the FAQ text', () =
     }
   }
 });
+
+test('every page states the "atualizado em" date, in text and in the schema', () => {
+  for (const [slug] of pageEntries) {
+    const html = htmlFor(slug);
+    assert.match(html, /Atualizado em <time[^>]*datetime="2026-09-20"[^>]*>20\/09\/2026<\/time>/, slug);
+    const page = jsonLdOf(html)['@graph'].find((n) => n['@type'] === 'WebPage');
+    assert.equal(page.dateModified, '2026-09-20', slug);
+  }
+});

@@ -9,6 +9,7 @@ import {
   metaTitle,
   metaDescription as buildDescription,
   buildAbout,
+  UPDATED,
 } from '../data/seo.mjs';
 
 const { slug, page, brand, canonical } = Astro.props;
@@ -29,7 +30,7 @@ const ogImage = new URL(`/og/${slug}.jpg`, Astro.site).href;
 
 const website = { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: siteUrl, name: SITE_NAME, inLanguage: 'pt-BR', publisher: { '@id': `${siteUrl}#fran` } };
 const person = { '@type': 'Person', '@id': `${siteUrl}#fran`, name: 'Fran Calheira', alternateName: '@fran.calheira', url: INSTAGRAM_URL, sameAs: [INSTAGRAM_URL] };
-const webpage = { '@type': 'WebPage', '@id': `${canonicalHref}#webpage`, url: canonicalHref, name: title, description: metaDescription, inLanguage: 'pt-BR', isPartOf: { '@id': `${siteUrl}#website` } };
+const webpage = { '@type': 'WebPage', '@id': `${canonicalHref}#webpage`, url: canonicalHref, name: title, description: metaDescription, inLanguage: 'pt-BR', dateModified: UPDATED.iso, isPartOf: { '@id': `${siteUrl}#website` } };
 const graph = [website, person, webpage];
 if (canonicalPath !== '/') {
   webpage.breadcrumb = { '@id': `${canonicalHref}#breadcrumb` };
@@ -100,7 +101,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     </noscript>
     <slot />
 
-    <AboutStore about={about} />
+    <AboutStore about={about} updated={UPDATED} />
 
     <footer class="footer">
       <span>Cupons da Fran · códigos oficiais de vendedora</span>

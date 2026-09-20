@@ -21,7 +21,8 @@ No lint/typecheck script is configured.
 ## Architecture
 
 Static Astro site (no backend, no client framework) rebuilding 14 affiliate coupon
-landing pages — one per partner store — for `cuponsdafran.com.br`, migrated from a
+landing pages (12 active since 2026-09-20 — `mariafilo` and `franindica` are deactivated:
+`inactive: true` in the data, page renamed `_*.astro`, redirected in `vercel.json`) — one per partner store — for `cuponsdafran.com.br`, migrated from a
 legacy Builderall Cheetah site. Real Google Ads traffic depends on this content.
 
 **All business data lives in one file: `src/data/pages.mjs`.** Coupon/seller codes,
@@ -55,6 +56,17 @@ Open Graph tags and a JSON-LD graph (WebSite, Person, WebPage, BreadcrumbList) a
 `trailingSlash: false` and 308-redirects the slashed URL). `src/pages/sitemap.xml.js`
 and `public/robots.txt` are the crawl files; `/farm` is left out of the sitemap because
 it canonicalizes to `/`. `tests/build-seo.test.mjs` covers all of it.
+
+**Benefit visibility.** Each page's `highlight` (short string in `pages.mjs`, e.g.
+"10% OFF a partir de R$ 399") renders as a tag glued under the code box (`CodeBox`
+`benefit` prop, brand `--ink`/`--bg` pair). It duplicates facts that also live in
+`benefits`, so a test checks that every number in `highlight` appears in the page's
+details — edit both together. The tag costs ~60px, and the site's rule is that the code
+and the main button stay in the first screen, so the mobile hero photo gives that
+space back (`.art` heights in each `*Hero.astro`, measured at 390x844). Before adding
+anything else above the fold, re-measure; on 2026-09-20 all 11 active pages kept the button on screen.
+`UPDATED` in `seo.mjs` is the "atualizado em" date shown on every page and in the schema
+(`dateModified`): bump it by hand when the owner re-confirms the codes.
 
 **Favicon.** `public/favicon.{svg,ico}`, `favicon-16/32.png` and `apple-touch-icon.png`
 come from `node scripts/gen-favicon.mjs` (a red coupon with an "F"; the 16px variant
@@ -179,7 +191,7 @@ file.
 Every test file reads real built HTML out of `dist/` (via `node:fs`) and asserts on
 literal content — codes, URLs, GTM tag presence — never a mock or a rendered
 in-memory component. `tests/build-full-site.test.mjs` is the full-site regression net
-checking all 14 routes exist and carry the GTM tag; page-family tests
+checking all 12 active routes exist and carry the GTM tag; page-family tests
 (`build-hero.test.mjs`, `build-coupon-card.test.mjs`, etc.) check one family's shared
 component output across the pages that use it. `tests/pages-data.test.mjs` checks the
 data module directly, no build required.

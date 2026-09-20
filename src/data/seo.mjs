@@ -18,7 +18,13 @@ const CART_WORD = {
   franindica: 'sacola',
 };
 
-// slug (= caminho da rota) -> dados da página. `home` é a raiz.
+// Data em que a dona conferiu os códigos e benefícios de todas as lojas ativas.
+// Atualize À MÃO quando reconferir — nenhum teste sabe se está velha, e uma data
+// que avança sozinha (data de build) afirmaria uma verificação que não houve.
+export const UPDATED = { iso: '2026-09-20', label: '20/09/2026' };
+
+// slug (= caminho da rota) -> dados da página. `home` é a raiz. Só páginas
+// ativas: `inactive: true` tira do sitemap, das imagens OG e dos testes.
 export const pageEntries = [
   ...Object.entries(heroPages),
   ...Object.entries(couponCardPages),
@@ -26,7 +32,7 @@ export const pageEntries = [
   ...Object.entries(sellerCodePages),
   ['dressto', dressto],
   ['lelis', lelis],
-];
+].filter(([, page]) => !page.inactive);
 
 export const routeFor = (slug) => (slug === 'home' ? '/' : `/${slug}`);
 

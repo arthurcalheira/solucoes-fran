@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import FabulaHero from '../components/brands/FabulaHero.astro';
+import BenefitList from '../components/BenefitList.astro';
 import GroupsList from '../components/GroupsList.astro';
 import HelpLink from '../components/HelpLink.astro';
 import { sellerCodePages } from '../data/pages.mjs';
@@ -9,6 +10,7 @@ const page = sellerCodePages.fabula;
 ---
 <Layout slug="fabula" page={page} brand="fabula">
   <FabulaHero page={page} />
+  <BenefitList benefits={page.benefits} />
   <HelpLink label={page.helpLabel} url={page.helpUrl} />
   <GroupsList groups={page.groups} />
 </Layout>

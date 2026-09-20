@@ -160,6 +160,11 @@ export const sellerCodePages = {
     groups: offerGroups,
   },
   mariafilo: {
+    // Desativada pela dona em 2026-09-20 (o código/parceria não está mais ativo).
+    // Fora do sitemap, dos testes de build e redirecionada em vercel.json.
+    // Para reativar: `inactive: false`, renomear src/pages/_mariafilo.astro de
+    // volta, tirar o redirect e rodar scripts/gen-og.mjs mariafilo.
+    inactive: true,
     store: 'Maria Filó',
     accent: '#A84416',
     accentText: '#ffffff',
@@ -196,6 +201,10 @@ export const sellerCodePages = {
     photo: 'branco-sentada',
     benefits: [
       {
+        title: '15% OFF',
+        description: 'Use o código de vendedora 7C2336 e ganhe 15% de desconto nas suas compras',
+      },
+      {
         title: 'Frete Grátis',
         description: 'Use o código da vendedora e tenha frete grátis em qualquer compra',
       },
@@ -214,6 +223,16 @@ export const sellerCodePages = {
     ctaLabel: 'Copiei o código, ir para a loja',
     storeUrl: 'https://www.afabula.com.br/?utm_campaign=7b1313',
     photo: 'azul-animada',
+    benefits: [
+      {
+        title: '10% OFF',
+        description: 'Use o código de vendedora 7B1313 e ganhe 10% de desconto nas suas compras',
+      },
+      {
+        title: 'Frete Grátis',
+        description: 'Use o código de vendedora 7B1313 e tenha frete grátis em compras acima de R$ 198,00',
+      },
+    ],
     helpLabel: 'Precisa de ajuda? Chama No Direct!',
     helpUrl: 'https://www.instagram.com/fran.calheira/',
     groups: offerGroups,
@@ -230,11 +249,20 @@ export const sellerCodePages = {
     // anúncio hardcoded, poluindo a atribuição do Google Ads. Ver spec.
     storeUrl: 'https://www.offpremium.com.br/',
     photo: 'azul-celular',
+    benefits: [
+      {
+        title: '10% OFF',
+        description: 'Use o código de vendedora 7C2336 e ganhe 10% de desconto nas suas compras',
+      },
+    ],
     helpLabel: 'Precisa de Ajuda? Me Chama no Direct!',
     helpUrl: 'https://www.instagram.com/fran.calheira/',
     groups: offerGroups,
   },
   franindica: {
+    // Desativada pela dona em 2026-09-20. Mesmo procedimento de `mariafilo`
+    // (src/pages/_franindica.astro, redirect em vercel.json, gen-og.mjs franindica).
+    inactive: true,
     store: 'C&A',
     accent: '#C31532',
     accentText: '#ffffff',
@@ -272,7 +300,7 @@ export const dressto = {
     {
       title: 'Frete Grátis',
       description:
-        'Usando o código de vendedora 5KP4 no site da Dress to você ganha frete grátis nas compras acima de R$ 500,00',
+        'Usando o código de vendedora 5KP4 no site da Dress to você ganha frete grátis nas compras acima de R$ 400,00',
     },
   ],
   // Os 50% do bazar foram conferidos em dressto.com.br/bazar em 2026-09-19
@@ -280,7 +308,7 @@ export const dressto = {
   currentPromo: {
     title: 'BAZAR: 50% OFF',
     description:
-      'A promo atual do site da Dress To é: Bazar 50% OFF com código de vendedora 5KP4, + frete grátis (acima de R$500) com o código de vendedora 5KP4. Promo por tempo limitado.',
+      'A promo atual do site da Dress To é: Bazar 50% OFF com código de vendedora 5KP4, + frete grátis (acima de R$400) com o código de vendedora 5KP4. Promo por tempo limitado.',
   },
   specialDiscounts: [
     {

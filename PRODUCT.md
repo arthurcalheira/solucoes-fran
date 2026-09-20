@@ -50,9 +50,10 @@ as lojas, testa os códigos, e a audiência confia que o código dela funciona.
   Capabilities and Constraints).
 - Instagram (@fran.calheira, e uma conta secundária @fran.na.farm) como
   canal cruzado a partir das páginas.
-- Lojas parceiras atuais: Farm (+ Live/Farm Rio), C&A (via consultora),
-  Oh Boy, Maria Filô, Animale, ZZ Mall, Dress To, Fábula, Off Premium,
-  Le Lis, Riachuelo, Renner. Cada uma com seu próprio código/cupom e link
+- Lojas parceiras atuais: Farm (+ Live/Farm Rio),
+  Oh Boy, Animale, ZZ Mall, Dress To, Fábula, Off Premium,
+  Le Lis, Riachuelo, Renner. Desativadas em 2026-09-20 pela dona: Maria Filô
+  e C&A (páginas fora do ar, redirecionam para a home). Cada uma com seu próprio código/cupom e link
   de destino — dado de negócio real, não pode ser inventado ou aproximado.
 
 ## Capabilities and Constraints
