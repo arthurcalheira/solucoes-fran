@@ -51,11 +51,25 @@ verdade atual.
   Renner/ZZ Mall ganharam `BenefitList`. Le Lis "continua valendo" (sem
   mudança). Testes: benefício não pode citar código de outra loja; todo
   benefício precisa aparecer no corpo da página, não só no FAQ.
-  **Aguardando resposta dela:** Animale (duas linhas que se contradizem: 15% +
-  frete grátis vs 10% a partir de R$198); Dress To (o frete grátis acima de
-  R$500 ainda vale?); Maria Filó, Fábula, Off Premium e C&A (ficaram de fora
-  da lista dela); `BEMVINDA20` (Oh Boy) e `NIVER15` (Dress To).
-  "Atualizado em" só entra quando as 13 estiverem confirmadas.
+- Atualização da dona em 2026-09-20, **no ar** (`d20340b`, `0c5e63f`): Animale
+  15% + frete grátis; Fábula 10% + frete grátis acima de R$198; Off Premium
+  10%; Dress To frete grátis acima de R$400. **Maria Filó e C&A desativadas**:
+  `inactive: true` nos dados, páginas renomeadas `_mariafilo.astro` /
+  `_franindica.astro`, `/mariafilo` e `/franindica` redirecionam (307,
+  temporário) para a home, fora do sitemap. Reativar: ver comentário em
+  `pages.mjs`. Todas as páginas mostram "Atualizado em 20/09/2026" (constante
+  `UPDATED` em `seo.mjs`, **à mão**) e `dateModified` no schema.
+- Benefício do código agora **no herói**, colado no código (`highlight` em
+  `pages.mjs` -> `CodeBox`). Custou ~60px, então a foto do topo encolheu no
+  celular; medido a 390x844, o botão principal fica na tela em 11 de 11.
+  Ao mexer no topo das páginas, re-medir (script de medição em `_scratch/`
+  é local, gitignored; a regra e os números estão no `AGENTS.md`).
+  Contraste renderizado: 0 falhas em todas as rotas (Live corrigido).
+- **Ainda não confirmados pela dona:** `BEMVINDA20` (Oh Boy) e `NIVER15`
+  (Dress To) seguem nas páginas sob a data "atualizado em 20/09/2026" — se
+  não funcionarem mais, a data está afirmando algo que não foi verificado.
+  **Campanhas do Google Ads** que apontem para `/mariafilo` ou `/franindica`
+  agora caem na home (Farm): precisam ser pausadas ou reapontadas por ela.
 - `cuponsdafran.com.br` está servido pela Vercel com HTTPS (apex + `www`).
   Detalhes de DNS/certificado em `AGENTS.md` → "Deploy & domain".
 - O link do "Grupo Renner / RCHLO / C&A" (`DypCI516GQh92YMIlphNNH`) foi
