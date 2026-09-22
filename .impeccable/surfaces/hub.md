@@ -48,6 +48,21 @@ de projeto, não acaso: remedir antes de somar altura ali. As lojas ganharam uma
 segunda prateleira, mais discreta, com as outras parceiras (sem a Oh Boy, que ela
 tirou) e com o código na linha, como a de cima.
 
+Terceira revisão (2026-09-22), a pedido da dona: a faixa dos grupos tinha que dizer
+"WhatsApp". Saiu do vermelho da assinatura para o verde-escuro --wa-deep (#103529),
+com o botão "Entrar" no verde do app (--wa #25d366, texto #0b141a) e título
+"Grupos de ofertas no WhatsApp". O vermelho continua sendo a assinatura do resto do
+hub. Alturas não mudaram: o cartão da Farm segue terminando em 835px.
+
+Quarta revisão (mesmo dia): a busca saiu do fluxo e virou a lupa no canto superior
+direito do topo, que abre uma folha (`<dialog>`) com o campo e as sugestões; a
+resposta continua acima da prateleira. Com a altura liberada, a faixa dos grupos
+ganhou a frase de chamada ("Promoção relâmpago acaba rápido. No grupo, você fica
+sabendo primeiro."), botões "Entrar" maiores com anel de atenção (3 ciclos) e a
+linha "Grátis · Sai quando quiser". Padrão de páginas de grupo de ofertas
+(Promobit), sem números de vagas ou de ofertas, que não temos. Em 390x844 o
+cartão da Farm agora termina em 729px.
+
 FORM: Corredor de Vitrines — placa de loja + texto, na herança de diretório de
 shopping, que é a mesma herança de "Vitrine Emprestada" em `site.md` vista de
 fora em vez de por dentro. Sem sorteio de direção: o pedido veio com a estética

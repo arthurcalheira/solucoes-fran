@@ -2,15 +2,23 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
-## Onde o trabalho está (2026-09-20, segunda rodada)
+## Onde o trabalho está (2026-09-22)
 
-Entregue, testado e no ar: foto nova, hub enxuto, código nas duas prateleiras.
-Ver o último commit e `npm test` para o estado exato.
+No ar e commitado (ver `git log`):
+- Links novos dos dois grupos de WhatsApp em `offerGroups` (`pages.mjs`), que
+  todas as páginas e o hub leem. Os campos antigos de grupo (`whatsappUrl`,
+  `vipUrl`) foram apagados, e `CtaRow` só lê `groups`.
+- Grupos em verde WhatsApp no site todo (tokens `--wa-*` em `global.css`).
+- Hub: a busca virou a lupa do topo, que abre uma folha; a faixa dos grupos
+  ganhou frase de chamada, botões maiores e "Grátis · Sai quando quiser". O
+  cartão da Farm termina em 729px no 390x844.
+
+Antes disso (2026-09-20): foto nova, hub enxuto, código nas duas prateleiras, no ar.
 
 ## O que existe hoje
 
 - **`/cupons`** — o hub da bio do Instagram. Ordem: apresentação → **grupos de
-  oferta** (faixa vermelha enxuta: uma linha por grupo, sem parágrafo) → as seis
+  oferta** (faixa verde WhatsApp: frase de chamada + uma linha por grupo) → as seis
   lojas escolhidas → mais cinco parceiras → redes → texto de apoio.
   - No 390x844 o cartão da Farm, com o código, termina em 835px: cabe na
     primeira tela. Mexer na altura da apresentação, dos grupos ou do espaço

@@ -12,6 +12,17 @@
 // celular e empurrava os códigos para fora da primeira dobra. Sem o parágrafo
 // de apoio e com cada grupo numa linha só (lojas à esquerda, botão à direita),
 // ele continua sendo a faixa de maior peso da página sem esconder as lojas.
+//
+// Terceira volta (2026-09-22), também dela: o bloco tinha que dizer que é
+// WhatsApp. A faixa saiu do vermelho da assinatura para o verde-escuro e o
+// botão para o verde do app (tokens --wa-* em global.css) — o grupo é o canal
+// dela, então veste a cor do canal. Alturas mantidas: a dobra depende delas.
+//
+// Quarta volta (mesmo dia): ela pediu a faixa "bem chamativa", com uma frase
+// de chamada. O espaço veio da busca, que foi para a lupa do topo. Padrão das
+// páginas de grupo de ofertas (Promobit, por exemplo): urgência + "quem está no
+// grupo vê primeiro" + sinal de confiança. Sem número de vagas nem de ofertas
+// por dia — não temos esse dado e ele não pode ser inventado.
 import Icon from '../Icon.astro';
 import { hubCards } from '../../data/hub.mjs';
 
@@ -20,7 +31,10 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
 ---
 <section class="hgroups" id="grupos">
   <div class="hgroups__inner">
-    <h2 class="hgroups__title">Entre no meu grupo de ofertas</h2>
+    <h2 class="hgroups__title">Grupos de ofertas no WhatsApp</h2>
+    <p class="hgroups__pitch">
+      Promoção relâmpago acaba rápido. <strong>No grupo, você fica sabendo primeiro.</strong>
+    </p>
 
     <ul class="hgroups__list">
       {groups.map((group) => (
@@ -45,17 +59,23 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
         </li>
       ))}
     </ul>
+
+    <p class="hgroups__trust">
+      <Icon name="check" size={14} /> Grátis
+      <span aria-hidden="true">·</span>
+      <Icon name="check" size={14} /> Sai quando quiser
+    </p>
   </div>
 </section>
 
 <style>
   /* Faixa sangrada logo abaixo da apresentação: é a segunda razão da página
      existir (o outro link que ela põe na bio), então ocupa largura inteira em
-     vez de virar mais um cartão no meio da lista. Branco sobre o vermelho da
-     assinatura dá 5.01:1. */
+     vez de virar mais um cartão no meio da lista. Branco sobre --wa-deep dá
+     13.43:1. */
   .hgroups {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--wa-deep);
+    color: #ffffff;
   }
 
   .hgroups__inner {
@@ -65,7 +85,7 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
   }
 
   .hgroups__title {
-    margin: 0 0 0.6rem;
+    margin: 0;
     font-family: var(--font-display);
     font-weight: var(--display-weight);
     text-transform: var(--display-transform);
@@ -74,9 +94,40 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
     line-height: 1.05;
   }
 
+  /* branco no --wa-deep: 13.43:1. O trecho em negrito leva o verde do app
+     (6.77:1), que é o que liga a frase ao botão. */
+  .hgroups__pitch {
+    margin: 0.4rem 0 0.85rem;
+    max-width: 40ch;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .hgroups__pitch strong {
+    color: var(--wa);
+    font-weight: 700;
+  }
+
+  .hgroups__trust {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.7rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .hgroups__trust :global(.icon) {
+    color: var(--wa);
+  }
+
+  .hgroups__trust span {
+    margin: 0 0.25rem;
+  }
+
   .hgroups__list {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.6rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -90,8 +141,8 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
     justify-content: space-between;
     gap: 0.75rem;
     height: 100%;
-    min-height: 3.25rem;
-    padding: 0.45rem 0.45rem 0.45rem 0.7rem;
+    min-height: 4rem;
+    padding: 0.55rem 0.55rem 0.55rem 0.8rem;
     background: var(--bg);
     color: var(--ink);
     border-radius: var(--card-radius);
@@ -113,7 +164,7 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
   /* Cada loja na sua própria cor, a mesma da placa do cartão lá embaixo.
      O contorno existe pelo amarelo da Farm, que separa só 1.08:1 do branco. */
   .gcard__chip {
-    padding: 0.2rem 0.55rem 0.25rem;
+    padding: 0.25rem 0.6rem 0.3rem;
     background: var(--plate-bg);
     color: var(--plate-ink);
     border: 1px solid color-mix(in srgb, var(--plate-ink) 25%, transparent);
@@ -130,14 +181,49 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
     flex: 0 0 auto;
     align-items: center;
     gap: 0.4rem;
-    min-height: 2.5rem;
-    padding: 0 0.8rem;
-    background: var(--accent);
-    color: var(--accent-ink);
+    position: relative;
+    min-height: 3rem;
+    padding: 0 1.15rem;
+    background: var(--wa);
+    color: var(--wa-ink);
     border-radius: 999px;
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 700;
     transition: transform 180ms var(--ease-out);
+  }
+
+  /* Anel que se abre do botão três vezes e para — mesmo gesto do painel de
+     grupos das páginas de loja. Contínuo leria como spam e passaria dos 5s
+     do WCAG 2.2.2. O segundo grupo entra meio passo depois do primeiro. */
+  .gcard__go::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--wa);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gcard__go::after {
+      animation: gcard-ring 1.6s var(--ease-out) 0.6s 3;
+    }
+
+    li:nth-child(2) .gcard__go::after {
+      animation-delay: 1.4s;
+    }
+  }
+
+  @keyframes gcard-ring {
+    0% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.35, 1.6);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -156,6 +242,11 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
   @media (min-width: 48rem) {
     .hgroups__inner {
       padding: 1.4rem 1.5rem 1.6rem;
+    }
+
+    .hgroups__pitch {
+      max-width: none;
+      font-size: 1.05rem;
     }
 
     .hgroups__list {

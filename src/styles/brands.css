@@ -315,9 +315,10 @@ body[data-brand='hub'] {
 
 /* Placas de marca dos cartões do hub: só o par de cor de cada loja, sem a fonte
    nem a forma — o cartão é do hub, a cor é da loja.
-   A regra é uma só: a placa usa o MESMO par que o painel de grupos daquela
-   marca usa (--group-bg/--group-ink), que cai em --accent/--accent-ink quando
-   não há override. Não é coincidência: o painel de grupos resolve exatamente o
+   A regra é uma só: a placa usa o par --group-bg/--group-ink da marca, que
+   cai em --accent/--accent-ink quando não há override. (O painel de grupos
+   usava esse par até 2026-09-22; hoje é verde WhatsApp, e o par ficou só para
+   as placas.) Não é coincidência: o painel de grupos resolvia exatamente o
    mesmo problema da placa — um bloco chapado numa página clara —, então onde o
    accent já falhava lá (Oh Boy branco no creme, Fábula lilás claro, Animale
    branco sobre coral) a correção medida já existe e vale aqui.

@@ -35,6 +35,16 @@
   --copied-bg: #14713f;
   --copied-ink: #ffffff;
 
+  /* Grupos de oferta: o grupo é da Fran, não da loja, então não veste a cor
+     de nenhuma marca — veste a do WhatsApp, que é o que diz à visitante para
+     onde o botão leva. #25d366 é o verde do app; com branco dá 1.98, por isso
+     o texto é o grafite do próprio WhatsApp (9.38). Painel #103529: 13.43 com
+     branco e 6.77 de separação do botão verde. */
+  --wa: #25d366;
+  --wa-ink: #0b141a;
+  --wa-deep: #103529;
+  --wa-edge: #008069;
+
   color-scheme: light;
 }
 
@@ -137,13 +147,21 @@ a {
   max-width: 36rem;
 }
 
-/* Vazado na tinta corrente: herda a cor que cada vitrine já tem medida contra o
-   próprio fundo, então nenhuma marca precisa de um par de cor novo. Onde o CTA
-   principal já é vazado os tokens abaixo dão peso próprio ao botão do grupo. */
+/* Verde do WhatsApp em todas as vitrines: a forma (raio, caixa, espaçamento)
+   continua sendo a da marca, a cor diz o destino. A borda #008069 (4.89 com
+   branco) desenha o botão em páginas claras, onde o verde sozinho separa 1.98. */
 .cta--groups {
-  background: var(--groupcta-bg, transparent);
-  color: var(--groupcta-ink, currentColor);
-  border: var(--groupcta-border, 1.5px solid currentColor);
+  background: var(--wa);
+  color: var(--wa-ink);
+  border: 1.5px solid var(--wa-edge);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta--groups:hover {
+    opacity: 1;
+    background: #1fbf5b;
+  }
 }
 
 /* Assinatura da Fran: presente em todas as vitrines */
@@ -235,17 +253,37 @@ a {
 }
 
 /* ---------- Grupos: a segunda ação da página, depois do código ----------
-   Bloco chapado na cor da marca para competir de igual com a vitrine.
-   --group-bg/--group-ink caem no accent da marca; brands.css só sobrescreve
-   onde o par do accent não passa em 4.5:1. */
+   Bloco chapado verde-escuro com botões no verde do WhatsApp: a marca entra só
+   pela fonte do título e pelo raio. (--group-bg/--group-ink de brands.css
+   continuam existindo — são as placas das lojas no hub.) */
 
 .groups__panel {
+  position: relative;
+  overflow: hidden;
   display: grid;
   gap: clamp(1.25rem, 3vw, 1.75rem);
   padding: clamp(1.75rem, 4vw, 2.75rem);
-  background: var(--group-bg, var(--accent));
-  color: var(--group-ink, var(--accent-ink));
+  background: var(--wa-deep);
+  color: #ffffff;
   border-radius: var(--card-radius);
+}
+
+/* O glifo grande, sangrando do canto, é o que faz o painel ler "WhatsApp" antes
+   de qualquer palavra. Decorativo: aria-hidden no SVG. */
+.groups__mark {
+  position: absolute;
+  right: -2.5rem;
+  bottom: -3rem;
+  width: 13rem;
+  height: 13rem;
+  color: var(--wa);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.groups__intro,
+.groups__list {
+  position: relative;
 }
 
 .groups__intro {
@@ -291,8 +329,8 @@ a {
   height: 100%;
   min-height: 4rem;
   padding: 1.15rem 1.5rem;
-  background: var(--group-btn-bg, var(--group-ink, var(--accent-ink)));
-  color: var(--group-btn-ink, var(--group-bg, var(--accent)));
+  background: var(--wa);
+  color: var(--wa-ink);
   border-radius: var(--btn-radius);
   font-family: var(--font-body);
   font-size: 1.02rem;
@@ -322,7 +360,7 @@ a {
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid currentColor;
+  border: 2px solid var(--wa);
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
@@ -440,6 +478,17 @@ a {
 
   .cta {
     width: 100%;
+  }
+
+  /* com ícone + seta, 1.5rem de cada lado quebrava "Dress to" sozinho na
+     segunda linha nas marcas de caixa alta espaçada */
+  .groups__panel {
+    padding-inline: 1.25rem;
+  }
+
+  .groups__item {
+    gap: 0.65rem;
+    padding-inline: 1.1rem;
   }
 }
 

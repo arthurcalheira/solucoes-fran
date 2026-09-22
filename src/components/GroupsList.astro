@@ -13,6 +13,9 @@ const isWhatsapp = (url) => /chat\.whatsapp\.com|wa\.link|wa\.me/.test(url);
 ---
 <section class="groups" id="grupos">
   <div class="groups__panel">
+    {groups.every((group) => isWhatsapp(group.url)) && (
+      <Icon name="whatsapp" size={208} class="groups__mark" />
+    )}
     <div class="groups__intro">
       <h2 class="groups__heading">{heading}</h2>
       <p class="groups__note">{note}</p>

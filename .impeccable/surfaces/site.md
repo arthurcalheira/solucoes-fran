@@ -23,4 +23,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Histórico
 
+2026-09-22, a pedido da dona: o grupo de ofertas deixou de vestir a cor da loja. O botão do grupo no topo e o painel de grupos usam os tokens --wa-* de `global.css` (verde WhatsApp, painel #103529) em todas as vitrines; a marca entra só pela fonte do título e pelo raio. O motivo: o grupo é canal da Fran, não da loja, e a visitante precisa saber que o botão abre o WhatsApp. `--group-bg/--group-ink` em brands.css ficaram só para as placas do hub.
+
+
 v1 (2026-09-12) fechou em "Encarte de Loja": base couché, vermelho #D91E36 em 30-60% da superfície, Anton/Archivo Black, tarja preta. Esse contrato nunca foi construído — uma busca por `D91E36`, `Anton` ou `Archivo Black` em `src/` e em `dist/` não retorna nada. v2 documenta a direção que está de fato no ar. As imagens em `.impeccable/review/` são da v1 e não correspondem ao código atual.

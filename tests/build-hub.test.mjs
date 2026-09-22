@@ -97,10 +97,15 @@ test('the offer groups come before the stores, and name the stores they cover', 
   assert.ok(groups > 0 && stores > 0, 'faltou uma das duas âncoras');
   assert.ok(groups < stores, 'o bloco de grupos caiu abaixo das lojas');
 
-  // Faixa enxuta: sem o parágrafo de apoio que a dona mandou tirar, para os
-  // códigos caberem na primeira tela do celular.
-  assert.ok(!html.includes('hgroups__note'), 'o parágrafo sob o título dos grupos voltou');
-  assert.ok(!html.includes('aviso primeiro'), 'o texto de apoio dos grupos voltou');
+  // A frase de chamada voltou em 2026-09-22, a pedido da dona, porque a busca
+  // saiu do fluxo e liberou a altura. Ela não pode virar parágrafo longo: o
+  // cartão da Farm ainda tem que caber na primeira tela do celular.
+  assert.match(html, /hgroups__pitch/, 'a frase de chamada dos grupos sumiu');
+
+  // A busca vive num painel aberto pela lupa do topo, não no meio da página.
+  assert.match(html, /data-ask-open/, 'a lupa do topo sumiu');
+  assert.match(html, /<dialog[^>]*data-finder/, 'a busca voltou para o fluxo da página');
+  assert.ok(html.indexOf('data-ask-open') < html.indexOf('id="grupos"'), 'a lupa saiu do topo');
 
   // Cada grupo mostra as lojas que cobre em vez de só repetir o rótulo.
   assert.match(html, /gcard__chip/, 'os grupos não mostram as lojas que cobrem');

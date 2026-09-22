@@ -14,6 +14,7 @@
 // a mesma cor reaparece na placa do cartão lá embaixo. Sai de hubCards, então
 // tirar uma loja tira a faixa junto.
 import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
 import avatar from '../../assets/fran/avatar.jpg';
 import { hubCards } from '../../data/hub.mjs';
 
@@ -32,6 +33,13 @@ const { instagramUrl } = Astro.props;
         <small>Looks que valorizam corpo real</small>
       </span>
     </a>
+
+    <!-- A lupa abre o assistente (folha em HubStores). No canto, e não no meio
+         da página: quem já sabe a loja não precisa passar por ela. -->
+    <button class="masthead__search" type="button" aria-haspopup="dialog" data-ask-open>
+      <Icon name="search" size={20} />
+      <span class="visually-hidden">Buscar loja ou peça</span>
+    </button>
 
     <h1>Todos os <em>cupons da Fran</em></h1>
 
@@ -61,11 +69,42 @@ const { instagramUrl } = Astro.props;
   }
 
   .masthead__inner {
+    position: relative;
     max-width: 64rem;
     margin: 0 auto;
     /* mais justo que antes no celular: os grupos e o primeiro código têm que
        caber na mesma tela que a apresentação */
     padding: 1.1rem 1.5rem 1.4rem;
+  }
+
+  /* alinhada à linha do avatar: 44px de alvo, contorno na tinta da página */
+  .masthead__search {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+
+  .masthead__search:active {
+    transform: scale(0.94);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .masthead__search:hover {
+      color: var(--bg);
+      background: var(--ink);
+    }
   }
 
   .masthead__who {
@@ -129,6 +168,10 @@ const { instagramUrl } = Astro.props;
   @media (min-width: 56rem) {
     .masthead__inner {
       padding: 3rem 1.5rem 3rem;
+    }
+
+    .masthead__search {
+      top: 3rem;
     }
 
     .masthead__lead {
