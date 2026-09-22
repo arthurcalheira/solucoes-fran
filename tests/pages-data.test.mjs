@@ -16,7 +16,6 @@ test('heroPages has home and live with required fields', () => {
     assert.equal(typeof p.code, 'string');
     assert.match(p.storeUrl, /^https:\/\//);
     assert.match(p.instagramUrl, /^https:\/\/www\.instagram\.com\//);
-    assert.match(p.whatsappUrl, /^https:\/\//);
   }
 });
 
@@ -26,7 +25,6 @@ test('couponCardPages has riachuelo and renner with required fields', () => {
     assert.ok(p, `missing couponCardPages.${key}`);
     assert.equal(p.code, 'FRANCALHEIRA');
     assert.match(p.storeUrl, /^https:\/\//);
-    assert.match(p.whatsappUrl, /^https:\/\/chat\.whatsapp\.com\//);
   }
 });
 

@@ -11,12 +11,12 @@ const offerGroups = [
   {
     label: 'Grupo Farm / Dress to',
     stores: ['home', 'dressto'],
-    url: 'https://chat.whatsapp.com/JLxFeaU97639eQMo7tb9qk?s=cl&p=i&mlu=2',
+    url: 'https://chat.whatsapp.com/DhX6JhnTEq2HxtMA3q45gT?s=cl&p=i&mlu=4&ilr=4',
   },
   {
     label: 'Grupo Renner / RCHLO / C&A',
     stores: ['renner', 'riachuelo', 'franindica'],
-    url: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
+    url: 'https://chat.whatsapp.com/EStP7ODp56WAZUet1CjLuR?s=cl&p=i&mlu=4&ilr=4',
   },
 ];
 
@@ -40,7 +40,6 @@ export const heroPages = {
     ],
     storeUrl: 'https://www.farmrio.com.br/?utm_campaign=7b1313',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
-    whatsappUrl: 'https://chat.whatsapp.com/IiPRxjAbb8M2lzIpyOXAFy',
     groups: offerGroups,
   },
   live: {
@@ -65,7 +64,6 @@ export const heroPages = {
     ],
     storeUrl: 'https://www.liveoficial.com.br/',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
-    whatsappUrl: 'https://linktr.ee/FranNaFarm',
     groups: offerGroups,
   },
 };
@@ -89,7 +87,6 @@ export const couponCardPages = {
     ],
     storeUrl: 'https://tidd.ly/47QfG1s',
     photo: 'verde-telefone',
-    whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     groups: offerGroups,
   },
@@ -112,7 +109,6 @@ export const couponCardPages = {
     // (substitui tidd.ly/4fUB3DA, que era o link antigo da campanha).
     storeUrl: 'https://tidd.ly/4ywSP6S',
     photo: 'tropical-corpo',
-    whatsappUrl: 'https://chat.whatsapp.com/DypCI516GQh92YMIlphNNH?s=cl&p=i&mlu=4&ilr=4',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     groups: offerGroups,
   },
@@ -135,8 +131,6 @@ export const voucherPages = {
     ],
     storeUrl: 'https://zzmall.com.br/?influ=cupomdafran',
     photo: 'branco-sentada',
-    whatsappLabel: 'Acesse o Grupo Vip',
-    whatsappUrl: 'https://chat.whatsapp.com/LMWfUAHeqOPGu49uqyXH50',
     groups: offerGroups,
   },
 };
@@ -384,8 +378,6 @@ export const lelis = {
     { title: 'Frete grátis', description: 'Em compras acima de 550 reais, usando o cupom da Fran' },
   ],
   note: 'Frete grátis acima de 550 reais com o cupom acima! Copie o código, clique no botão acima e aproveite!',
-  vipLabel: 'Faça Parte do Nosso Grupo VIP',
-  vipUrl: 'https://chat.whatsapp.com/E4hwck6rXcyJsoE9wXzif0',
   groups: offerGroups,
   tagline:
     'As melhores marcas com os melhores preços você encontra aqui! Aproveite meu desconto exclusivo e adquira hoje mesmo seu mais novo look!',

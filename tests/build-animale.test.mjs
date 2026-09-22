@@ -8,6 +8,6 @@ test('animale page has code, benefit and both group links', () => {
   assert.match(html, /https:\/\/www\.animale\.com\.br\/\?utm_campaign=7c2336/);
   assert.match(html, /Grupo Farm \/ Dress to/);
   assert.match(html, /Grupo Renner \/ RCHLO \/ C&amp;A/);
-  assert.match(html, /https:\/\/chat\.whatsapp\.com\/JLxFeaU97639eQMo7tb9qk/);
-  assert.match(html, /https:\/\/chat\.whatsapp\.com\/DypCI516GQh92YMIlphNNH/);
+  assert.match(html, /https:\/\/chat\.whatsapp\.com\/DhX6JhnTEq2HxtMA3q45gT/);
+  assert.match(html, /https:\/\/chat\.whatsapp\.com\/EStP7ODp56WAZUet1CjLuR/);
 });
