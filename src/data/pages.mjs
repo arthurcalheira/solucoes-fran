@@ -10,11 +10,14 @@
 const offerGroups = [
   {
     label: 'Grupo Farm / Dress to',
+    // endereço da landing do anúncio (/grupos/<slug>): mudar quebra a URL do anúncio
+    slug: 'farm-dressto',
     stores: ['home', 'dressto'],
     url: 'https://chat.whatsapp.com/DhX6JhnTEq2HxtMA3q45gT?s=cl&p=i&mlu=4&ilr=4',
   },
   {
     label: 'Grupo Renner / RCHLO / C&A',
+    slug: 'renner-riachuelo-cea',
     stores: ['renner', 'riachuelo', 'franindica'],
     url: 'https://chat.whatsapp.com/EStP7ODp56WAZUet1CjLuR?s=cl&p=i&mlu=4&ilr=4',
   },

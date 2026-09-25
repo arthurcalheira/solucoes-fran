@@ -79,6 +79,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <link rel="canonical" href={canonicalHref} />
     {/* Página só de anúncio (/grupos): o AdsBot ignora o noindex e continua lendo. */}
     {page.noindex && <meta name="robots" content="noindex, follow" />}
+    {/* barras do navegador no verde-escuro da página (ver GruposHero) */}
+    {page.kind === 'grupos' && <meta name="theme-color" content="#103529" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
@@ -129,7 +131,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
     {about && <AboutStore about={about} updated={UPDATED} />}
 
-    <footer class="footer">
+    {/* As landings de /grupos são uma tela só, sem rolagem: sem rodapé. */}
+    {page.kind !== 'grupos' && <footer class="footer">
       <span>Cupons da Fran · códigos oficiais de vendedora</span>
       <span class="footer__links">
         {/* Até aqui nenhuma página linkava para outra: quem chegava por anúncio
@@ -138,6 +141,6 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         {canonicalPath !== HUB_ROUTE && <a class="footer__index" href={HUB_ROUTE}>Ver todos os cupons</a>}
         <a href={INSTAGRAM_URL}>@fran.calheira</a>
       </span>
-    </footer>
+    </footer>}
   </body>
 </html>

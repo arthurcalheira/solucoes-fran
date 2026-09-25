@@ -4,25 +4,25 @@ Reescrito a cada handoff. Não acumula histórico.
 
 ## Onde o trabalho está (2026-09-25)
 
-**Commitado, NÃO publicado:** página `/grupos`, a landing do anúncio de Google Ads
-dos grupos de WhatsApp (spec em
-`../docs/superpowers/specs/2026-09-22-pagina-grupos-design.md`, brief em
-`.impeccable/surfaces/grupos.md`). Em 2026-09-25 a dona pediu para tirar a conversa
-de WhatsApp de exemplo ("representação de um celular"): o componente `ChatPreview`
-saiu, o topo virou coluna única (40rem) também no desktop e o piso de palavras do
-teste caiu de 350 para 300 (a página tem 346). Testes 67/67. No 390x844 os dois
-botões e a linha de confiança terminam em 569px.
+**No ar e commitado:** landings do anúncio dos grupos de WhatsApp, uma por grupo,
+redesenhadas a pedido da dona a partir de `frannocloset.grupoviip.com`: uma tela só,
+sem rolagem nem rodapé, botão pulsando sem parar (decisão dela, passa do WCAG 2.2.2),
+"🔥 Gratuito · Vagas limitadas" e "+15 mil mulheres" (pedidos por ela; antes era
+"cerca de 10 mil").
+- `https://cuponsdafran.com.br/grupos/farm-dressto`
+- `https://cuponsdafran.com.br/grupos/renner-riachuelo-cea`
+
+`/grupos` com os dois botões saiu (ela não ia usar), e a URL agora dá 404. Fundo
+verde-escuro em html/body + `theme-color` para tirar as faixas brancas que ela via no
+iPhone; conferido em headless (Chromium), **não num iPhone de verdade** — pedir para ela
+confirmar.
 
 Próximo passo:
-1. Ela ver o preview (`npx astro preview --port 4399 --host`, depois `/grupos`;
-   na rede local `http://192.168.0.65:4399/grupos`). Se o celular não abrir,
-   oferecer deploy de prévia na Vercel.
-2. No desktop, sem a conversa, a metade direita do topo ficou vazia. Perguntar
-   se ela quer algo ali (ex.: a foto dela) ou se fica assim (o tráfego do anúncio
-   é quase todo celular).
-3. Deploy de produção só com o ok dela. Depois ela troca a URL final do anúncio
-   para `/grupos` e confere a conversão primária (ver "Pendências fora do código").
-4. OneDrive estava fechado nesta máquina desde 2026-09-22 (não fomos nós);
+1. Ela confirmar no iPhone que as faixas brancas sumiram.
+2. Ela apontar cada anúncio do Google Ads para a página do grupo dele e conferir a
+   conversão primária (ver "Pendências fora do código"). Risco a acompanhar: página
+   curta está mais perto de "bridge page"; "+15 mil" precisa ser verdade.
+3. OneDrive estava fechado nesta máquina desde 2026-09-22 (não fomos nós);
    perguntar se religa.
 
 No ar e commitado (ver `git log`):

@@ -1,0 +1,20 @@
+---
+// /grupos/<slug> — uma landing por grupo de ofertas, com um botão só, para
+// cada anúncio levar direto ao grupo das lojas dele. Uma página nasce para
+// cada grupo de `offerGroups` (pages.mjs); o slug fixo de lá é a URL do anúncio.
+// Só para anúncio: noindex, fora do sitemap, sem link interno. Uma tela, sem
+// rolagem (pedido da dona em 2026-09-25). Os botões são <a href> comuns: a
+// conversão é o gatilho de clique do GTM (ver GroupButton).
+import Layout from '../../layouts/Layout.astro';
+import GruposHero from '../../components/grupos/GruposHero.astro';
+import { grupos, grupoPage } from '../../data/grupos.mjs';
+
+export function getStaticPaths() {
+  return grupos.map((grupo) => ({ params: { grupo: grupo.slug }, props: { grupo } }));
+}
+
+const page = grupoPage(Astro.props.grupo);
+---
+<Layout slug={`grupos-${Astro.props.grupo.slug}`} page={page} brand="hub">
+  <GruposHero page={page} />
+</Layout>

@@ -130,9 +130,9 @@ Um corredor branco e quente com uma assinatura vermelha, um canal verde e as cor
 - **Vermelho de Assinatura** (signature-red): a cor própria do site, a mesma do favicon. No corredor marca estado e foco de escolha: anel e etiqueta do cartão recomendado pelo assistente, halo de foco e cursor do campo de busca, link de resposta. Branco sobre ele dá 5.01:1. Nunca pinta fundo de seção.
 
 ### Secondary
-- **Verde do App** (wa-green): o botão de todo grupo de ofertas, em todas as páginas; também o "no WhatsApp" do título da /grupos, o ponto aceso da prova social, os ícones de check e o anel de atenção. Texto sempre em `wa-ink` (9.38:1), nunca branco (1.98:1).
-- **Campo do Grupo** (wa-deep): o campo sangrado que diz "WhatsApp" antes de qualquer palavra: faixa de grupos do hub, primeira tela e fechamento da /grupos, barra fixa, painel de grupos das vitrines. Branco nele: 13.43:1.
-- **Verde de Cabeçalho** (wa-edge): contorno do botão de grupo nas vitrines claras (4.89:1 com branco).
+- **Verde do App** (wa-green): o botão de todo grupo de ofertas, em todas as páginas; também o anel tracejado do avatar da /grupos, os ícones de check e o anel de atenção do hub. A 22% sobre branco (#cff5dd, 15.73:1 com `wa-ink`) é o selo e a marca-texto da /grupos. Texto sempre em `wa-ink` (9.38:1), nunca branco (1.98:1).
+- **Campo do Grupo** (wa-deep): o campo sangrado que diz "WhatsApp" antes de qualquer palavra: faixa de grupos do hub, o fundo inteiro da /grupos (html, body e `theme-color`: com o body branco o Safari do iPhone pintava faixas brancas em cima e embaixo), painel de grupos das vitrines. Branco nele: 13.43:1.
+- **Verde de Cabeçalho** (wa-edge): pílula "nos grupos" e checks do cartão da /grupos, contorno do botão de grupo nas vitrines claras (4.89:1 com branco).
 - **Névoa Verde** (wa-mist): tinta secundária sobre `wa-deep` (9.33:1), para legendas e a linha de identificação.
 
 ### Tertiary
@@ -142,8 +142,8 @@ Um corredor branco e quente com uma assinatura vermelha, um canal verde e as cor
 ### Neutral
 - **Grafite** (ink): texto e o botão principal do hub (13.97:1 no papel).
 - **Grafite Suave** (ink-soft): texto secundário (5.98:1), respostas do FAQ, linha do código no cartão.
-- **Papel** (paper): fundo do corredor e das seções claras da /grupos.
-- **Papel Quente** (surface-warm): superfície de cartão e das seções alternadas ("Como entrar").
+- **Papel** (paper): fundo do corredor e do cartão da /grupos.
+- **Papel Quente** (surface-warm): superfície de cartão e da caixa "+15 mil mulheres" da /grupos.
 - **Linha** (line): bordas de cartão e divisórias do FAQ e do rodapé.
 - **Verde Copiado** (copied-green): estado "Copiado!" do botão de copiar código, par medido em vez de rebaixar a tinta.
 
@@ -162,8 +162,8 @@ Um corredor branco e quente com uma assinatura vermelha, um canal verde e as cor
 **Character:** Serifada de revista em caixa alta, com entrelinha abaixo de 1, contra uma sans geométrica firme. A serifada é a voz da Fran (títulos, a citação da bio dela, o nome da loja no cartão, os números dos passos); a sans é a interface.
 
 ### Hierarchy
-- **Display** (400, clamp(2.25rem, 9vw, 4.6rem), 0.95, caixa alta): o h1 da página; na /grupos clamp(2.3rem, 10vw, 4.4rem). Com `text-wrap: balance`. O trecho em `<em>` perde o itálico e ganha cor (verde) ou marca-texto (amarelo).
-- **Headline** (400, clamp(2rem, 8vw, 3rem), 0.98, caixa alta): títulos de seção da /grupos. A citação da Fran usa a mesma serifada sem caixa alta, clamp(1.6rem, 6vw, 2.2rem).
+- **Display** (400, clamp(2.25rem, 9vw, 4.6rem), 0.95, caixa alta): o h1 da página; na /grupos clamp(1.6rem, 3.9dvh, 2.15rem), 1.5rem em tela baixa, em `wa-deep`. Com `text-wrap: balance`. O trecho em `<em>` perde o itálico e ganha cor (verde) ou marca-texto (amarelo).
+- **Headline** (400, clamp(2rem, 8vw, 3rem), 0.98, caixa alta): sem uso desde que a /grupos virou uma tela só (2026-09-25).
 - **Title** (400, clamp(1.4rem, 5.4vw, 1.9rem), 1.05, caixa alta): título da faixa de grupos, da folha de busca e o nome da loja no cartão (1.4rem, 1.7rem a partir de 40rem).
 - **Body** (400, 1rem a 1.02rem, 1.45 a 1.6): corpo; a chamada da primeira tela limita a 34-36ch, o parágrafo corrido a 60ch.
 - **Label** (700, 0.82rem): placas, prova social, linhas de confiança (600). Rótulo de botão de grupo 700 a 1.12rem.
@@ -173,30 +173,29 @@ Um corredor branco e quente com uma assinatura vermelha, um canal verde e as cor
 
 ## Layout
 
-Coluna única no celular, projetada para 390x844 com orçamento de altura: no hub o cartão da Farm com o código termina em 729px, e isso é restrição de projeto (remedir antes de somar altura acima dele). Na /grupos avatar, h1, chamada, prova, os dois botões de grupo e a linha de confiança cabem acima de ~600px.
+Coluna única no celular, projetada para 390x844 com orçamento de altura: no hub o cartão da Farm com o código termina em 729px, e isso é restrição de projeto (remedir antes de somar altura acima dele). A /grupos/<slug> (uma por grupo) é uma tela só. O cartão inteiro cabe sem rolar em 360x640, 390x664, 390x844 e 1280x800 (tamanhos em `dvh`, com um degrau em `max-height: 680px`); nada entra nele sem remedir.
 
-Contêiner de 64rem com calha de 1.5rem (1.25rem nas seções da /grupos); primeira tela da /grupos a 68rem; fechamento e barra fixa estreitados a 34rem. Seções respiram 3.5rem no celular e 5rem a partir de 56rem. Faixas de campo (`wa-deep`, lavagem do topo) sangram de borda a borda; o conteúdo dentro delas respeita o contêiner.
+Contêiner de 64rem com calha de 1.5rem; o cartão da /grupos tem 25rem e raio 28px, sobre 1rem de campo. Seções respiram 3.5rem no celular e 5rem a partir de 56rem. Faixas de campo (`wa-deep`, lavagem do topo) sangram de borda a borda; o conteúdo dentro delas respeita o contêiner.
 
-Pontos de quebra observados: 40rem (cartão ganha placa larga), 48rem (grupos do hub em duas colunas), 56rem (primeira tela da /grupos em coluna única de 40rem, Fran em 22rem + texto, passos em três colunas). Para baixo: 30rem (ações empilham) e 23.75rem (placas encolhem para os dois botões manterem a mesma altura).
+Pontos de quebra observados: 40rem (cartão ganha placa larga), 48rem (grupos do hub em duas colunas). Para baixo: 30rem (ações empilham). Na /grupos o ponto de quebra é de altura: 680px.
 
-A barra fixa da /grupos existe só com JS, aparece depois que os botões do topo saem da tela e some quando os do fechamento entram; nunca há uma tela sem botão, e nunca dois conjuntos de botões competindo.
 
 ## Elevation & Depth
 
-Híbrido contido: superfícies planas em repouso, separadas por cor de campo e por linha de 1px; sombra difusa só em objetos que flutuam ou respondem. Nenhuma sombra dura deslocada.
+Híbrido contido: superfícies planas em repouso, separadas por cor de campo e por linha de 1px; sombra difusa só em objetos que flutuam ou respondem. Nenhuma sombra dura deslocada, exceto o degrau do botão da /grupos.
 
 ### Shadow Vocabulary
-- **Botão de grupo** (`box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35)`): levanta o botão verde do campo escuro; no hover `0 18px 34px -14px rgba(0, 0, 0, 0.65)` com subida de 2px.
+- **Botão de grupo da /grupos** (`0 5px 0 #0b806b, 0 14px 28px -6px rgba(37, 211, 102, 0.45)`): degrau duro de tecla, que afunda 4px no toque, mais um halo verde. Exceção consciente: é o botão que a dona pediu que chamasse atenção.
+- **Cartão da /grupos** (`0 24px 48px -24px rgba(0, 0, 0, 0.6)`): tira o cartão branco do campo verde-escuro.
 - **Cartão em hover** (`box-shadow: 0 6px 18px rgba(44, 44, 44, 0.12)`): só atrás de `(hover: hover) and (pointer: fine)`.
 - **Folha** (`0 18px 40px -12px rgb(29 29 29 / 0.35)`): a folha de busca.
-- **Barra fixa** (`0 -10px 30px -12px rgba(0, 0, 0, 0.45)`): sombra para cima, separa a barra do conteúdo que passa por baixo.
 
 ### Named Rules
-**The Flat Until It Floats Rule.** Cartões e seções são planos. Sombra é para o que flutua (folha, barra) ou para o botão que precisa saltar do campo escuro.
+**The Flat Until It Floats Rule.** Cartões e seções são planos. Sombra é para o que flutua (folha, cartão da /grupos) ou para o botão que precisa saltar.
 
 ## Shapes
 
-Pílula (999px) em toda ação e placa do corredor: botão principal, botões de grupo, barra, placas, campo de busca, etiqueta de recomendação. Cartões e fotos em 18px. Avatares e o ícone do WhatsApp dentro do botão em círculo, com anel de 2px `wa-green` no avatar da /grupos.
+Pílula (999px) em toda ação e placa do corredor: botão principal, botões de grupo, placas, campo de busca, etiqueta de recomendação. Cartões e fotos em 18px. Avatares e o ícone do WhatsApp dentro do botão em círculo, com anel tracejado de 2px `wa-green` a 6px do avatar da /grupos. O cartão da /grupos usa 28px.
 
 Nas vitrines a forma é da marca: `--btn-radius` vai de 0 a 999px e `--card-radius` de 0 a 28px; o painel de grupos e seus botões herdam esses raios.
 
@@ -205,10 +204,11 @@ Nas vitrines a forma é da marca: `--btn-radius` vai de 0 a 999px e `--card-radi
 ### Buttons
 - **Shape:** pílula (999px) no corredor; raio da marca nas vitrines.
 - **Primary:** grafite com texto branco, 1rem 1.75rem, 600, 0.95rem. Nas vitrines, `.cta` com cor, caixa e tracking da marca.
-- **Botão de grupo (grande):** verde do app, 4.75rem de altura, ícone do WhatsApp num círculo `wa-ink` de 3.25rem, rótulo "Entrar no grupo" e as lojas em placas abaixo, seta à direita. É `<a href>` comum: o gatilho do GTM depende disso.
-- **Compacto e barra:** "Entrar" de 3rem na faixa do hub (o cartão inteiro é o link); barra de 3.25rem com só os nomes, duas por linha.
-- **Hover / Focus:** hover só em ponteiro fino (seta avança 3px; botão de grupo sobe 2px). Pressão `scale(0.97)`, mantida mesmo com movimento reduzido. Foco global 2px `currentColor` com 3px de folga; sobre `wa-deep` o foco vira 3px branco (13.43:1).
-- **Anel de atenção:** borda 2px `wa-green` que se expande e some, 1.6s, **exatamente 3 ciclos**, segundo botão meio passo depois; só com `prefers-reduced-motion: no-preference`.
+- **Botão de grupo da /grupos:** degradê `wa-green` → #1fb864 com `wa-ink` por cima (9.38 e 7.17:1; branco daria 1.98:1), 4rem de altura (3.5rem em tela baixa), borda branca a 50%, ícone num círculo `wa-ink` de 2.1rem, "ENTRAR NO GRUPO" em 800 caixa alta numa linha só. É `<a href>` comum: o gatilho do GTM depende disso (a referência da dona usa redirect por JS, que perderia a conversão).
+- **Compacto:** "Entrar" de 3rem na faixa do hub (o cartão inteiro é o link).
+- **Hover / Focus:** hover só em ponteiro fino (seta avança 3px; o botão da /grupos clareia 5%). Pressão `scale(0.97)`, mantida mesmo com movimento reduzido. Foco global 2px `currentColor` com 3px de folga; sobre `wa-deep` o foco vira 3px branco (13.43:1); no cartão branco da /grupos, 3px `wa-deep`.
+- **Anel de atenção:** borda 2px `wa-green` que se expande e some, 1.6s, **exatamente 3 ciclos**, segundo botão meio passo depois; só com `prefers-reduced-motion: no-preference`. É do hub.
+- **Pulso e brilho (/grupos):** o botão cresce 4% e volta (1.4s) e um brilho branco o atravessa (2.4s), **sem parar**, a pedido da dona (2026-09-25), sabendo que passa do WCAG 2.2.2. Só roda com `prefers-reduced-motion: no-preference`.
 
 ### Chips
 - **Placa de loja:** `--plate-bg`/`--plate-ink`, 700 a 0.74-0.82rem, pílula, contorno de 1px em `color-mix` da tinta a 25-35% (existe pelo amarelo da Farm, que some no branco e no verde).
@@ -226,8 +226,11 @@ Nas vitrines a forma é da marca: `--btn-radius` vai de 0 a 999px e `--card-radi
 ### Faixa de Grupos (signature)
 Bloco sangrado em `wa-deep` com texto branco, título na serifada, chamada com o trecho-chave em verde, os botões de grupo e a linha "Grátis · Sai quando quiser" com checks verdes. Nas vitrines é o painel `.groups__panel` com o glifo do WhatsApp sangrando do canto a 12%.
 
+### Cartão dos Grupos (signature)
+Cada /grupos/<slug>, inspirada na página que a dona mandou (frannocloset.grupoviip.com): cartão branco de 25rem sobre `wa-deep`, centralizado. De cima para baixo: selo "🔥 Gratuito · Vagas limitadas", avatar no círculo com anel tracejado, "@fran.calheira · mais de 160 mil seguidores", h1 com as lojas, chamada com "Cupom" e "promoção relâmpago" em marca-texto verde e as lojas em placas, caixa "+15 mil mulheres | nos grupos", botão, checks "Só a Fran posta · Sai quando quiser" e uma nota de quem é a Fran e como ela ganha (o conteúdo próprio que o Google Ads cobra). Sem rodapé.
+
 ### Motion
-Curva padrão `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)), 140-200ms em estados. A barra fixa entra em 320ms com curva de gaveta (cubic-bezier(0.32, 0.72, 0, 1)) e sai em 180ms, por transição e não keyframe; com movimento reduzido vira fade de 150ms. Nada de movimento ambiente contínuo.
+Curva padrão `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)), 140-200ms em estados. Nada de movimento ambiente contínuo.
 
 ## Do's and Don'ts
 
@@ -237,7 +240,7 @@ Curva padrão `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)), 140-200ms em estado
 - **Do** trazer lojas para o corredor só pelo par `[data-plate]`, e acrescentar o par novo nos dois lados vigiados pelo teste.
 - **Do** manter 44px (`tap-min`) em toda ação, crescendo o alvo com `min-height` sem mexer no desenho.
 - **Do** pôr hover atrás de `(hover: hover) and (pointer: fine)` e movimento atrás de `prefers-reduced-motion: no-preference`; o retorno de pressão fica.
-- **Do** limitar qualquer animação de atenção a 3 ciclos e dispará-la uma vez.
+- **Do** fazer qualquer animação de atenção terminar sozinha antes de 5s (WCAG 2.2.2) e dispará-la uma vez. Única exceção: o botão da /grupos, contínuo por decisão da dona.
 - **Do** remedir a altura da primeira tela em 390x844 antes de acrescentar qualquer coisa acima do primeiro código.
 
 ### Don't:

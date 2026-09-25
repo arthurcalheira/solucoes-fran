@@ -122,16 +122,24 @@ The reorder is animated with FLIP in `HubStores.astro` (measure, move, animate b
 the old box), the page's one authored motion, skipped entirely under
 `prefers-reduced-motion` — the measurement does not even run.
 
-**The Ads landing (`/grupos`).** `src/data/grupos.mjs` + `src/components/grupos/`. The
-one page built only for paid traffic: the Google Ads campaign for the WhatsApp groups.
-It is `noindex` (`page.noindex` in `Layout`), out of `siteEntries`/the sitemap, and no
-page links to it — keep it that way. It reads the same `offerGroups`, so a full group's
+**The Ads landings (`/grupos/<slug>`).** `src/data/grupos.mjs` +
+`src/components/grupos/` + `src/pages/grupos/[grupo].astro`. The pages built only for
+paid traffic: the Google Ads campaign for the WhatsApp groups. Each group in
+`offerGroups` gets its own one-button page at its fixed `slug` (changing a slug breaks
+the ad URL); there is no `/grupos` page (the owner dropped the two-button one). Each is a single no-scroll card (the owner
+asked for it on 2026-09-25, after a reference page) with no footer (`Layout` drops it
+for `kind: 'grupos'`) and in one colour: html/body and `theme-color` are `--wa-deep`,
+because with the hub's white body iPhone Safari painted white bars above and below.
+Re-measure 360x640 and 390x664 before adding anything to it.
+They are `noindex` (`page.noindex` in `Layout`), out of `siteEntries`/the sitemap, and no
+page links to them — keep it that way. It reads the same `offerGroups`, so a full group's
 new link changes it together with the hub and the stores. Its buttons are plain
 `<a href>` on purpose: the Ads conversion is the GTM link-click trigger on
-`chat.whatsapp` URLs, which a JS redirect would bypass. It carries its own content
-(who Fran is, how to join, FAQ) because Google Ads rejects "bridge pages"
-that only send the visitor elsewhere. Copy facts are limited to what the owner
-confirmed on 2026-09-22 (about 10 mil members, only Fran posts); **message frequency
+`chat.whatsapp` URLs, which a JS redirect would bypass. The card still carries its own
+lines (who Fran is, what arrives, how she earns) because Google Ads rejects "bridge
+pages" that only send the visitor elsewhere; a no-scroll page is closer to that line
+than the old long one, so don't strip those lines. Copy facts are limited to what the owner
+gave (only Fran posts; "+15 mil mulheres" and "vagas limitadas" since 2026-09-25); **message frequency
 must never appear** (no "por dia", no timestamps). The owner had a sample WhatsApp
 chat mockup removed on 2026-09-25 — don't bring a phone/chat mock back. `tests/build-grupos.test.mjs`
 enforces all of this. Design brief: `.impeccable/surfaces/grupos.md`.
