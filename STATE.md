@@ -2,7 +2,28 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
-## Onde o trabalho está (2026-09-22)
+## Onde o trabalho está (2026-09-25)
+
+**Commitado, NÃO publicado:** página `/grupos`, a landing do anúncio de Google Ads
+dos grupos de WhatsApp (spec em
+`../docs/superpowers/specs/2026-09-22-pagina-grupos-design.md`, brief em
+`.impeccable/surfaces/grupos.md`). Em 2026-09-25 a dona pediu para tirar a conversa
+de WhatsApp de exemplo ("representação de um celular"): o componente `ChatPreview`
+saiu, o topo virou coluna única (40rem) também no desktop e o piso de palavras do
+teste caiu de 350 para 300 (a página tem 346). Testes 67/67. No 390x844 os dois
+botões e a linha de confiança terminam em 569px.
+
+Próximo passo:
+1. Ela ver o preview (`npx astro preview --port 4399 --host`, depois `/grupos`;
+   na rede local `http://192.168.0.65:4399/grupos`). Se o celular não abrir,
+   oferecer deploy de prévia na Vercel.
+2. No desktop, sem a conversa, a metade direita do topo ficou vazia. Perguntar
+   se ela quer algo ali (ex.: a foto dela) ou se fica assim (o tráfego do anúncio
+   é quase todo celular).
+3. Deploy de produção só com o ok dela. Depois ela troca a URL final do anúncio
+   para `/grupos` e confere a conversão primária (ver "Pendências fora do código").
+4. OneDrive estava fechado nesta máquina desde 2026-09-22 (não fomos nós);
+   perguntar se religa.
 
 No ar e commitado (ver `git log`):
 - Links novos dos dois grupos de WhatsApp em `offerGroups` (`pages.mjs`), que
@@ -52,6 +73,10 @@ leitura automática, então não há verificação independente).
 - A lista das seis em destaque é curadoria, não "todas as ativas".
 
 ## Pendências fora do código
+
+- Google Ads: a conversão primária da campanha dos grupos deve ser o clique no
+  WhatsApp (`AW-17639403965/8yqu…`), não a `FS0f…`, que o GTM dispara em toda
+  visualização de página do domínio.
 
 - Pôr `cuponsdafran.com.br/cupons` na bio do Instagram.
 - Pedir reindexação de `/cupons` e `/franindica` no Search Console.

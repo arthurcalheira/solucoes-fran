@@ -122,6 +122,20 @@ The reorder is animated with FLIP in `HubStores.astro` (measure, move, animate b
 the old box), the page's one authored motion, skipped entirely under
 `prefers-reduced-motion` — the measurement does not even run.
 
+**The Ads landing (`/grupos`).** `src/data/grupos.mjs` + `src/components/grupos/`. The
+one page built only for paid traffic: the Google Ads campaign for the WhatsApp groups.
+It is `noindex` (`page.noindex` in `Layout`), out of `siteEntries`/the sitemap, and no
+page links to it — keep it that way. It reads the same `offerGroups`, so a full group's
+new link changes it together with the hub and the stores. Its buttons are plain
+`<a href>` on purpose: the Ads conversion is the GTM link-click trigger on
+`chat.whatsapp` URLs, which a JS redirect would bypass. It carries its own content
+(who Fran is, how to join, FAQ) because Google Ads rejects "bridge pages"
+that only send the visitor elsewhere. Copy facts are limited to what the owner
+confirmed on 2026-09-22 (about 10 mil members, only Fran posts); **message frequency
+must never appear** (no "por dia", no timestamps). The owner had a sample WhatsApp
+chat mockup removed on 2026-09-25 — don't bring a phone/chat mock back. `tests/build-grupos.test.mjs`
+enforces all of this. Design brief: `.impeccable/surfaces/grupos.md`.
+
 **The site's own colour.** `body[data-brand='hub']` is the first place the site commits
 to a colour that is not a partner's: `#d91e36`, the red the favicon already ships. It
 fills the offer-group band and marks the assistant's recommendation. Farm's `#ecfb00`

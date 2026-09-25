@@ -4,6 +4,7 @@
 // mudar um código em pages.mjs atualiza título, texto e schema junto.
 import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis } from './pages.mjs';
 import { HUB_SLUG, hubPage, hubCards, hubMoreCards } from './hub.mjs';
+import { storeList as groupStoreList } from './grupos.mjs';
 
 export const SITE_NAME = 'Cupons da Fran';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fran.calheira';
@@ -61,6 +62,7 @@ const storeList = () => {
 };
 
 export function metaTitle(page) {
+  if (page.kind === 'grupos') return `Grupos de ofertas da Fran no WhatsApp | ${SITE_NAME}`;
   if (page.kind === 'hub') return `${SITE_NAME}: ${storeList()}`;
   // A C&A não tem código para citar no título — o que ela tem de diferente é
   // justamente não ter cupom. Ver `linkOnly` em pages.mjs.
@@ -69,6 +71,9 @@ export function metaTitle(page) {
 }
 
 export function metaDescription(page) {
+  if (page.kind === 'grupos') {
+    return `Entre nos grupos de ofertas da Fran (@fran.calheira) no WhatsApp: cupom, promoção relâmpago e as melhores ofertas de ${groupStoreList}.`;
+  }
   if (page.kind === 'hub') {
     return `Os códigos da Fran (@fran.calheira) em um lugar só: ${storeList()}. Diga o que você procura e eu digo em qual loja clicar.`;
   }
@@ -158,6 +163,8 @@ function linkAbout(page, perks) {
 }
 
 export function buildAbout(slug, page) {
+  // /grupos escreve as próprias perguntas (src/data/grupos.mjs): não há código a explicar.
+  if (page.kind === 'grupos') return null;
   if (page.kind === 'hub') return hubAbout();
   const { store, code } = page;
   const kind = kindOf(page);

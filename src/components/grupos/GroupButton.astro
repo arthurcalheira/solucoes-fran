@@ -1,0 +1,212 @@
+---
+// Botão de um grupo de ofertas. É um <a href> comum de propósito: o gatilho
+// de clique do GTM (URL contém "chat.whatsapp") só enxerga link de verdade, e é
+// ele que manda a conversão para o Google Ads.
+//
+// `size="big"`: topo e fechamento — as lojas do grupo em placas coloridas, as
+// mesmas do hub, para a escolha ser reconhecimento e não leitura.
+// `size="bar"`: a barra fixa — só os nomes, que é o que cabe em meia largura.
+import Icon from '../Icon.astro';
+
+const { group, size = 'big' } = Astro.props;
+const names = group.stores.map((store) => store.name);
+const label = `Entrar no grupo de ofertas de ${names.join(', ')}`;
+---
+{size === 'big' ? (
+  <a class="gbtn" href={group.url} aria-label={label}>
+    <span class="gbtn__icon"><Icon name="whatsapp" size={26} /></span>
+    <span class="gbtn__body">
+      <span class="gbtn__label">Entrar no grupo</span>
+      <span class="gbtn__stores">
+        {group.stores.map((store) => (
+          <span class="gbtn__chip" data-plate={store.plate}>{store.name}</span>
+        ))}
+      </span>
+    </span>
+    <Icon name="arrow" size={22} class="gbtn__arrow" />
+  </a>
+) : (
+  <a class="gbar" href={group.url} aria-label={label}>
+    <Icon name="whatsapp" size={20} />
+    {/* o ponto gruda no nome de antes: a quebra nunca começa a linha com "·" */}
+    <span>{names.join(' · ')}</span>
+  </a>
+)}
+
+<style>
+  /* Verde do app com o grafite do WhatsApp: 9.38:1. Pílula, como todo botão
+     do hub; alta o bastante para dizer "é aqui" num campo verde-escuro. */
+  .gbtn {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    position: relative;
+    min-height: 4.75rem;
+    padding: 0.7rem 1.25rem 0.7rem 0.7rem;
+    background: var(--wa);
+    color: var(--wa-ink);
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+
+  .gbtn:active {
+    transform: scale(0.97);
+  }
+
+  /* O foco global é currentColor (o grafite): some no verde-escuro (1.4:1).
+     Branco sobre --wa-deep dá 13.43:1. */
+  .gbtn:focus-visible,
+  .gbar:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  /* O círculo escuro faz o ícone ler como o app, não como um enfeite verde
+     sobre verde (glifo #25d366 no #0b141a: 9.38:1). */
+  .gbtn__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--wa-ink);
+    color: var(--wa);
+    border-radius: 50%;
+  }
+
+  .gbtn__body {
+    display: grid;
+    gap: 0.35rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .gbtn__label {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .gbtn__stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* Mesmo par de cor da placa da loja no hub (todas >= 4.5:1). O contorno
+     existe pelo amarelo da Farm, que quase some no verde. */
+  .gbtn__chip {
+    padding: 0.15rem 0.55rem 0.2rem;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    border: 1px solid color-mix(in srgb, var(--wa-ink) 35%, transparent);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* celular estreito: as placas descem um passo para o "C&A" não cair sozinho
+     numa terceira linha e os dois botões ficarem da mesma altura */
+  @media (max-width: 23.75rem) {
+    .gbtn {
+      gap: 0.6rem;
+      padding-right: 0.9rem;
+    }
+
+    .gbtn__stores {
+      gap: 0.2rem;
+    }
+
+    .gbtn__chip {
+      padding-inline: 0.45rem;
+      font-size: 0.74rem;
+    }
+  }
+
+  .gbtn :global(.gbtn__arrow) {
+    flex: 0 0 auto;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  /* Anel que se abre do botão três vezes e para: mesmo gesto dos grupos do
+     hub. Contínuo leria como spam e passaria dos 5s do WCAG 2.2.2. */
+  .gbtn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--wa);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gbtn::after {
+      animation: gbtn-ring 1.6s var(--ease-out) 0.8s 3;
+    }
+
+    :global(li:nth-child(2)) > .gbtn::after {
+      animation-delay: 1.6s;
+    }
+  }
+
+  @keyframes gbtn-ring {
+    0% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.06, 1.35);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gbtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .gbtn:hover :global(.gbtn__arrow) {
+      transform: translateX(3px);
+    }
+
+    .gbtn:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .gbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 3.25rem;
+    padding: 0.4rem 0.75rem;
+    background: var(--wa);
+    color: var(--wa-ink);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .gbar:active {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gbtn,
+    .gbar,
+    .gbtn :global(.gbtn__arrow) {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+// Primeira tela da /grupos. Quem chega aqui clicou num anúncio e não conhece a
+// Fran: rosto e @ primeiro, depois o que é, a prova, e os dois botões — tudo
+// dentro da primeira tela do celular (medido em 390x844).
+//
+// O campo é o verde-escuro dos grupos no hub: a página inteira é "o grupo", então
+// ela veste a cor do canal. Sem a espinha de cores do hub: Renner e Riachuelo
+// são escuras e sumiam no verde; as cores das lojas ficam nas placas dos botões.
+import { Image } from 'astro:assets';
+import avatar from '../../assets/fran/avatar.jpg';
+import GroupButton from './GroupButton.astro';
+import Icon from '../Icon.astro';
+import { grupos, storeList, proof, trust } from '../../data/grupos.mjs';
+
+---
+<header class="ghero">
+  <div class="ghero__inner">
+    <div class="ghero__copy">
+      <div class="ghero__who">
+        <Image src={avatar} alt="" width={96} height={96} />
+        <span>
+          <strong>@fran.calheira</strong>
+          <small>Looks que valorizam corpo real</small>
+        </span>
+      </div>
+
+      <h1>Os grupos de ofertas da Fran <em>no WhatsApp</em></h1>
+
+      <p class="ghero__pitch">
+        Cupom, promoção relâmpago e as melhores ofertas de {storeList}, direto no
+        seu celular.
+      </p>
+
+      <p class="ghero__proof">{proof}</p>
+
+      <ul class="ghero__groups" data-top-buttons>
+        {grupos.map((group) => (
+          <li>
+            <GroupButton group={group} />
+          </li>
+        ))}
+      </ul>
+
+      <p class="ghero__trust">
+        {trust.map((item) => (
+          <span>
+            <Icon name="check" size={14} />
+            {item}
+          </span>
+        ))}
+      </p>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Branco no --wa-deep: 13.43:1. */
+  .ghero {
+    background: var(--wa-deep);
+    color: #ffffff;
+  }
+
+  .ghero__inner {
+    display: grid;
+    gap: 2.75rem;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 1.4rem 1.25rem 3rem;
+  }
+
+  .ghero__who {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ghero__who :global(img) {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--wa);
+  }
+
+  .ghero__who span {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .ghero__who strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  /* #b9d6c9 no --wa-deep: 9.33:1 — tinta secundária tirada do próprio verde */
+  .ghero__who small {
+    color: #b9d6c9;
+    font-size: 0.78rem;
+  }
+
+  h1 {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(2.3rem, 10vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  /* "no WhatsApp" no verde do app (6.77:1 no campo) — a palavra que diz para
+     onde o botão leva, no mesmo verde do botão */
+  h1 em {
+    font-style: normal;
+    color: var(--wa);
+  }
+
+  .ghero__pitch {
+    margin: 0.75rem 0 0;
+    max-width: 36ch;
+    font-size: 1.02rem;
+    line-height: 1.45;
+  }
+
+  .ghero__proof {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.85rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  /* o ponto aceso de "online" do app, parado: é sinal de gente lá dentro */
+  .ghero__proof::before {
+    content: '';
+    flex: 0 0 auto;
+    margin: 0.45em 0.1rem 0 0.15rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--wa);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--wa) 25%, transparent);
+  }
+
+  .ghero__groups {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ghero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .ghero__trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .ghero__trust :global(.icon) {
+    color: var(--wa);
+  }
+
+
+  @media (min-width: 56rem) {
+    .ghero__inner {
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .ghero__copy {
+      max-width: 40rem;
+    }
+
+    .ghero__pitch {
+      font-size: 1.15rem;
+    }
+
+    .ghero__groups {
+      max-width: 30rem;
+    }
+  }
+</style>

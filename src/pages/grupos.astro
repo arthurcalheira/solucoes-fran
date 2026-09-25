@@ -1,0 +1,363 @@
+---
+// /grupos — landing do anúncio de Google Ads dos grupos de ofertas no WhatsApp.
+//
+// Só para anúncio: noindex, fora do sitemap e sem link a partir das outras
+// páginas. Não é uma "bridge page" (o Google Ads reprova página que só manda
+// para outro lugar): tem conteúdo próprio — o que chega, quem é a Fran, como
+// entrar e as dúvidas —, e os botões se repetem no topo, no fim e numa barra
+// fixa, para nunca existir uma tela sem botão.
+//
+// A conversão é o clique no link do WhatsApp, medida pelo gatilho que já existe
+// no GTM; por isso os botões são <a href> comuns (ver GroupButton).
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import GruposHero from '../components/grupos/GruposHero.astro';
+import GroupButton from '../components/grupos/GroupButton.astro';
+import Icon from '../components/Icon.astro';
+import fran from '../assets/fran/verde-telefone.jpg';
+import { gruposPage, GRUPOS_SLUG, grupos, storeList, steps, faq, trust } from '../data/grupos.mjs';
+---
+<Layout slug={GRUPOS_SLUG} page={gruposPage} brand="hub">
+  <GruposHero />
+
+  <section class="gsec gfran" aria-labelledby="fran-titulo">
+    <div class="gsec__inner gfran__inner">
+      <Image
+        class="gfran__photo"
+        src={fran}
+        alt="Fran Calheira sorrindo ao telefone, de camisa verde"
+        widths={[360, 540, 720]}
+        sizes="(min-width: 56rem) 22rem, calc(100vw - 2.5rem)"
+      />
+      <div class="gfran__text">
+        <h2 id="fran-titulo">Quem é a Fran</h2>
+        <p>
+          Fran Calheira (<strong>@fran.calheira</strong>) cria conteúdo de moda no
+          Instagram há mais de 6 anos e tem mais de 160 mil seguidores.
+        </p>
+        <blockquote>“Eu provo as tendências pra você não comprar errado.”</blockquote>
+        <p>
+          Nos grupos, ela manda o que encontra de melhor nas lojas parceiras dela: {storeList}.
+          Looks que valorizam corpo real, sem enrolação.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gsec gsteps" aria-labelledby="como-titulo">
+    <div class="gsec__inner">
+      <h2 id="como-titulo">Como entrar</h2>
+      <ol class="gsteps__list">
+        {steps.map((step) => <li>{step}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="gsec gfaq" aria-labelledby="faq-titulo">
+    <div class="gsec__inner">
+      <h2 id="faq-titulo">Dúvidas rápidas</h2>
+      <div class="gfaq__list">
+        {faq.map((item) => (
+          <div class="gfaq__item">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="gclose" aria-labelledby="fim-titulo" data-close-buttons>
+    <div class="gclose__inner">
+      <h2 id="fim-titulo">Escolha o seu grupo</h2>
+      <ul class="gclose__groups">
+        {grupos.map((group) => (
+          <li>
+            <GroupButton group={group} />
+          </li>
+        ))}
+      </ul>
+      <p class="gclose__trust">
+        {trust.map((item) => (
+          <span>
+            <Icon name="check" size={14} />
+            {item}
+          </span>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <!-- Barra fixa: aparece quando os botões do topo saem da tela e some quando os
+       do fim entram. Sem JS ela nem existe (`hidden`): os botões da página bastam. -->
+  <nav class="gstick" aria-label="Entrar nos grupos" data-stick hidden>
+    <div class="gstick__inner">
+      {grupos.map((group) => <GroupButton group={group} size="bar" />)}
+    </div>
+  </nav>
+</Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-stick]');
+  const top = document.querySelector('[data-top-buttons]');
+  const close = document.querySelector('[data-close-buttons]');
+  if (bar && top && close && 'IntersectionObserver' in window) {
+    bar.hidden = false;
+    const seen = new Map<Element, IntersectionObserverEntry>();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) seen.set(entry.target, entry);
+      const t = seen.get(top);
+      const c = seen.get(close);
+      // só depois de passar pelos botões do topo (eles ficaram acima da tela)
+      const passedTop = t ? !t.isIntersecting && t.boundingClientRect.top < 0 : false;
+      const atClose = c ? c.isIntersecting : false;
+      bar.toggleAttribute('data-on', passedTop && !atClose);
+    });
+    io.observe(top);
+    io.observe(close);
+  }
+</script>
+
+<style>
+  .gsec__inner {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 3.5rem 1.25rem;
+  }
+
+  .gsec h2,
+  .gclose h2 {
+    margin: 0 0 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 8vw, 3rem);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+  }
+
+  /* Quem é a Fran: a foto dela ao telefone, de verde — a pessoa que manda as
+     mensagens, no mesmo verde da página. */
+  .gfran {
+    background: var(--bg);
+  }
+
+  .gfran__inner {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .gfran :global(.gfran__photo) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 28%;
+    border-radius: var(--card-radius);
+  }
+
+  .gfran__text p {
+    margin: 0 0 1rem;
+    max-width: 60ch;
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  /* a frase da bio dela, na serifada dos títulos: é a voz dela, não do site */
+  .gfran blockquote {
+    margin: 1.25rem 0 1.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    line-height: 1.1;
+  }
+
+  .gsteps {
+    background: var(--surface);
+  }
+
+  .gsteps__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  /* A ordem é a informação aqui (toca, abre, participa), por isso o número. */
+  .gsteps__list li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    counter-increment: step;
+    align-content: start;
+  }
+
+  .gsteps__list li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--wa-deep);
+    color: #ffffff;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .gfaq {
+    background: var(--bg);
+  }
+
+  .gfaq__list {
+    display: grid;
+    gap: 0;
+    max-width: 46rem;
+  }
+
+  .gfaq__item {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .gfaq__item h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .gfaq__item p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .gclose {
+    background: var(--wa-deep);
+    color: #ffffff;
+  }
+
+  .gclose__inner {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 3.5rem 1.25rem 3rem;
+  }
+
+  .gclose__groups {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gclose__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .gclose__trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .gclose__trust :global(.icon) {
+    color: var(--wa);
+  }
+
+  /* Barra fixa. Entra de baixo com curva de gaveta e sai mais rápido do que
+     entra; transição (não keyframe), para rolar para cima e para baixo no meio
+     do movimento não fazer a barra pular. */
+  .gstick {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: var(--wa-deep);
+    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.45);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition:
+      transform 180ms var(--ease-out),
+      visibility 0s linear 180ms;
+  }
+
+  .gstick[data-on] {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+      visibility 0s;
+  }
+
+  .gstick__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    max-width: 34rem;
+    margin: 0 auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gstick,
+    .gstick[data-on] {
+      transform: none;
+      opacity: 0;
+      transition: opacity 150ms linear, visibility 0s linear 150ms;
+    }
+
+    .gstick[data-on] {
+      opacity: 1;
+      transition: opacity 150ms linear, visibility 0s;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .gsec__inner {
+      padding: 5rem 1.5rem;
+    }
+
+    .gfran__inner {
+      grid-template-columns: 22rem minmax(0, 1fr);
+      align-items: center;
+      gap: 3.5rem;
+    }
+
+    .gfran :global(.gfran__photo) {
+      aspect-ratio: 4 / 5;
+    }
+
+    .gsteps__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .gsteps__list li {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Superfícies do navegador também são da página (mesmo gesto do /cupons). */
+  body[data-brand='hub'] ::selection {
+    background: var(--hub-mark);
+    color: var(--ink);
+  }
+
+  /* espaço para a barra fixa não cobrir o rodapé */
+  body[data-brand='hub'] .footer {
+    padding-bottom: 5.5rem;
+  }
+</style>
