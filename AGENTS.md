@@ -295,10 +295,12 @@ file.
 ## Deploy & domain
 
 - Hospedagem: Vercel, projeto `cuponsdafran` (org/team `team_R4pxuD8D8bh7VP0ohOFsr5QN`,
-  ver `.vercel/project.json`). Deploy de produção: `vercel --prod --yes --scope fran-calheira`
+  ver `.vercel/project.json`). Deploy de produção: `vercel --prod --yes --scope arthurcalheira`
   a partir desta pasta — a CLI já está linkada ao projeto, não precisa reautenticar nem
   recriar o projeto. O `--scope` é obrigatório: sem ele o deploy morre com `Not authorized`,
-  mesmo com `vercel whoami` e `vercel project ls` respondendo normalmente.
+  mesmo com `vercel whoami` e `vercel project ls` respondendo normalmente. O slug do
+  time mudou de `fran-calheira` para `arthurcalheira` (mesmo id); o antigo dá
+  `The specified scope does not exist` (visto em 2026-09-25).
 - Não há remote git (`git remote -v` vazio) — o histórico é só local, deploy vai direto do
   filesystem via Vercel CLI, não por push/CI.
 - Produção: `https://cuponsdafran.com.br` (e o alias `cuponsdafran.vercel.app`).
@@ -309,7 +311,7 @@ file.
   renovação automática — mas a primeira emissão **não** aconteceu sozinha (a
   tentativa automática falhou antes do DNS apontar e não houve retry); se um dia
   precisar reemitir: `vercel certs issue cuponsdafran.com.br www.cuponsdafran.com.br
-  --scope fran-calheira`.
+  --scope arthurcalheira`.
 
 ## Testing pattern
 
