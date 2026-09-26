@@ -6,7 +6,8 @@
 import Icon from '../Icon.astro';
 
 const { group } = Astro.props;
-const label = `Entrar no grupo de ofertas de ${group.storeText}`;
+const kind = group.marketplaces?.length ? 'achadinhos' : 'ofertas';
+const label = `Entrar no grupo de ${kind} de ${group.storeText}`;
 ---
 <a class="gbtn" href={group.url} aria-label={label}>
   <span class="gbtn__icon"><Icon name="whatsapp" size={20} /></span>

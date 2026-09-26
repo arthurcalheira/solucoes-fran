@@ -92,9 +92,17 @@ recognition instead of reading a slash-separated label. The per-group store list
 `stores` in `pages.mjs`. `build-full-site.test.mjs` checks the shared panel on the store
 pages only and skips the hub for this reason. The band is deliberately small — one row per
 group (chips left, "Entrar" pill right), no supporting paragraph — so that at 390x844 the
-first store card and its code sit inside the first screen. Measured: Farm's card ends at
-835px of 844. If the masthead, groups or the space above the search grow, that breaks;
-re-measure before adding height up there.
+first store card and its code sit inside the first screen. Measured on 2026-09-26, with
+the third (achadinhos) row: Farm's card ends at **840px of 844 — no slack left**. If the
+masthead, groups or the space above the search grow, that breaks; re-measure before
+adding height up there.
+
+**The achadinhos group** (`achadinhosGroup` in `pages.mjs`, 2026-09-26) is the one group
+that covers no partner store: varied products from the marketplaces the owner named. It
+is deliberately **not** in `offerGroups` — store pages only offer their stores' groups
+(`build-full-site.test.mjs` fails if it shows up there). It appears in the hub band
+(`hubPage.groups`) and at `/grupos/achadinhos`. With no store plates, it shows the word
+"Achadinhos" and the marketplaces as neutral chips (`gcard__chip--plain`).
 
 Logo plates: `.card__mark` has a fixed box and a fixed grid track, and the SVG fills it.
 Without that, a square SVG with 56x56 attributes (C&A) overflowed the 2rem box and
@@ -139,7 +147,11 @@ new link changes it together with the hub and the stores. Its buttons are plain
 lines (who Fran is, what arrives, how she earns) because Google Ads rejects "bridge
 pages" that only send the visitor elsewhere; a no-scroll page is closer to that line
 than the old long one, so don't strip those lines. Copy facts are limited to what the owner
-gave (only Fran posts; "+15 mil mulheres" and "vagas limitadas" since 2026-09-25); **message frequency
+gave, **per group** (`proof`/`trust` on each entry in `grupos.mjs`): the store groups say
+only Fran posts, "+15 mil mulheres" and "vagas limitadas" (since 2026-09-25); the
+achadinhos group has only "Gratuito", "Vagas limitadas" and "Sai quando quiser" — no
+member count, no "Só a Fran posta" (not confirmed for it), and its note drops the
+commission sentence at the owner's request (it keeps "who Fran is"). **Message frequency
 must never appear** (no "por dia", no timestamps). The owner had a sample WhatsApp
 chat mockup removed on 2026-09-25 — don't bring a phone/chat mock back. `tests/build-grupos.test.mjs`
 enforces all of this. Design brief: `.impeccable/surfaces/grupos.md`.

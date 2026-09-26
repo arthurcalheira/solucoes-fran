@@ -2,9 +2,22 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
-## Onde o trabalho está (2026-09-25)
+## Onde o trabalho está (2026-09-26)
 
-**No ar e commitado:** landings do anúncio dos grupos de WhatsApp, uma por grupo,
+**Commitado, NÃO publicado:** grupo de achadinhos
+(`achadinhosGroup` em `pages.mjs`, link `chat.whatsapp.com/LAUSupgcVpcJeQOszczPfq`).
+- `/grupos/achadinhos`: landing de anúncio no mesmo cartão dos outros grupos,
+  com marketplaces em pílulas neutras (Shopee, Amazon, Mercado Livre e Shein) e
+  sem a caixa "+15 mil" nem "Só a Fran posta", que ela não confirmou para este grupo.
+- Hub: terceira linha "Achadinhos" na faixa de grupos. As páginas de loja não mostram.
+- `npm test` 72/72. Medido por CDP: a landing cabe sem rolar em 360x640,
+  390x664, 390x844 e 1280x800; no hub, o cartão da Farm termina em 840px de 844
+  (sem folga).
+- A frase da comissão saiu da página de achadinhos a pedido dela; a nota ficou
+  só "Fran Calheira cria conteúdo de moda há mais de 6 anos."
+- Próximo: `vercel --prod` quando a dona liberar.
+
+**Antes disso (2026-09-25), no ar e commitado:** landings do anúncio dos grupos de WhatsApp, uma por grupo,
 redesenhadas a pedido da dona a partir de `frannocloset.grupoviip.com`: uma tela só,
 sem rolagem nem rodapé, botão pulsando sem parar (decisão dela, passa do WCAG 2.2.2),
 "🔥 Gratuito · Vagas limitadas" e "+15 mil mulheres" (pedidos por ela; antes era

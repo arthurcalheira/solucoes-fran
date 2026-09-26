@@ -1,25 +1,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis } from '../src/data/pages.mjs';
+import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis, achadinhosGroup } from '../src/data/pages.mjs';
 import { grupos, GRUPOS_ROUTE } from '../src/data/grupos.mjs';
 
 // As landings do anúncio de Google Ads dos grupos de WhatsApp: uma por grupo,
 // em /grupos/<slug>, com um botão só.
 const read = (route) => readFileSync(`dist${route}/index.html`, 'utf8');
-const pages = grupos.map((grupo) => ({ route: grupo.route, urls: [grupo.url], names: grupo.stores.map((s) => s.name) }));
+const pages = grupos.map((grupo) => ({
+  route: grupo.route,
+  urls: [grupo.url],
+  names: grupo.stores.map((s) => s.name),
+  grupo,
+}));
 const hrefsOf = (html) => [...html.matchAll(/href="(https:\/\/chat\.whatsapp\.com\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ');
 
 test('every group in offerGroups gets its own page, at a fixed slug', () => {
-  // as páginas leem os mesmos grupos das outras
-  assert.deepEqual(grupos.map((grupo) => grupo.url), heroPages.home.groups.map((group) => group.url));
+  // as páginas leem os mesmos grupos das outras (o de achadinhos fica fora de
+  // offerGroups: as páginas de loja só oferecem os grupos das lojas)
+  assert.deepEqual(
+    grupos.map((grupo) => grupo.url),
+    [...heroPages.home.groups, achadinhosGroup].map((group) => group.url),
+  );
   for (const grupo of grupos) assert.match(grupo.slug ?? '', /^[a-z0-9-]+$/, 'grupo sem slug fixo em offerGroups');
   // /grupos com os dois botões saiu: a dona não usa
   assert.throws(() => read(GRUPOS_ROUTE));
 });
 
-for (const { route, urls, names } of pages) {
+for (const { route, urls, names, grupo } of pages) {
   test(`${route}: GTM loads, and each group appears once as a plain link from offerGroups`, () => {
     const html = read(route);
     // o gatilho de clique do GTM é a conversão do anúncio
@@ -48,15 +57,26 @@ for (const { route, urls, names } of pages) {
     assert.ok(!html.includes('class="footer"'), 'rodapé força rolagem');
     // quem é a Fran e como ela ganha: o que a página diz por si, além do botão
     assert.ok(html.includes('@fran.calheira'));
-    assert.ok(html.includes('recebe comissão'));
-    for (const name of names) assert.ok(html.includes(name.replace(/&/g, '&amp;')), name);
+    // A frase da comissão saiu do de achadinhos a pedido da dona (2026-09-26).
+    if (grupo.slug === 'achadinhos') assert.ok(!html.includes('comissão'));
+    else assert.ok(html.includes('recebe comissão'));
+    for (const name of [...names, ...grupo.marketplaces]) assert.ok(html.includes(name.replace(/&/g, '&amp;')), name);
   });
 
   test(`${route}: only facts the owner gave, and no coupon code`, () => {
     const text = textOf(read(route));
-    assert.ok(text.includes('+15 mil mulheres'));
     assert.ok(text.includes('Vagas limitadas'));
-    assert.ok(text.includes('Só a Fran posta'));
+    // Cada grupo só diz o que a dona confirmou para ele. No de achadinhos ela
+    // não confirmou número de pessoas nem que só a Fran posta (2026-09-26).
+    if (grupo.proof) assert.ok(text.includes(grupo.proof));
+    for (const item of grupo.trust) assert.ok(text.includes(item), item);
+    if (grupo.slug === 'achadinhos') {
+      assert.ok(!text.includes('mil mulheres'), 'número de pessoas não confirmado para achadinhos');
+      assert.ok(!text.includes('Só a Fran posta'), 'não confirmado para achadinhos');
+    } else {
+      assert.ok(text.includes('+15 mil mulheres'));
+      assert.ok(text.includes('Só a Fran posta'));
+    }
     // Ela pediu para não divulgar quantas mensagens chegam.
     assert.ok(!/por dia|mensagens diárias|todo dia|todos os dias|\b\d{1,2}:\d{2}\b/i.test(text));
     const stores = [

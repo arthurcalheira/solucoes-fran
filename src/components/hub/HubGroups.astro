@@ -23,11 +23,19 @@
 // páginas de grupo de ofertas (Promobit, por exemplo): urgência + "quem está no
 // grupo vê primeiro" + sinal de confiança. Sem número de vagas nem de ofertas
 // por dia — não temos esse dado e ele não pode ser inventado.
+//
+// Quinta volta (2026-09-26): entrou o grupo de achadinhos, de vários
+// marketplaces. Ele não cobre loja parceira, então no lugar das placas de cor
+// mostra a palavra "Achadinhos" e os marketplaces em pílulas neutras.
 import Icon from '../Icon.astro';
 import { hubCards } from '../../data/hub.mjs';
 
 const { groups } = Astro.props;
 const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
+const labelOf = (group) =>
+  group.marketplaces
+    ? `Entrar no grupo de achadinhos de ${group.marketplaces.join(', ')}`
+    : `Entrar no grupo de ofertas de ${group.stores.map((slug) => byslug[slug]?.store).join(', ')}`;
 ---
 <section class="hgroups" id="grupos">
   <div class="hgroups__inner">
@@ -42,15 +50,24 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
           <a
             class="gcard"
             href={group.url}
-            aria-label={`Entrar no grupo de ofertas de ${(group.stores ?? []).map((slug) => byslug[slug]?.store).join(', ')}`}
+            aria-label={labelOf(group)}
           >
-            <span class="gcard__stores">
-              {(group.stores ?? []).map((slug) => (
-                <span class="gcard__chip" data-plate={byslug[slug]?.brand}>
-                  {byslug[slug]?.store}
-                </span>
-              ))}
-            </span>
+            {group.marketplaces ? (
+              <span class="gcard__stores">
+                <span class="gcard__kind">Achadinhos</span>
+                {group.marketplaces.map((name) => (
+                  <span class="gcard__chip gcard__chip--plain">{name}</span>
+                ))}
+              </span>
+            ) : (
+              <span class="gcard__stores">
+                {group.stores.map((slug) => (
+                  <span class="gcard__chip" data-plate={byslug[slug]?.brand}>
+                    {byslug[slug]?.store}
+                  </span>
+                ))}
+              </span>
+            )}
             <span class="gcard__go">
               <Icon name="whatsapp" size={18} />
               <span>Entrar</span>
@@ -175,6 +192,22 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
     white-space: nowrap;
   }
 
+  /* Marketplace não é parceira: sem placa de cor. Grafite no cinza da
+     superfície; o rótulo "Achadinhos" é o que diz de que grupo se trata. */
+  .gcard__chip--plain {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .gcard__kind {
+    flex-basis: 100%;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   /* 2.5rem + o respiro do cartão passa dos 44px de alvo de toque */
   .gcard__go {
     display: inline-flex;
@@ -212,6 +245,10 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
 
     li:nth-child(2) .gcard__go::after {
       animation-delay: 1.4s;
+    }
+
+    li:nth-child(3) .gcard__go::after {
+      animation-delay: 2.2s;
     }
   }
 
@@ -252,6 +289,11 @@ const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
     .hgroups__list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
+    }
+
+    /* o terceiro grupo fecha a grade na largura toda, sem buraco ao lado */
+    .hgroups__list li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 </style>

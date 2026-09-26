@@ -12,7 +12,11 @@
 // "+15 mil mulheres" e "vagas limitadas", pedidos por ela em 2026-09-25 (antes
 // era "cerca de 10 mil": 10 grupos de ~1000). Quantas mensagens chegam NÃO
 // entra na página, a pedido dela.
-import { heroPages } from './pages.mjs';
+//
+// Grupo de achadinhos (2026-09-26): ela confirmou só "Gratuito", "Vagas
+// limitadas" e "Sai quando quiser" — sem número de pessoas e sem "Só a Fran
+// posta". Por isso a prova e os checks são de cada grupo, não da página.
+import { heroPages, achadinhosGroup } from './pages.mjs';
 import { hubCards } from './hub.mjs';
 
 export const GRUPOS_ROUTE = '/grupos';
@@ -24,16 +28,38 @@ const groups = heroPages.home.groups;
 const joinPt = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : names[0]);
 
 // Cada grupo com as suas lojas já resolvidas (nome + placa de cor).
-export const grupos = groups.map((group) => {
+const storeGrupos = groups.map((group) => {
   const stores = group.stores.map((slug) => ({ name: bySlug[slug].store, plate: bySlug[slug].brand }));
+  const storeText = joinPt(stores.map((store) => store.name));
   return {
     slug: group.slug,
     route: `${GRUPOS_ROUTE}/${group.slug}`,
     url: group.url,
     stores,
-    storeText: joinPt(stores.map((store) => store.name)),
+    marketplaces: [],
+    storeText,
+    heading: `Grupo de ofertas ${storeText}`,
+    proof: '+15 mil mulheres',
+    // "Grátis" já está no selo do topo do cartão.
+    trust: ['Só a Fran posta', 'Sai quando quiser'],
   };
 });
+
+// Achadinhos: marketplaces no lugar das lojas, sem placa de cor (não são
+// parceiras do site).
+const achadinhos = {
+  slug: achadinhosGroup.slug,
+  route: `${GRUPOS_ROUTE}/${achadinhosGroup.slug}`,
+  url: achadinhosGroup.url,
+  stores: [],
+  marketplaces: achadinhosGroup.marketplaces,
+  storeText: joinPt(achadinhosGroup.marketplaces),
+  heading: 'Grupo de achadinhos da Fran',
+  proof: null,
+  trust: ['Sai quando quiser'],
+};
+
+export const grupos = [...storeGrupos, achadinhos];
 
 
 // Páginas de anúncio: fora da busca, do sitemap e dos links internos. A prévia
@@ -42,15 +68,19 @@ const adPage = { kind: 'grupos', noindex: true, instagramUrl: heroPages.home.ins
 
 export const grupoPage = (grupo) => ({
   ...adPage,
-  store: `Grupo de ofertas ${grupo.storeText}`,
+  store: grupo.heading,
   grupos: [grupo],
   storeNames: grupo.stores.map((store) => store.name),
-  heading: `Grupo de ofertas ${grupo.storeText}`,
-  metaTitle: `Grupo de ofertas ${grupo.storeText} da Fran no WhatsApp`,
-  metaDescription: `Entre no grupo de ofertas da Fran (@fran.calheira) no WhatsApp: cupom, promoção relâmpago e as melhores ofertas de ${grupo.storeText}.`,
+  heading: grupo.heading,
+  ...(grupo.marketplaces.length
+    ? {
+        metaTitle: 'Grupo de achadinhos da Fran no WhatsApp',
+        metaDescription: `Entre no grupo de achadinhos da Fran (@fran.calheira) no WhatsApp: produtos variados de ${grupo.storeText}.`,
+      }
+    : {
+        metaTitle: `Grupo de ofertas ${grupo.storeText} da Fran no WhatsApp`,
+        metaDescription: `Entre no grupo de ofertas da Fran (@fran.calheira) no WhatsApp: cupom, promoção relâmpago e as melhores ofertas de ${grupo.storeText}.`,
+      }),
 });
 
-export const proof = '+15 mil mulheres';
 export const badge = 'Gratuito · Vagas limitadas';
-// "Grátis" já está no selo do topo do cartão.
-export const trust = ['Só a Fran posta', 'Sai quando quiser'];

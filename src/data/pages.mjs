@@ -23,6 +23,18 @@ const offerGroups = [
   },
 ];
 
+// Grupo de achadinhos (2026-09-26): produtos variados de vários marketplaces,
+// não de uma loja parceira. Fica fora de offerGroups de propósito — as páginas
+// de loja só oferecem os grupos das lojas; este aparece na faixa de grupos do
+// hub e na sua landing de anúncio (/grupos/achadinhos). Os marketplaces citados
+// são os que a dona escolheu.
+export const achadinhosGroup = {
+  label: 'Grupo de achadinhos',
+  slug: 'achadinhos',
+  marketplaces: ['Shopee', 'Amazon', 'Mercado Livre', 'Shein'],
+  url: 'https://chat.whatsapp.com/LAUSupgcVpcJeQOszczPfq?mode=gi_t',
+};
+
 export const heroPages = {
   home: {
     store: 'Farm',

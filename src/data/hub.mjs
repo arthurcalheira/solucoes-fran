@@ -9,7 +9,7 @@
 // Como nas outras páginas, nada de loja é digitado aqui: loja, código,
 // benefício e URL saem de pages.mjs, então mudar um código lá muda o cartão,
 // o texto do assistente e o schema junto.
-import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis } from './pages.mjs';
+import { heroPages, couponCardPages, voucherPages, sellerCodePages, dressto, lelis, achadinhosGroup } from './pages.mjs';
 
 export const HUB_SLUG = 'cupons';
 export const HUB_ROUTE = '/cupons';
@@ -211,6 +211,6 @@ export const hubPage = {
   kind: 'hub',
   store: 'Cupons da Fran',
   highlight: `${hubCards.length} lojas, ${hubCards.length} descontos meus`,
-  groups: heroPages.home.groups,
+  groups: [...heroPages.home.groups, achadinhosGroup],
   instagramUrl: heroPages.home.instagramUrl,
 };

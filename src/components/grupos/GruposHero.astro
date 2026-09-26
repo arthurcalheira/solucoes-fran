@@ -7,14 +7,20 @@
 // Quem chega clicou num anúncio e não conhece a Fran: rosto e @ primeiro,
 // depois o que chega, a prova e o botão. A linha de baixo diz quem é ela e
 // como ela ganha — o conteúdo próprio que tira a página de "bridge page".
+//
+// O grupo de achadinhos (2026-09-26) usa o mesmo cartão: marketplaces em
+// pílulas neutras no lugar das placas das lojas, e sem a caixa de prova, porque
+// a dona não confirmou um número para ele.
 import { Image } from 'astro:assets';
 import avatar from '../../assets/fran/avatar.jpg';
 import GroupButton from './GroupButton.astro';
 import Icon from '../Icon.astro';
-import { badge, proof, trust } from '../../data/grupos.mjs';
+import { badge } from '../../data/grupos.mjs';
 
 const { page } = Astro.props;
-const stores = page.grupos.flatMap((group) => group.stores);
+const [grupo] = page.grupos;
+const { stores, marketplaces, proof, trust } = grupo;
+const sep = (i, list) => (i === 0 ? '' : i === list.length - 1 ? ' e ' : ', ');
 ---
 <main class="gpage">
   <div class="gcard">
@@ -28,18 +34,24 @@ const stores = page.grupos.flatMap((group) => group.stores);
 
     <h1>{page.heading}</h1>
 
-    <p class="gcard__pitch">
-      <mark>Cupom</mark>, <mark>promoção relâmpago</mark> e as melhores ofertas de{' '}
-      {stores.map((store, i) => [
-        i === 0 ? '' : i === stores.length - 1 ? ' e ' : ', ',
-        <span class="gcard__chip" data-plate={store.plate}>{store.name}</span>,
-      ])}, escolhidas pela Fran.
-    </p>
+    {marketplaces.length ? (
+      <p class="gcard__pitch">
+        <mark>Achadinhos</mark> e produtos variados de{' '}
+        {marketplaces.map((name, i) => [sep(i, marketplaces), <span class="gcard__chip gcard__chip--plain">{name}</span>])}, num grupo só.
+      </p>
+    ) : (
+      <p class="gcard__pitch">
+        <mark>Cupom</mark>, <mark>promoção relâmpago</mark> e as melhores ofertas de{' '}
+        {stores.map((store, i) => [sep(i, stores), <span class="gcard__chip" data-plate={store.plate}>{store.name}</span>])}, escolhidas pela Fran.
+      </p>
+    )}
 
-    <p class="gcard__members">
-      <span>{proof}</span>
-      <strong>nos grupos</strong>
-    </p>
+    {proof && (
+      <p class="gcard__members">
+        <span>{proof}</span>
+        <strong>nos grupos</strong>
+      </p>
+    )}
 
     <ul class="gcard__buttons">
       {page.grupos.map((group) => (
@@ -58,9 +70,11 @@ const stores = page.grupos.flatMap((group) => group.stores);
       ))}
     </p>
 
+    {/* Achadinhos sem a frase da comissão: a dona pediu para tirar (2026-09-26). */}
     <p class="gcard__note">
-      Fran Calheira cria conteúdo de moda há mais de 6 anos e recebe comissão das lojas,
-      sem custo a mais para você.
+      {marketplaces.length
+        ? 'Fran Calheira cria conteúdo de moda há mais de 6 anos.'
+        : 'Fran Calheira cria conteúdo de moda há mais de 6 anos e recebe comissão das lojas, sem custo a mais para você.'}
     </p>
   </div>
 </main>
@@ -198,6 +212,14 @@ const stores = page.grupos.flatMap((group) => group.stores);
     font-weight: 700;
     line-height: 1.5;
     white-space: nowrap;
+  }
+
+  /* marketplace não é parceira: sem placa de cor, grafite no cinza da
+     superfície com o fio da borda */
+  .gcard__chip--plain {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .gcard__members {

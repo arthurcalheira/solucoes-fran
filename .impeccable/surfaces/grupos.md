@@ -56,3 +56,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   limitadas" vieram, a pedido da dona em 2026-09-25.
 - Fundo verde-escuro em html/body + `theme-color`: com o body branco o Safari do
   iPhone mostrava faixas brancas em cima e embaixo.
+- `/grupos/achadinhos` (2026-09-26): mesmo cartão para o grupo de achadinhos
+  (Shopee, Amazon, Mercado Livre, Shein). Marketplaces em pílulas neutras, sem
+  placa de cor; sem a caixa "+15 mil" (número não confirmado para este grupo);
+  checks só "Sai quando quiser"; nota sem a frase da comissão (pedido dela). Medido: cabe sem rolar em 360x640, 390x664,
+  390x844 e 1280x800.

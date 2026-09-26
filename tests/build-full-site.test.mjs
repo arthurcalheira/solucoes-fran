@@ -38,6 +38,8 @@ test('every store page shows the shared offer-group panel with both groups', () 
     assert.match(html, /groups__panel/, `${route} is missing the offer-group panel`);
     assert.match(html, /Grupo Farm \/ Dress to/, `${route} is missing the Farm/Dress to group`);
     assert.match(html, /Grupo Renner \/ RCHLO \/ C&amp;A/, `${route} is missing the Renner/RCHLO/C&A group`);
+    // O de achadinhos fica no hub e na landing dele, não nas páginas de loja.
+    assert.ok(!html.includes('chat.whatsapp.com/LAUSupgcVpcJeQOszczPfq'), `${route} shows the achadinhos group`);
   }
 });
 

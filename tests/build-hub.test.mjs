@@ -12,6 +12,7 @@ import {
   HUB_ROUTE,
 } from '../src/data/hub.mjs';
 import { pageEntries, SOCIAL_URLS } from '../src/data/seo.mjs';
+import { achadinhosGroup } from '../src/data/pages.mjs';
 
 // O cartão cola "R$" ao número e "frete" a "grátis" com espaço sem quebra, para
 // a oferta não rachar no meio no celular. Normaliza antes de comparar.
@@ -117,6 +118,12 @@ test('the offer groups come before the stores, and name the stores they cover', 
       `${slug}: sem etiqueta no cartão de grupo`,
     );
   }
+
+  // O grupo de achadinhos (2026-09-26) entra na faixa, com os marketplaces no
+  // lugar das lojas. Ele não tem placa de cor: marketplace não é parceira.
+  const achadinhos = html.slice(html.indexOf('id="grupos"'), html.indexOf('id="lojas"'));
+  assert.ok(achadinhos.includes(achadinhosGroup.url.replace(/&/g, '&amp;')), 'o grupo de achadinhos sumiu do hub');
+  for (const name of achadinhosGroup.marketplaces) assert.ok(achadinhos.includes(name), `${name} sumiu do grupo de achadinhos`);
 });
 
 test('every store page links back to the hub, and the hub does not link to itself', () => {
