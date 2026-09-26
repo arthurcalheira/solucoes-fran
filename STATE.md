@@ -4,7 +4,7 @@ Reescrito a cada handoff. Não acumula histórico.
 
 ## Onde o trabalho está (2026-09-26)
 
-**Commitado, NÃO publicado:** grupo de achadinhos
+**No ar e commitado (2026-09-26):** grupo de achadinhos
 (`achadinhosGroup` em `pages.mjs`, link `chat.whatsapp.com/LAUSupgcVpcJeQOszczPfq`).
 - `/grupos/achadinhos`: landing de anúncio no mesmo cartão dos outros grupos,
   com marketplaces em pílulas neutras (Shopee, Amazon, Mercado Livre e Shein) e
@@ -15,7 +15,8 @@ Reescrito a cada handoff. Não acumula histórico.
   (sem folga).
 - A frase da comissão saiu da página de achadinhos a pedido dela; a nota ficou
   só "Fran Calheira cria conteúdo de moda há mais de 6 anos."
-- Próximo: `vercel --prod` quando a dona liberar.
+- Próximo: ela apontar o anúncio para
+  `https://cuponsdafran.com.br/grupos/achadinhos`.
 
 **Antes disso (2026-09-25), no ar e commitado:** landings do anúncio dos grupos de WhatsApp, uma por grupo,
 redesenhadas a pedido da dona a partir de `frannocloset.grupoviip.com`: uma tela só,
