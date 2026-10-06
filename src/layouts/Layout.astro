@@ -16,6 +16,9 @@ import {
 
 const { slug, page, brand, canonical } = Astro.props;
 const GTM_ID = 'GTM-K7SLTP9D';
+// Pixel do Meta "[Pixel 02] Fran Calheira - LP Grupos WhatsApp": só nas landings
+// de /grupos, que também recebem os anúncios do Meta (não só os do Google Ads).
+const META_PIXEL_ID = '1333079899040505';
 const title = metaTitle(page);
 const metaDescription = buildDescription(page);
 const about = buildAbout(slug, page);
@@ -118,6 +121,43 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         f.parentNode.insertBefore(j, f);
       })(window, document, 'script', 'dataLayer', gtmId);
     </script>
+    {/* Os anúncios do Meta dos grupos otimizam para o Lead deste pixel: sem ele o
+        clique chega e o Meta não vê visita nem lead. Mesmos eventos das landings
+        antigas (francalheira.com.br). O clique é só ouvido; o botão continua
+        <a href> puro, que é o gatilho do GTM (ver GroupButton). */}
+    {page.kind === 'grupos' && (
+      <script is:inline define:vars={{ pixelId: META_PIXEL_ID, grupo: page.grupos[0].slug }}>
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', pixelId);
+        fbq('track', 'PageView');
+        fbq('trackCustom', 'ViewLP', { lp: grupo });
+        document.addEventListener(
+          'click',
+          function (ev) {
+            var link = ev.target.closest && ev.target.closest('a[href*="chat.whatsapp.com"]');
+            if (!link) return;
+            fbq('track', 'Lead', { content_name: grupo });
+            fbq('trackCustom', 'ClickGrupo', { marca: grupo });
+          },
+          true,
+        );
+      </script>
+    )}
   </head>
   <body data-brand={brand}>
     <noscript>

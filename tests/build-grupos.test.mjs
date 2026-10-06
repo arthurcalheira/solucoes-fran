@@ -28,7 +28,33 @@ test('every group in offerGroups gets its own page, at a fixed slug', () => {
   assert.throws(() => read(GRUPOS_ROUTE));
 });
 
+test('the Meta pixel stays on the ad landings, off the hub and the store pages', () => {
+  for (const page of ['index.html', 'cupons/index.html', 'renner/index.html']) {
+    assert.ok(!readFileSync(`dist/${page}`, 'utf8').includes('fbevents.js'), `${page} carrega o pixel do Meta`);
+  }
+});
+
 for (const { route, urls, names, grupo } of pages) {
+  test(`${route}: Meta pixel sends the events the Meta ads optimize for`, () => {
+    const html = read(route);
+    // Os anúncios do Meta dos grupos otimizam para o Lead deste pixel; sem ele
+    // o clique chega e o Meta não vê visita nem lead (visto em 2026-10-05).
+    assert.ok(html.includes('1333079899040505'));
+    assert.ok(html.includes('connect.facebook.net/en_US/fbevents.js'));
+    for (const call of [
+      "fbq('init'",
+      "fbq('track', 'PageView')",
+      "fbq('trackCustom', 'ViewLP'",
+      "fbq('track', 'Lead'",
+      "fbq('trackCustom', 'ClickGrupo'",
+    ]) {
+      assert.ok(html.includes(call), call);
+    }
+    // cada grupo se identifica nos eventos pelo slug da própria página
+    assert.ok(html.includes(`"${grupo.slug}"`), 'slug do grupo não chegou ao script do pixel');
+  });
+
+
   test(`${route}: GTM loads, and each group appears once as a plain link from offerGroups`, () => {
     const html = read(route);
     // o gatilho de clique do GTM é a conversão do anúncio
