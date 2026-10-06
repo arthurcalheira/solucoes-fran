@@ -2,6 +2,32 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
+## No ar e commitado (2026-10-06): pixel do Meta nas landings de grupo
+
+Desde 2026-10-05 dois anúncios do Meta (campanha de Leads da Farm) apontam para
+`/grupos/farm-dressto`, e a página não avisava o Meta de visita nem de lead. Diagnóstico
+no projeto `trafego meta`, `analises/2026-10-06-leads-grupos/v1/`.
+
+- `src/layouts/Layout.astro`: constante `META_PIXEL_ID` (`1333079899040505`) e um
+  `<script is:inline>` só para `page.kind === 'grupos'`. Eventos iguais aos das landings
+  antigas (`francalheira.com.br`): `PageView` e `ViewLP` ao carregar; `Lead` e
+  `ClickGrupo` no clique em link `chat.whatsapp.com`. O clique é só ouvido (sem
+  `preventDefault`): o `<a href>` segue sendo o gatilho do GTM. Hub e lojas ficam sem pixel.
+- `tests/build-grupos.test.mjs`: um teste por landing e um que garante que hub e lojas
+  não carregam o pixel. `npm test` 76/76.
+- Publicado em 2026-10-06 17:53 (`vercel --prod`). Conferido em produção por `curl`: as
+  três landings de `/grupos` trazem o pixel; `/`, `/cupons` e `/renner` não.
+- `node _scratch/checa_pixel.mjs` simula os eventos do HTML construído num DOM de
+  mentira. **Não foi testado em navegador de verdade.**
+
+Falta confirmar com tráfego real, no projeto `trafego meta`:
+`GET /1333079899040505/stats?aggregation=host` precisa passar a listar
+`cuponsdafran.com.br` (a estatística do pixel atrasa 1–2 h).
+
+Armadilha desta sessão: o build local morreu duas vezes por falta de memória com o commit
+do Windows em 14,6 de 15,0 GB, e não era o OneDrive (várias sessões e um `next dev` de
+outro projeto abertos). Passou na terceira tentativa, com ~640 MB de folga.
+
 ## Onde o trabalho está (2026-09-26)
 
 **No ar e commitado (2026-09-26):** grupo de achadinhos
