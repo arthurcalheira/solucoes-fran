@@ -9,5 +9,5 @@ test('animale page has code, benefit and both group links', () => {
   assert.match(html, /Grupo Farm \/ Dress to/);
   assert.match(html, /Grupo Renner \/ RCHLO \/ C&amp;A/);
   assert.match(html, /https:\/\/chat\.whatsapp\.com\/DhX6JhnTEq2HxtMA3q45gT/);
-  assert.match(html, /https:\/\/chat\.whatsapp\.com\/EStP7ODp56WAZUet1CjLuR/);
+  assert.match(html, /https:\/\/chat\.whatsapp\.com\/GCoPWAJWHvW6YX3GIfRZxF/);
 });
