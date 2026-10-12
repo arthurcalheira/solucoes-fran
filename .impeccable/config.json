@@ -9,6 +9,12 @@
         "value": "instrument serif",
         "createdAt": "2026-09-13T16:31:21.719Z",
         "reason": "Claude (brand research): italic editorial serif accent matching the Live! and Farm official sites' campaign typography; chosen per-brand, not a default"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-10-12T19:28:57.028Z",
+        "reason": "pre-existing hub font, not a new choice: src/data/brands.mjs documents it as the Farm pair the owner asked for as style reference; this session only self-hosted the same file for load speed"
       }
     ]
   }

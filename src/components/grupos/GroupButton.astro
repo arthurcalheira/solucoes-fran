@@ -118,13 +118,15 @@ const label = `Entrar no grupo de ${kind} de ${group.storeText}`;
   }
 
   @keyframes gbtn-shine {
+    /* o mesmo percurso de antes (de -60% a 130% do botão = 422% da própria
+       largura), por transform: não refaz o layout a cada quadro */
     0% {
-      left: -60%;
+      transform: translateX(0) skewX(-18deg);
       opacity: 1;
     }
     70%,
     100% {
-      left: 130%;
+      transform: translateX(422.2%) skewX(-18deg);
       opacity: 1;
     }
   }

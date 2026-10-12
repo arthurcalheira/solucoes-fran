@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import '../styles/brands.css';
 import AboutStore from '../components/AboutStore.astro';
+import montserratUrl from '../assets/fonts/montserrat-latin.woff2?url';
+import instrumentUrl from '../assets/fonts/instrument-serif-latin.woff2?url';
 import { brandFonts } from '../data/brands.mjs';
 import { HUB_ROUTE, hubCards } from '../data/hub.mjs';
 import {
@@ -23,6 +25,11 @@ const title = metaTitle(page);
 const metaDescription = buildDescription(page);
 const about = buildAbout(slug, page);
 const fonts = brandFonts[brand];
+const afterLoad = page.kind === 'grupos';
+// Montserrat é variável: um arquivo cobre os quatro pesos que o hub pede.
+const gruposFontFaces =
+  `@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(${montserratUrl}) format('woff2')}` +
+  `@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(${instrumentUrl}) format('woff2')}`;
 // Páginas que duplicam conteúdo de outra passam o caminho da versão oficial em
 // `canonical`. Sem barra final: a Vercel (`trailingSlash: false`) redireciona
 // /loja/ para /loja, e canonical apontando para um redirect é sinal ruim.
@@ -102,23 +109,42 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={jsonLd} />
-    {fonts && (
+    {/* Landings de anúncio: quem chega está em 4G, no navegador do Instagram, e
+        sai se a tela demora. As duas fontes vêm do próprio domínio (os mesmos
+        arquivos latin do Google Fonts), sem a folha de estilo de terceiro que
+        segurava o primeiro desenho atrás de outro DNS + TLS. Sem
+        `rel="preload"` de propósito: medido em 2026-10-12, o Chromium segura a
+        primeira pintura até a fonte pré-carregada chegar (~300ms a mais em 4G). */}
+    {page.kind === 'grupos' ? (
+      <style is:inline set:html={gruposFontFaces}></style>
+    ) : fonts && (
       <>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
       </>
     )}
-    <script is:inline define:vars={{ gtmId: GTM_ID }}>
+    {/* Nas landings (`afterLoad`) o GTM e o pixel só começam a baixar depois do
+        `load`: são ~540 KB que disputavam a banda com a foto e as fontes. Os 3s
+        são o teto, para uma rede travada não deixar a visita sem medição. */}
+    <script is:inline define:vars={{ gtmId: GTM_ID, afterLoad }}>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
+        var done = false;
+        var start = function () {
+          if (done) return;
+          done = true;
+          w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = d.getElementsByTagName(s)[0],
+            j = d.createElement(s),
+            dl = l != 'dataLayer' ? '&l=' + l : '';
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+          f.parentNode.insertBefore(j, f);
+        };
+        if (!afterLoad || d.readyState === 'complete') return start();
+        w.addEventListener('load', start);
+        setTimeout(start, 3000);
       })(window, document, 'script', 'dataLayer', gtmId);
     </script>
     {/* Os anúncios do Meta dos grupos otimizam para o Lead deste pixel: sem ele o
@@ -137,11 +163,21 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
           n.loaded = !0;
           n.version = '2.0';
           n.queue = [];
-          t = b.createElement(e);
-          t.async = !0;
-          t.src = v;
-          s = b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t, s);
+          // A fila acima já guarda os eventos; o arquivo do pixel espera o
+          // `load` (teto de 3s), como o GTM.
+          var done = false;
+          var start = function () {
+            if (done) return;
+            done = true;
+            t = b.createElement(e);
+            t.async = !0;
+            t.src = v;
+            s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s);
+          };
+          if (b.readyState === 'complete') return start();
+          f.addEventListener('load', start);
+          setTimeout(start, 3000);
         })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', pixelId);
         fbq('track', 'PageView');

@@ -27,7 +27,7 @@ const sep = (i, list) => (i === 0 ? '' : i === list.length - 1 ? ' e ' : ', ');
     <p class="gcard__badge"><span aria-hidden="true">🔥</span> {badge}</p>
 
     <div class="gcard__avatar">
-      <Image src={avatar} alt="Fran Calheira" width={320} height={320} />
+      <Image src={avatar} alt="Fran Calheira" width={320} height={320} loading="eager" fetchpriority="high" />
     </div>
 
     <p class="gcard__who"><strong>@fran.calheira</strong> · mais de 160 mil seguidores</p>

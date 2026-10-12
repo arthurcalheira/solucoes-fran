@@ -67,6 +67,25 @@ for (const { route, urls, names, grupo } of pages) {
     }
   });
 
+  test(`${route}: nothing blocks the first paint, and tracking waits for the page`, () => {
+    const html = read(route);
+    // leads saíam antes do clique porque a tela demorava (2026-10-12): nenhum
+    // CSS externo, nenhuma fonte de terceiro, foto sem lazy
+    assert.ok(!/<link[^>]+rel="stylesheet"/.test(html), 'folha de estilo externa segura o primeiro desenho');
+    assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(html), 'fonte voltou a vir do Google Fonts');
+    const faces = [...html.matchAll(/@font-face\{[^}]*font-display:swap;src:url\(([^)]+\.woff2)\)/g)].map((m) => m[1]);
+    assert.equal(faces.length, 2);
+    for (const href of faces) assert.ok(readFileSync(`dist${href}`).length > 10000, `${href} não foi construída`);
+    // preload de fonte atrasa a primeira pintura no Chromium (medido)
+    assert.ok(!/rel="preload"[^>]+as="font"/.test(html));
+    assert.match(html, /<img[^>]+avatar[^>]+loading="eager"/);
+    assert.match(html, /<img[^>]+avatar[^>]+fetchpriority="high"/);
+    // GTM e pixel só baixam depois do load (com teto), nas landings
+    assert.match(html, /const afterLoad = true;/);
+    assert.equal(html.match(/addEventListener\('load', start\)/g)?.length, 2);
+    assert.equal(html.match(/setTimeout\(start, 3000\)/g)?.length, 2);
+  });
+
   test(`${route}: ad-only — noindex, out of the sitemap, not linked from other pages`, () => {
     assert.match(read(route), /<meta name="robots" content="noindex/);
     const sitemap = readFileSync('dist/sitemap.xml', 'utf8');

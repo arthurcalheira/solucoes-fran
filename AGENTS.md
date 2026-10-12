@@ -156,6 +156,17 @@ must never appear** (no "por dia", no timestamps). The owner had a sample WhatsA
 chat mockup removed on 2026-09-25 — don't bring a phone/chat mock back. `tests/build-grupos.test.mjs`
 enforces all of this. Design brief: `.impeccable/surfaces/grupos.md`.
 
+**Load speed on the Ads landings (2026-10-12).** Leads were leaving before the click
+because the page was slow, so nothing may block the first paint there: CSS is inlined
+site-wide (`build.inlineStylesheets: 'always'`), the two fonts are self-hosted
+(`src/assets/fonts/`, the same latin files Google Fonts served, declared by `Layout` for
+`kind: 'grupos'` only — the other pages still use Google Fonts), the avatar is
+`loading="eager"`, and GTM + the Meta pixel start downloading on `load` (3s cap) instead
+of in the head, because their ~540 KB competed with the photo and fonts. **Do not add
+`rel="preload"` for the fonts**: measured here, Chromium holds the first paint until a
+preloaded font arrives (~300ms worse on Slow 4G). `tests/build-grupos.test.mjs` guards
+all of it.
+
 **The site's own colour.** `body[data-brand='hub']` is the first place the site commits
 to a colour that is not a partner's: `#d91e36`, the red the favicon already ships. It
 fills the offer-group band and marks the assistant's recommendation. Farm's `#ecfb00`
