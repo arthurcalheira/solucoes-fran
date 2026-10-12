@@ -2,6 +2,27 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
+## No ar e commitado (2026-10-12): velocidade das landings de grupo
+
+Queixa: leads saindo de `/grupos/<slug>` antes do clique porque a página demorava.
+Regras e porquês em AGENTS.md ("Load speed on the Ads landings").
+
+- `astro.config.mjs`: CSS embutido no HTML em todas as páginas.
+- `Layout.astro`: nas landings, fontes do próprio domínio (`src/assets/fonts/`) no lugar
+  do Google Fonts, e GTM + pixel começam no `load` (teto de 3s). Sem preload de fonte.
+- `GruposHero.astro`: foto `eager` + `fetchpriority="high"`. `GroupButton.astro`: o
+  brilho do botão anima por `transform`, não por `left`.
+- `npm test` 79/79. Conferido por CDP no build local: as três landings sem rolagem em
+  360x640, 390x664 e 390x844, fontes carregadas; `/renner` idêntica à produção.
+- Publicado em 2026-10-12 (`vercel --prod`) e conferido por `curl` nas três landings.
+- Medido em produção (Edge headless, Slow 4G simulado, sem throttle de CPU, conexão
+  quente): antes pintava em ~650–950 ms, foto em ~1300 ms; agora pinta em ~340–400 ms,
+  foto em ~680 ms, fontes em ~800 ms. O GTM começa em ~830 ms (antes ~410 ms) e o
+  gtag termina em ~3,8 s (antes ~4,1 s). Não medido em celular de verdade.
+
+Próximo: conferir no Gerenciador de Eventos do Meta e no GTM que PageView/Lead seguem
+chegando com o rastreio adiado, e acompanhar se a taxa de clique das landings sobe.
+
 ## No ar e commitado (2026-10-06): pixel do Meta nas landings de grupo
 
 Desde 2026-10-05 dois anúncios do Meta (campanha de Leads da Farm) apontam para
