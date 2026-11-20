@@ -112,9 +112,14 @@ test('the offer groups come before the stores, and name the stores they cover', 
   assert.match(html, /gcard__chip/, 'os grupos não mostram as lojas que cobrem');
   for (const slug of ['home', 'dressto', 'renner', 'riachuelo', 'franindica']) {
     const card = hubCards.find((c) => c.slug === slug);
+    // 2026-11-10: o chip mostra o logo da loja, não o nome digitado; o nome fica
+    // como rótulo acessível (aria-label no SVG, alt no bitmap) ou, sem logo, em texto.
+    const band = html.slice(groups, stores);
     assert.match(
-      html,
-      new RegExp(`data-plate="${card.brand}"[^>]*>\\s*${esc(card.store)}`),
+      band,
+      new RegExp(
+        `data-plate="${card.brand}"[^>]*>\\s*(?:<[^>]*(?:aria-label|alt)="${esc(card.store)}"|${esc(card.store)})`,
+      ),
       `${slug}: sem etiqueta no cartão de grupo`,
     );
   }

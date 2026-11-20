@@ -27,10 +27,51 @@
 // Quinta volta (2026-09-26): entrou o grupo de achadinhos, de vários
 // marketplaces. Ele não cobre loja parceira, então no lugar das placas de cor
 // mostra a palavra "Achadinhos" e os marketplaces em pílulas neutras.
+import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
 import { hubCards } from '../../data/hub.mjs';
+import farmLogo from '../../assets/logos/farm.png';
+import rennerLogo from '../../assets/logos/renner.png';
+import dresstoLogo from '../../assets/logos/dressto.svg?raw';
+import riachueloLogo from '../../assets/logos/riachuelo.svg?raw';
+import ceaLogo from '../../assets/logos/cea.svg?raw';
+import shopeeLogo from '../../assets/logos/shopee.svg?raw';
+import amazonLogo from '../../assets/logos/amazon.svg?raw';
+import mercadolivreLogo from '../../assets/logos/mercadolivre.svg?raw';
+import sheinLogo from '../../assets/logos/shein.svg?raw';
 
-const { groups } = Astro.props;
+// Mesmos arquivos e mesma regra do HubCard: bitmap vira silhueta por filtro,
+// vetor troca as cores por currentColor (a tinta da placa). Marca sem logo cai
+// no nome em texto.
+const raster = {
+  farm: { src: farmLogo, mark: 'dark' },
+  renner: { src: rennerLogo, mark: 'light' },
+};
+const vector = { dressto: dresstoLogo, riachuelo: riachueloLogo, cea: ceaLogo };
+// viewBox da C&A recortado no glifo, como no HubCard (o SVG original é 24x24 com vazio em volta)
+const svgOf = (brand) =>
+  brand === 'cea'
+    ? vector.cea.replace(/viewBox="[^"]*"/, 'viewBox="0.89 3.37 22.22 17.03"').replace(/\swidth="[^"]*"\sheight="[^"]*"/, '')
+    : vector[brand];
+
+// Shopee e Amazon só têm o símbolo (sacola, "a" com sorriso), então levam o nome
+// ao lado; Mercado Livre e Shein têm letreiro e dispensam o texto.
+const market = {
+  shopee: { svg: shopeeLogo, withName: true },
+  amazon: { svg: amazonLogo, withName: true },
+  'mercado-livre': { svg: mercadolivreLogo },
+  shein: { svg: sheinLogo },
+};
+// "Mercado Livre" -> "mercado-livre": a chave das cores de cada marketplace no CSS
+const marketSlug = (name) => name.toLowerCase().replace(/\s+/g, '-');
+
+const { groups: all } = Astro.props;
+// Pedido da dona (2026-11-10): o grupo da Renner abre a lista — à esquerda no
+// computador, em cima no celular. Só no hub; a ordem em pages.mjs não muda.
+const groups = [...all].sort(
+  (a, b) => Number(b.stores?.includes('renner') ?? false) - Number(a.stores?.includes('renner') ?? false),
+);
 const byslug = Object.fromEntries(hubCards.map((card) => [card.slug, card]));
 const labelOf = (group) =>
   group.marketplaces
@@ -56,14 +97,38 @@ const labelOf = (group) =>
               <span class="gcard__stores">
                 <span class="gcard__kind">Achadinhos</span>
                 {group.marketplaces.map((name) => (
-                  <span class="gcard__chip gcard__chip--plain">{name}</span>
+                  <span class="gcard__chip gcard__chip--market" data-market={marketSlug(name)}>
+                    {market[marketSlug(name)] ? (
+                      <>
+                        <Logo class="gcard__logo" svg={market[marketSlug(name)].svg} label={name} recolor />
+                        {market[marketSlug(name)].withName && <span aria-hidden="true">{name}</span>}
+                      </>
+                    ) : (
+                      name
+                    )}
+                  </span>
                 ))}
               </span>
             ) : (
               <span class="gcard__stores">
+                <span class="gcard__kind gcard__kind--store">Grupo {group.stores.map((slug) => byslug[slug]?.store).join(' - ')}</span>
                 {group.stores.map((slug) => (
                   <span class="gcard__chip" data-plate={byslug[slug]?.brand}>
-                    {byslug[slug]?.store}
+                    {vector[byslug[slug]?.brand] ? (
+                      <Logo class="gcard__logo" svg={svgOf(byslug[slug].brand)} label={byslug[slug].store} recolor />
+                    ) : raster[byslug[slug]?.brand] ? (
+                      <Image
+                        src={raster[byslug[slug].brand].src}
+                        alt={byslug[slug].store}
+                        class="gcard__logo gcard__raster"
+                        data-mark={raster[byslug[slug].brand].mark}
+                        height={40}
+                        widths={[120, 240]}
+                        sizes="80px"
+                      />
+                    ) : (
+                      byslug[slug]?.store
+                    )}
                   </span>
                 ))}
               </span>
@@ -98,7 +163,7 @@ const labelOf = (group) =>
   .hgroups__inner {
     max-width: 64rem;
     margin: 0 auto;
-    padding: 0.9rem 1.5rem 1.05rem;
+    padding: 0.75rem 1.5rem 1.05rem;
   }
 
   .hgroups__title {
@@ -114,7 +179,7 @@ const labelOf = (group) =>
   /* branco no --wa-deep: 13.43:1. O trecho em negrito leva o verde do app
      (6.77:1), que é o que liga a frase ao botão. */
   .hgroups__pitch {
-    margin: 0.4rem 0 0.85rem;
+    margin: 0.3rem 0 0.7rem;
     max-width: 40ch;
     font-size: 0.98rem;
     line-height: 1.4;
@@ -144,7 +209,7 @@ const labelOf = (group) =>
 
   .hgroups__list {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -192,12 +257,120 @@ const labelOf = (group) =>
     white-space: nowrap;
   }
 
-  /* Marketplace não é parceira: sem placa de cor. Grafite no cinza da
-     superfície; o rótulo "Achadinhos" é o que diz de que grupo se trata. */
-  .gcard__chip--plain {
-    background: var(--surface);
-    color: var(--ink);
-    border-color: var(--line);
+  /* A marca em vez do nome: altura fixa, largura pela proporção de cada logo
+     (de 1:1 a 5.6:1). O pill ganha altura própria para o glifo não encostar
+     na borda. */
+  .gcard__chip:has(.gcard__logo) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.6rem;
+  }
+
+  /* Dois pills empilhados cabem nos 4rem mínimos do cartão se o respiro vertical
+     for menor: a dobra do celular (Farm ainda na primeira tela) depende disso. */
+  .gcard:has(.gcard__logo),
+  .gcard:has(.gcard__chip--market) {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .gcard__chip :global(.gcard__logo) {
+    display: block;
+    height: 0.85rem;
+    width: auto;
+  }
+
+  /* Renner e C&A têm marcas curtas e ficavam miúdas ao lado da Farm e da
+     Riachuelo, que são compridas: altura maior para o peso visual igualar. */
+  .gcard__chip[data-plate='renner'] :global(.gcard__logo) {
+    height: 1.05rem;
+  }
+
+  .gcard__chip[data-plate='cea'] :global(.gcard__logo) {
+    height: 1.1rem;
+  }
+
+  /* Só neste chip a Renner veste o vermelho da marca; a placa do cartão lá
+     embaixo continua grafite. Branco sobre #d6001c: 5.42:1. */
+  .gcard__chip[data-plate='renner'] {
+    --plate-bg: #d6001c;
+    --plate-ink: #ffffff;
+  }
+
+  .gcard__chip :global(.gcard__logo svg) {
+    height: 100%;
+    width: auto;
+  }
+
+  .gcard__raster[data-mark='dark'] {
+    filter: brightness(0);
+  }
+
+  .gcard__raster[data-mark='light'] {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Marketplace não é parceira e não há arquivo de logo: o nome vira um
+     letreiro tipográfico na cor da marca, sem desenhar o símbolo. Contrastes
+     (WCAG): Shopee #d73211/branco 4.82, Amazon #232f3e/branco 13.57,
+     Mercado Livre #ffe600/#2d3277 9.03, Shein preto/branco 21. */
+  .gcard__chip--market {
+    --plate-bg: var(--surface);
+    --plate-ink: var(--ink);
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    padding: 0.18rem 0.6rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .gcard__chip--market[data-market='shopee'] {
+    --plate-bg: #d73211;
+    --plate-ink: #ffffff;
+  }
+
+  .gcard__chip--market[data-market='amazon'] {
+    --plate-bg: #232f3e;
+    --plate-ink: #ffffff;
+    text-transform: lowercase;
+    font-weight: 700;
+  }
+
+  .gcard__chip--market[data-market='mercado-livre'] {
+    --plate-bg: #ffe600;
+    --plate-ink: #2d3277;
+  }
+
+  .gcard__chip--market:has(.gcard__logo) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .gcard__chip--market[data-market='mercado-livre'] :global(.gcard__logo) {
+    height: 1.5rem;
+  }
+
+  .gcard__chip--market[data-market='shein'] :global(.gcard__logo) {
+    height: 0.75rem;
+  }
+
+  .gcard__chip--market[data-market='shein'] {
+    --plate-bg: #000000;
+    --plate-ink: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* Título do grupo de lojas: uma linha só, em caixa normal, para os três nomes
+     do segundo grupo caberem ao lado do botão sem quebrar. */
+  .gcard__kind.gcard__kind--store {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.1;
+    text-transform: none;
+    white-space: nowrap;
   }
 
   .gcard__kind {
