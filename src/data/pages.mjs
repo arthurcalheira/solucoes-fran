@@ -120,9 +120,9 @@ export const couponCardPages = {
         description: 'Use o cupom FRANCALHEIRA e ganhe 15% de desconto nas suas compras',
       },
     ],
-    // Link geral de afiliada da Renner, confirmado pela dona em 2026-09-20
-    // (substitui tidd.ly/4fUB3DA, que era o link antigo da campanha).
-    storeUrl: 'https://tidd.ly/4ywSP6S',
+    // Link geral de afiliada da Renner. Trocado pela dona em 2026-11-14 (era
+    // tidd.ly/4ywSP6S, confirmado em 2026-09-20; antes dele, tidd.ly/4fUB3DA).
+    storeUrl: 'https://tidd.ly/4eObKCb',
     photo: 'tropical-corpo',
     instagramUrl: 'https://www.instagram.com/fran.calheira',
     groups: offerGroups,
