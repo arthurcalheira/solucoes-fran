@@ -1,0 +1,690 @@
+/* Vitrine: site público. Tudo é uma página só; cada tela é um endereço com # (ex.: #cupons, #busca, #id-da-vitrine). */
+(() => {
+  "use strict";
+  const { CFG, demo, banco, cepInfo } = window.Vitrine;
+  const app = document.getElementById("app");
+
+  /* ---------- utilidades ---------- */
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* Só aceita endereços seguros em links e imagens */
+  const url = u => { u = String(u ?? "").trim(); return /^(https?:\/\/|data:image\/|\/|#)/i.test(u) ? esc(u) : "#"; };
+  const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const semAcento = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const slug = s => semAcento(s).replace(/&/g, "e").replace(/[^a-z0-9]+/g, "");
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const pecasTxt = n => plural(n, "peça", "peças");
+  const hashAtual = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return location.hash.slice(1); } };
+
+  const ICO = {
+    sacola: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+    seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    voltar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+    inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
+    busca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+    cupom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="1.5 2"/></svg>',
+    peca: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M36 12h28l26 16-10 18-10-6v54H30V40l-10 6-10-18z"/></svg>'
+  };
+
+  /* ---------- conteúdo (vem do banco, editado no painel) ---------- */
+  let PERFIL = { nome: "Fran", iniciais: "F", foto: "", arroba: "", bio: "", instagram: "", reels: [] };
+  let CONFIG = {}, SECOES = [], GRUPOS = [], VITRINES = [], CUPONS = [];
+  const primeiroNome = () => String(PERFIL.nome || "").trim().split(/\s+/)[0] || "";
+  /* "da Fran" quando há nome; sem nome, a frase fica neutra */
+  const daDona = () => primeiroNome() ? ` da ${esc(primeiroNome())}` : "";
+
+  async function carregarSite() {
+    const pub = { publico: true };
+    const [pf, cfg, secs, grs, vits, cups] = await Promise.all([
+      banco.listar("perfil", pub), banco.listar("config", pub),
+      banco.listar("secoes", { ...pub, ordem: "ordem.asc" }), banco.listar("grupos", { ...pub, ordem: "ordem.asc" }).catch(() => []),
+      banco.listar("vitrines", { ...pub, ordem: "ordem.asc,criado_em.desc" }),
+      banco.listar("cupons_lojas", { ...pub, ordem: "ordem.asc", filtro: { ativo: true } }).catch(() => [])
+    ]);
+    const p = pf[0] || {};
+    PERFIL = { nome: p.nome || PERFIL.nome, iniciais: p.iniciais || (p.nome || PERFIL.nome).split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(),
+      foto: p.foto_url || "", arroba: p.arroba || "", bio: p.bio || "", instagram: p.instagram || "", reels: Array.isArray(p.reels) ? p.reels.filter(Boolean) : [] };
+    CONFIG = cfg[0] || {};
+    SECOES = secs.filter(s => s.visivel !== false);
+    GRUPOS = grs;
+    const ids = new Set(SECOES.map(s => s.id));
+    VITRINES = vits.filter(v => v.visivel !== false && ids.has(v.secao)).map(v => ({ ...v, loja: v.loja || "", cupons: Array.isArray(v.cupons) ? v.cupons : [], produtos: Array.isArray(v.produtos) ? v.produtos : [] }));
+    CUPONS = cups;
+    document.title = `${PERFIL.nome} · Vitrine`;
+  }
+
+  /* ---------- contagem de cliques e visitas (aparecem no painel) ---------- */
+  function registrarClique(vitrineId, alvo, nome, loja) {
+    banco.registrar("cliques", { vitrine_id: String(vitrineId || "").slice(0, 60) || null, alvo, nome: String(nome || "").slice(0, 200) || null, loja: String(loja || "").slice(0, 60) || null });
+  }
+  const ORIGEM = (() => {
+    try {
+      const salvo = sessionStorage.getItem("origem"); if (salvo !== null) return salvo;
+      const q = new URLSearchParams(location.search).get("utm_source") || "";
+      let h = ""; try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch {}
+      if (h === location.hostname.replace(/^www\./, "")) h = "";
+      if (!q && !h && /[?&]fbclid=/.test(location.search)) h = "instagram";
+      const nomes = [[/instagram/i, "Instagram"], [/whatsapp|wa\.me/i, "WhatsApp"], [/facebook|fb\./i, "Facebook"], [/tiktok/i, "TikTok"], [/google/i, "Google"], [/t\.co$|twitter|x\.com/i, "X / Twitter"]];
+      const bruto = q || h, achado = nomes.find(([r]) => r.test(bruto));
+      const o = achado ? achado[1] : bruto.slice(0, 60);
+      sessionStorage.setItem("origem", o); return o;
+    } catch { return ""; }
+  })();
+  const VISITANTE = (() => { try { let v = localStorage.getItem("visitante"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 36); localStorage.setItem("visitante", v); } return v; } catch { return "anon-" + String(Math.random()).slice(2, 12); } })();
+  let ultimaVisita = null;
+  function registrarVisita(id) {
+    if (id === ultimaVisita) return; ultimaVisita = id;
+    const sec = SECOES.find(x => x.id === id), g = GRUPOS.find(x => x.id === id), v = VITRINES.find(x => x.id === id);
+    const secV = v && SECOES.find(x => x.id === v.secao);
+    const pagina = !id ? "Início" : sec ? sec.titulo : g ? g.titulo : v ? v.titulo + (secV ? ` (${secV.titulo})` : "") : id.startsWith("comprar-") ? "Loja: comprar" : id.startsWith("busca") ? "Busca" : id === "cupons" ? "Cupons" : id;
+    banco.registrar("visitas", { visitante: VISITANTE, pagina: String(pagina).slice(0, 80), origem: String(ORIGEM || "").slice(0, 80), aparelho: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Celular" : "Computador" });
+  }
+
+  /* ---------- Instagram: link do reels e data do post ---------- */
+  const igCodigo = u => { const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
+  const igArroba = u => { const m = String(u || "").match(/instagram\.com\/([A-Za-z0-9_.]+)/); return m ? "@" + m[1] : "Instagram"; };
+  /* O código de um post do Instagram guarda a data em que ele foi publicado */
+  function dataDoCodigo(c) {
+    try { const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"; let n = 0n;
+      for (const ch of String(c).slice(0, 11)) { const i = A.indexOf(ch); if (i < 0) return 0; n = n * 64n + BigInt(i); }
+      const t = Number(n >> 23n) + 1314220021721; return t > 1262304000000 && t < Date.now() + 864e5 ? t : 0; } catch { return 0; }
+  }
+  function dataPost(v) {
+    if (v.publicado_em) { const t = Date.parse(String(v.publicado_em).length <= 10 ? v.publicado_em + "T12:00:00" : v.publicado_em); if (t) return t; }
+    const c = igCodigo(v.reels || v.post); return c ? dataDoCodigo(c) : 0;
+  }
+  const diaMes = t => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+  const reelHTML = u => { const c = igCodigo(u); if (!c) return "";
+    return `<figure class="reel"><iframe src="https://www.instagram.com/reel/${c}/embed" loading="lazy" scrolling="no" title="Reels${daDona()}"></iframe>
+      <a class="textlink" href="https://www.instagram.com/reel/${c}/" target="_blank" rel="noopener">${ICO.ig}Abrir no Instagram</a></figure>`; };
+
+  /* ---------- seleções de conteúdo ---------- */
+  const ehLoja = sec => sec && sec.id === CFG.secaoLoja;
+  const vitrinesDa = secId => VITRINES.filter(v => v.secao === secId);
+  /* Capa da vitrine: a escolhida no painel ou uma foto de produto que não seja calçado e não se repita */
+  function capasDa(lista) {
+    const usadas = new Set(), m = {};
+    [...lista].reverse().forEach(v => { if (v.capa) { m[v.id] = v.capa; usadas.add(v.capa); } });
+    [...lista].reverse().forEach(v => { if (v.capa) return;
+      const fotos = v.produtos.filter(p => p.foto && p.cat !== "Calçados").map(p => p.foto);
+      const f = fotos.find(u => !usadas.has(u)) || fotos[0] || ""; if (f) usadas.add(f); m[v.id] = f; });
+    return m;
+  }
+  /* Todos os produtos, sem repetir, alternando entre as vitrines mais novas */
+  function todosProdutos() {
+    const vistos = new Set(), filas = [];
+    [...VITRINES].sort((a, b) => String(b.criado_em || "").localeCompare(String(a.criado_em || ""))).forEach(v => {
+      const f = []; v.produtos.forEach(p => { if (!p.link || vistos.has(p.link)) return; vistos.add(p.link); f.push({ ...p, loja: p.loja || (v.loja !== "Várias lojas" ? v.loja : ""), _v: v }); });
+      if (f.length) filas.push(f);
+    });
+    const out = [], total = filas.reduce((a, f) => a + f.length, 0);
+    for (let r = 0; out.length < total; r++) filas.forEach(f => { if (f[r]) out.push(f[r]); });
+    return out;
+  }
+  /* Posts para a página inicial: vitrines com capa e data, das seções que entram nos "últimos posts" */
+  function posts() {
+    const fora = new Set(SECOES.filter(s => s.fora_dos_posts || ehLoja(s)).map(s => s.id)), vistos = new Set();
+    return VITRINES.filter(v => v.capa && !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
+      .filter(x => { const k = x.v.reels || x.v.post || x.v.id; if (vistos.has(k)) return false; vistos.add(k); return true; })
+      .sort((a, b) => b.t - a.t);
+  }
+  const secaoDestaque = () => SECOES.find(s => s.destaque && !ehLoja(s));
+
+  /* ---------- loja (Desapega): dados ---------- */
+  let cacheLoja = null;
+  async function carregarLoja(forcar) {
+    if (cacheLoja && !forcar) return cacheLoja;
+    const pecas = await banco.listar("desapega_pecas", { publico: true, ordem: "ordem.asc,criado_em.desc" });
+    return (cacheLoja = { pecas, cfg: CONFIG });
+  }
+  const situacao = p => p.status === "vendido" ? "vendido" : (p.status === "reservado" && p.reservado_ate && new Date(p.reservado_ate) > new Date()) ? "reservado" : "disponivel";
+  const mascaraCep = el => { const d = el.value.replace(/\D/g, "").slice(0, 8); el.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d; return d; };
+  const cotarFrete = async cep8 => { const j = await banco.funcao("frete", { cep: cep8 }); if (j.valor == null) throw new Error(j.erro || "Não foi possível calcular o frete agora."); return j; };
+
+  /* ---------- copiar (funciona também no navegador do Instagram e do WhatsApp) ---------- */
+  function copiarTexto(texto, aoCopiar, aoFalhar) {
+    let deu = false;
+    try {
+      const t = document.createElement("textarea");
+      t.value = texto; t.setAttribute("readonly", ""); t.contentEditable = "true";
+      t.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+      document.body.append(t);
+      const r = document.createRange(); r.selectNodeContents(t);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      t.select(); t.setSelectionRange(0, 9999);
+      deu = document.execCommand("copy");
+      t.remove(); sel.removeAllRanges();
+    } catch {}
+    if (deu) return aoCopiar();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(aoCopiar).catch(aoFalhar); else aoFalhar();
+  }
+  function copiarCodigo(texto, btn) {
+    const ok = () => { if (btn.dataset.o) return; btn.dataset.o = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = btn.dataset.o; delete btn.dataset.o; }, 1800); };
+    /* Se o navegador não deixar copiar, mostra o código no próprio botão */
+    const mostrar = () => { btn.textContent = texto; setTimeout(() => { btn.textContent = "Copiar"; }, 4000); };
+    copiarTexto(texto, ok, mostrar);
+  }
+
+  /* ---------- pedaços de tela ---------- */
+  function topo() {
+    if (location.hash.length > 1) return `<a class="mini" href="#">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="">` : `<span>${esc(PERFIL.iniciais)}</span>`}<b>${esc(PERFIL.nome)}</b><i>${esc(PERFIL.arroba)}</i></a>`;
+    return `
+    <div class="banner" aria-hidden="true"><span class="mono">${esc(PERFIL.iniciais)}</span></div>
+    <section class="profile">
+      <div class="avatar">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="${esc(PERFIL.nome)}">` : esc(PERFIL.iniciais)}</div>
+      <h1>${esc(PERFIL.nome)}</h1>
+      ${PERFIL.bio ? `<p class="bio">${esc(PERFIL.bio)}</p>` : ""}
+      <div class="actions">
+        ${PERFIL.instagram ? `<a class="round" href="${url(PERFIL.instagram)}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${ICO.ig}</a>` : ""}
+        <button class="round" id="copyLink" type="button" aria-label="Copiar link do site" title="Copiar link">${ICO.link}</button>
+      </div>
+    </section>`;
+  }
+  const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t}</footer>`;
+  const voltar = (href, texto) => `<a class="back" href="${href}">${ICO.voltar}${esc(texto)}</a>`;
+  const iniciaisLoja = n => String(n || "").replace(/\(.*?\)/g, "").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
+  function logoLoja(c) {
+    if (c.logo_url) return `<img class="logo" src="${url(c.logo_url)}" alt="" onerror="this.remove()">`;
+    const d = String(c.dominio || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d)) return `<img class="logo" src="https://www.google.com/s2/favicons?domain=${esc(d)}&sz=128" alt="" onerror="this.remove()">`;
+    return `<span class="logo ini">${esc(iniciaisLoja(c.loja))}</span>`;
+  }
+  const labelProduto = (p, v) => p.botao ? p.botao.replace(/^Ver (na|no|em) /i, "") : (p.loja || (v && v.loja && v.loja !== "Várias lojas" ? v.loja : "")) || "Ver produto";
+  /* Card de produto. A área toda abre o link da loja; "de" (opcional) leva à vitrine de origem */
+  function cardProduto(p, i, { v = null, selo = false, de = false } = {}) {
+    return `<article class="card">
+      <a class="card-a" href="${url(p.link)}" target="_blank" rel="noopener" data-pi="${i}">
+        <div class="pic">${selo && p.loja ? `<span class="pbadge">${esc(p.loja)}</span>` : ""}${p.foto ? `<img src="${url(p.foto)}" alt="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ICO.peca}</div>
+        <div class="info">
+          <span class="lj">${esc(labelProduto(p, v || p._v))}</span>
+          <p class="name">${esc(p.nome)}</p>
+          ${p.tam ? `<span class="size">Tamanho ${esc(p.tam)}</span>` : ""}
+          ${p.nota ? `<span class="size">${esc(p.nota)}</span>` : ""}
+          ${Number(p.preco) ? `<span class="price">${brl(p.preco)}</span>` : ""}
+        </div>
+      </a>
+      ${de && p._v ? `<a class="from" href="#${esc(p._v.id)}">${esc(p._v.titulo)}</a>` : ""}
+    </article>`;
+  }
+  function cardVitrine(v, capa, etiqueta) {
+    const t = dataPost(v), mm = !t && String(v.titulo).match(/(\d{1,2})\/(\d{1,2})/);
+    const data = t ? diaMes(t) : mm ? diaMes(new Date(2024, +mm[2] - 1, +mm[1])) : (etiqueta || "");
+    return `<a class="vcard" href="#${esc(v.id)}">
+      <span class="vcover">${capa ? `<img src="${url(capa)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>
+      <span class="vtitle">${esc(v.titulo)}</span>
+      <span class="vinfo">${data ? `<span class="vdata">${esc(data)}</span> ·` : ""} ${pecasTxt(v.produtos.length)}</span>
+    </a>`;
+  }
+
+  /* ---------- página inicial ---------- */
+  /* Texto do cupom: separa a porcentagem ("30% OFF") da condição, para ficar fácil de ler */
+  function textoCupom(c) {
+    const tx = String(c.regra || ""), m = tx.match(/(\d+\s*%)\s*off/i);
+    if (!m) return { html: `<span class="r">${esc(tx || "Cupom de desconto")}</span>`, soLink: false };
+    let cond = tx.replace(m[0], "").replace(/^[\s,]+/, "").trim();
+    const soLink = /link/i.test(cond);
+    cond = cond.replace(/,?\s*somente atrav[eé]s dos links/i, "").replace(/\(on-?line\)/i, "no site").trim()
+      .replace(/acima de (R\$\s*)?(\d+)/i, "Em compras acima de R$ $2").replace(/^sem m[ií]nimo/i, "Sem valor mínimo");
+    cond = cond ? cond.charAt(0).toUpperCase() + cond.slice(1) : "";
+    return { html: `<span class="pct">${esc(m[1].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(cond)}${soLink ? `${cond ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
+  }
+  function bilhete(c) {
+    const { html, soLink } = textoCupom(c);
+    const acao = !c.link ? (/f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa" : "")
+      : /f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa"
+      : c.codigo && soLink ? "Copie o código e compre pelo link ↗"
+      : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Ir para a ${esc(c.loja)} ↗`;
+    return `<div class="tk" ${c.link ? `data-l="${url(c.link)}" role="link" tabindex="0"` : ""} data-loja="${esc(c.loja)}">
+      <b>${logoLoja(c)}${esc(c.loja)}</b>${html}
+      ${c.codigo ? `<div class="c"><span>${esc(c.codigo)}</span><button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button></div>` : ""}
+      ${acao ? `<span class="go">${acao}</span>` : ""}</div>`;
+  }
+  function cartaoSecao({ href, fotos, titulo, desc, contagem, destaque }) {
+    return `<a class="section${destaque ? " dest" : ""}" href="#${esc(href)}">
+      <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${ICO.sacola}</span>`}</span>
+      <span class="s-text"><span class="s-kicker"></span><span class="s-title">${esc(titulo)}</span>${desc ? `<span class="s-desc">${esc(desc)}</span>` : ""}<span class="s-count">${esc(contagem)}</span></span>
+      <span class="chev">${ICO.seta}</span>
+    </a>`;
+  }
+  const fotosDaSecao = sec => { if (sec.capa) return [sec.capa]; const l = vitrinesDa(sec.id), c = capasDa(l); return l.map(v => c[v.id]).filter(Boolean).slice(0, 3); };
+  function listaSecoes() {
+    const dest = secaoDestaque(), cartoes = [];
+    if (dest) { const n = vitrinesDa(dest.id).length; cartoes.push(cartaoSecao({ href: dest.id, fotos: fotosDaSecao(dest), titulo: dest.titulo, desc: dest.descricao, contagem: n ? plural(n, "vitrine", "vitrines") : "Em breve", destaque: true })); }
+    GRUPOS.forEach(g => {
+      const membros = SECOES.filter(s => s.grupo === g.id && s !== dest && !ehLoja(s)); if (!membros.length) return;
+      const comVit = membros.filter(s => vitrinesDa(s.id).length), n = membros.reduce((a, s) => a + vitrinesDa(s.id).length, 0);
+      const capas = membros.map(s => s.capa).filter(Boolean);
+      cartoes.push(cartaoSecao({ href: g.id, fotos: capas.length ? capas : membros.flatMap(fotosDaSecao).slice(0, 3), titulo: g.titulo,
+        desc: comVit.length ? [...new Set(comVit.map(s => s.marca || s.titulo))].join(", ") + ". Tudo num lugar só" : g.descricao,
+        contagem: n ? plural(n, g.singular || "vitrine", g.plural || "vitrines") : "Em breve" }));
+    });
+    const idsGrupo = new Set(GRUPOS.map(g => g.id));
+    SECOES.filter(s => s !== dest && !(s.grupo && idsGrupo.has(s.grupo) && !ehLoja(s))).forEach(s => {
+      const n = vitrinesDa(s.id).length;
+      cartoes.push(cartaoSecao({ href: s.id, fotos: ehLoja(s) ? (s.capa ? [s.capa] : []) : fotosDaSecao(s), titulo: s.titulo, desc: s.descricao, contagem: ehLoja(s) ? "Em breve" : n ? plural(n, "vitrine", "vitrines") : "Em breve" }));
+    });
+    return cartoes.join("");
+  }
+  function home() {
+    const ps = posts(), ult = ps[0], dest = secaoDestaque();
+    app.innerHTML = topo() + `
+    ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
+    <a class="sbox" href="#busca">${ICO.busca}Qual peça você viu no Instagram?<small>Busque pela peça ou pela loja</small></a>
+    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}"><img src="${url(ult.v.capa)}" alt="">
+      <span class="hero-t"><span class="hero-k">Último post · ${esc(diaMes(ult.t))}</span><span class="hero-n">O look que você acabou de ver</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
+    ${CUPONS.length ? `<section class="blk">
+      <div class="blk-h"><h3>Cupons do dia</h3><a href="#cupons">Ver todos</a></div>
+      <div class="hscroll" id="faixa-cupons">${CUPONS.map(bilhete).join("")}</div>
+    </section>` : ""}
+    ${ps.length > 1 ? `<section class="blk">
+      <div class="blk-h"><h3>Últimos posts${daDona()}</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos →</a>` : ""}</div>
+      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => `<a class="post" href="#${esc(v.id)}"><img src="${url(v.capa)}" alt="" loading="lazy"><span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`).join("")}</div>
+    </section>` : ""}
+    <div class="blk-h" style="margin-bottom:-10px"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Seções"}</h3></div>
+    <nav class="sections" aria-label="Seções">${listaSecoes()}</nav>
+    ${rodape()}`;
+    app.querySelectorAll(".s-kicker").forEach((k, i) => k.textContent = String(i + 1).padStart(2, "0"));
+
+    /* A seção da loja mostra quantas peças estão disponíveis e as fotos delas */
+    const cartLoja = app.querySelector(`a.section[href="#${CSS.escape(CFG.secaoLoja)}"]`);
+    if (cartLoja) carregarLoja().then(({ pecas }) => {
+      if (!document.body.contains(cartLoja) || !pecas.length) return;
+      const disp = pecas.filter(p => situacao(p) === "disponivel");
+      cartLoja.querySelector(".s-count").textContent = disp.length ? pecasTxt(disp.length) : "Esgotado";
+      const pics = cartLoja.querySelector(".s-pics"), fs = disp.filter(p => p.foto_url).slice(0, 3).map(p => p.foto_url);
+      if (pics && fs.length && !pics.querySelector("img")) { pics.className = "s-pics s-pics-" + fs.length; pics.innerHTML = fs.map(f => `<img src="${url(f)}" alt="" loading="lazy">`).join(""); animar(); }
+    }).catch(() => {});
+
+    const b = document.getElementById("copyLink");
+    b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
+    app.querySelectorAll(".tk").forEach(t => {
+      const abrir = () => { registrarClique("", "loja", t.dataset.loja, t.dataset.loja); window.open(t.dataset.l, "_blank", "noopener"); };
+      t.addEventListener("click", e => {
+        const btn = e.target.closest(".cbtn");
+        if (btn) { registrarClique("", "cupom", btn.dataset.code, t.dataset.loja); return copiarCodigo(btn.dataset.code, btn); }
+        if (t.dataset.l) abrir();
+      });
+      t.addEventListener("keydown", e => { if (e.key === "Enter" && t.dataset.l && !e.target.closest(".cbtn")) abrir(); });
+    });
+  }
+
+  /* ---------- seção e grupo ---------- */
+  function cabecalhoSecao(sec) {
+    return `<section class="head">
+      <h2>${esc(sec.titulo)}</h2>
+      ${sec.descricao ? `<span class="vmeta">${esc(sec.descricao)}</span>` : ""}
+      ${sec.instagram ? `<a class="textlink" href="${url(sec.instagram)}" target="_blank" rel="noopener">${ICO.ig}${esc(igArroba(sec.instagram))} no Instagram</a>` : ""}
+    </section>`;
+  }
+  function secao(sec) {
+    const lista = vitrinesDa(sec.id), capas = capasDa(lista);
+    app.innerHTML = topo() + voltar("#", "Início") + cabecalhoSecao(sec) + `
+    <div class="vgrid">${lista.length ? lista.map(v => cardVitrine(v, capas[v.id])).join("") : '<p class="empty">Em breve, novidades por aqui.</p>'}</div>
+    ${rodape()}`;
+  }
+  function grupo(g) {
+    const blocos = SECOES.filter(s => s.grupo === g.id && !ehLoja(s)).map(s => ({ s, vs: vitrinesDa(s.id) })).filter(x => x.vs.length);
+    app.innerHTML = topo() + voltar("#", "Início") + `
+    <section class="head"><h2>${esc(g.titulo)}</h2>${g.descricao ? `<span class="vmeta">${esc(g.descricao)}</span>` : ""}</section>
+    ${blocos.length > 1 ? `<nav class="g-tabs" aria-label="Lojas">${blocos.map(({ s }, i) => `<button type="button" data-i="${i}">${esc(s.marca || s.titulo)}</button>`).join("")}</nav>` : ""}
+    <div class="g-lista">${blocos.length ? blocos.map(({ s, vs }, i) => { const capas = capasDa(vs); return `
+      <section class="g-marca" id="g-${i}"><div class="g-h"><h3>${esc(s.marca || s.titulo)}</h3><span>${plural(vs.length, g.singular || "vitrine", g.plural || "vitrines")}</span></div>
+      <div class="vgrid">${vs.map(v => cardVitrine(v, capas[v.id], g.etiqueta)).join("")}</div></section>`; }).join("") : '<p class="empty">Em breve, novidades por aqui.</p>'}</div>
+    ${rodape()}`;
+    app.querySelectorAll(".g-tabs button").forEach(b => b.addEventListener("click", () => { const el = document.getElementById("g-" + b.dataset.i); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  }
+
+  /* ---------- vitrine ---------- */
+  let filtro = "Todos";
+  function vitrine(v) {
+    const sec = SECOES.find(x => x.id === v.secao), g = sec && GRUPOS.find(x => x.id === sec.grupo);
+    const cats = ["Todos", ...new Set(v.produtos.map(p => p.cat).filter(Boolean))];
+    const itens = v.produtos.filter(p => filtro === "Todos" || p.cat === filtro);
+    const cupons = v.cupons.filter(c => c && (c.loja || c.codigo || c.regra));
+    const reel = igCodigo(v.reels);
+    app.innerHTML = topo() + (g ? voltar("#" + g.id, g.titulo) : sec ? voltar("#" + sec.id, sec.titulo) : voltar("#", "Início")) + `
+    <section class="head">
+      <span class="vmeta">${[v.tipo, v.loja].filter(Boolean).map(esc).join(" · ")}</span>
+      <h2>${esc(v.titulo)}</h2>
+      ${cupons.length ? `<div class="coupons">${cupons.map(c => `<div class="coupon">
+        <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (c.regra ? " · " : "") : ""}${esc(c.regra || "")}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
+        ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`).join("")}</div>` : ""}
+      ${reel ? `<a class="verreel" href="https://www.instagram.com/reel/${reel}/" target="_blank" rel="noopener">${v.capa ? `<img src="${url(v.capa)}" alt="">` : ""}<span>Assistir o reels</span><span class="seta">↗</span></a>` : ""}
+      ${v.post ? `<a class="textlink" href="${url(v.post)}" target="_blank" rel="noopener">${ICO.ig}Ver o post no Instagram</a>` : ""}
+    </section>
+    <div class="bar">
+      <span class="count">${pecasTxt(itens.length)}</span>
+      ${cats.length > 2 ? `<div class="chips" id="chips">${cats.map(c => `<button type="button" class="chip" aria-pressed="${c === filtro}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    </div>
+    <div class="grid">${itens.map((p, i) => cardProduto(p, i, { v })).join("")}</div>
+    ${itens.length ? "" : '<p class="empty">Em breve, peças por aqui.</p>'}
+    ${rodape()}`;
+    const chips = document.getElementById("chips");
+    if (chips) chips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; filtro = b.dataset.c; const y = scrollY; vitrine(v); pronto(false); scrollTo(0, y); });
+    app.querySelectorAll(".coupon .cbtn").forEach(b => b.addEventListener("click", () => { registrarClique(v.id, "cupom", b.dataset.code, b.dataset.l); copiarCodigo(b.dataset.code, b); }));
+    app.querySelectorAll("[data-pi]").forEach(a => a.addEventListener("click", () => { const p = itens[+a.dataset.pi]; if (p) registrarClique(v.id, "produto", p.nome, p.loja || v.loja); }));
+  }
+
+  /* ---------- busca ---------- */
+  function busca(q) {
+    const todos = todosProdutos();
+    const lojas = [...new Set(todos.map(p => p.loja).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const sugestoes = Array.isArray(CONFIG.sugestoes) && CONFIG.sugestoes.length ? CONFIG.sugestoes : ["Vestido", "Bolsa", "Tênis", "Sandália", "Calça", "Camisa"];
+    app.innerHTML = topo() + voltar("#", "Início") + `
+    <section class="head" style="padding-bottom:0"><h2>Buscar</h2><span class="vmeta">${plural(todos.length, "produto", "produtos")} das vitrines${daDona()}</span></section>
+    <form class="sform" role="search">
+      <label class="sinput">${ICO.busca}<input id="q" type="search" placeholder="Ex.: vestido, bolsa${lojas[0] ? ", " + esc(lojas[0]) : ""}…" value="${esc(q)}" autocomplete="off" enterkeyhint="search" aria-label="Buscar"><button type="button" id="limpar" aria-label="Limpar">×</button></label>
+      ${lojas.length ? `<div class="chips" id="flojas"><button type="button" class="chip" data-l="" aria-pressed="true">Todas</button>${lojas.map(l => `<button type="button" class="chip" data-l="${esc(l)}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>` : ""}
+    </form>
+    <div id="res"></div>
+    ${rodape()}`;
+    let loja = "", lista = [];
+    const inp = document.getElementById("q"), res = document.getElementById("res");
+    const lojaQ = lojas.find(l => slug(l) === slug(q));
+    if (lojaQ) { loja = lojaQ; inp.value = ""; }
+    const desenhar = () => {
+      const termos = semAcento(inp.value).split(/\s+/).filter(Boolean);
+      lista = todos.filter(p => (!loja || p.loja === loja) && termos.every(t => semAcento(`${p.nome} ${p.loja} ${p.cat} ${p._v.titulo}`).includes(t)));
+      app.querySelectorAll("#flojas .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.l === loja)));
+      const cards = `<div class="grid">${lista.map((p, i) => cardProduto(p, i, { selo: true, de: true })).join("")}</div>`;
+      res.innerHTML = (!termos.length && !loja)
+        ? `<p class="res-n" style="margin:4px 0 10px">Sugestões</p><div class="dica">${sugestoes.map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+           <p class="res-n" style="margin:22px 0 12px">Tudo (${lista.length})</p>${cards}`
+        : `<p class="res-n" style="margin:4px 0 12px">${plural(lista.length, "resultado", "resultados")}</p>${lista.length ? cards : '<p class="empty">Nada encontrado. Tente outra palavra.</p>'}`;
+      animar(true);
+    };
+    res.addEventListener("click", e => {
+      const s = e.target.closest("[data-s]"); if (s) { inp.value = s.dataset.s; return desenhar(); }
+      const a = e.target.closest("[data-pi]"); if (a) { const p = lista[+a.dataset.pi]; if (p) registrarClique(p._v.id, "produto", p.nome, p.loja); }
+    });
+    app.querySelector(".sform").addEventListener("submit", e => { e.preventDefault(); inp.blur(); });
+    inp.addEventListener("input", desenhar);
+    document.getElementById("limpar").onclick = () => { inp.value = ""; desenhar(); inp.focus(); };
+    const fl = document.getElementById("flojas");
+    if (fl) fl.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; loja = c.dataset.l; desenhar(); });
+    desenhar();
+  }
+
+  /* ---------- cupons ---------- */
+  function cupons() {
+    app.innerHTML = topo() + voltar("#", "Início") + `
+    <section class="head"><h2>Cupons</h2><span class="vmeta">Todos os cupons e descontos${daDona()}, num lugar só</span></section>
+    <div class="cuplist">${CUPONS.length ? CUPONS.map(c => `
+      <div class="cupl" ${c.link ? `role="link" tabindex="0" data-href="${url(c.link)}"` : ""} data-loja="${esc(c.loja)}">
+        <div style="min-width:0">
+          <div class="ljn">${logoLoja(c)}${esc(c.loja || "Cupom")}</div>
+          ${c.regra ? `<div class="rg">${esc(c.regra)}</div>` : ""}
+          ${c.codigo ? `<span class="cd">${esc(c.codigo)}</span>` : ""}
+        </div>
+        <span class="cside">${c.codigo ? `<button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button>` : ""}${c.link ? '<span class="ver">Entrar na loja ↗</span>' : ""}</span>
+      </div>`).join("") : '<p class="empty">Nenhum cupom no momento.</p>'}
+    </div>
+    <p class="note">Para o desconto valer, compre pelos links daqui do site.</p>
+    ${rodape()}`;
+    app.querySelectorAll(".cupl").forEach(d => {
+      const ir = () => { registrarClique("", "loja", d.dataset.loja, d.dataset.loja); window.open(d.dataset.href, "_blank", "noopener"); };
+      d.addEventListener("click", e => {
+        const b = e.target.closest(".cbtn");
+        if (b) { registrarClique("", "cupom", b.dataset.code, d.dataset.loja); return copiarCodigo(b.dataset.code, b); }
+        if (d.dataset.href) ir();
+      });
+      d.addEventListener("keydown", e => { if (e.key === "Enter" && d.dataset.href && !e.target.closest(".cbtn")) ir(); });
+    });
+  }
+
+  /* ---------- loja (Desapega) ---------- */
+  const avisoLoja = () => `<p class="note" style="text-align:center">Peças usadas, vendidas no estado descrito nas fotos e medidas. Não aceitamos trocas nem devoluções. Confira tudo antes de comprar.${PERFIL.instagram ? ` Dúvidas? Fale com a gente pelo <a href="${url(PERFIL.instagram)}" target="_blank" rel="noopener" style="text-decoration:underline">Instagram</a>.` : ""}</p>`;
+  const origem = cfg => esc(cfg.origem_texto || "nossa cidade");
+  function cardPeca(p) {
+    const st = situacao(p);
+    return `<article class="card dp ${st !== "disponivel" ? "sold" : ""}">
+      <div class="pic">${p.foto_url ? `<img src="${url(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy" onerror="this.remove()">` : ICO.peca}
+        ${st !== "disponivel" ? `<span class="dp-status">${st === "vendido" ? "Vendido" : "Reservado"}</span>` : ""}</div>
+      <div class="info">
+        <p class="name">${esc(p.nome)}</p>
+        ${p.tamanho ? `<span class="size">Tamanho ${esc(p.tamanho)}</span>` : ""}
+        ${p.estado ? `<span class="size">${esc(p.estado)}</span>` : ""}
+        <span class="price">${brl(p.preco)}</span>
+        <a class="buy" href="#comprar-${esc(p.id)}" ${st !== "disponivel" ? 'aria-disabled="true" tabindex="-1"' : ""}>${st === "vendido" ? "Vendido" : st === "reservado" ? "Reservado" : "Comprar"}</a>
+      </div>
+    </article>`;
+  }
+  async function loja(sec) {
+    app.innerHTML = topo() + voltar("#", "Início") + cabecalhoSecao(sec) + `<div id="dp"><p class="loading">Carregando as peças…</p></div>
+    ${rodape("Pagamento seguro pelo PagBank · Pix ou cartão")}`;
+    const box = document.getElementById("dp");
+    try {
+      const { pecas, cfg } = await carregarLoja(true);
+      if (!document.body.contains(box)) return;
+      if (!pecas.length) { box.innerHTML = '<p class="empty">Em breve, peças por aqui.</p>'; return; }
+      const disp = pecas.filter(p => situacao(p) === "disponivel").length;
+      box.innerHTML = `<form class="sim" id="sim" novalidate>
+          <div class="sim-h"><span class="legend">Simular frete</span><span class="note">SEDEX saindo de ${origem(cfg)}</span></div>
+          <div class="sim-row"><input id="sim-cep" name="cep" inputmode="numeric" maxlength="9" placeholder="Seu CEP" aria-label="Seu CEP" autocomplete="postal-code"><button class="cbtn" type="submit">Calcular</button></div>
+          <p class="note" id="sim-res" aria-live="polite"></p>
+        </form>
+        <div class="bar" style="margin:16px 0"><span class="count">${plural(disp, "disponível", "disponíveis")}</span><span class="count">${cfg.retirada_ativa ? "Envio ou retirada" : "Envio para todo o Brasil"}</span></div>
+        <div class="grid">${pecas.map(cardPeca).join("")}</div>
+        <div style="margin-top:22px">${avisoLoja()}</div>`;
+      const cep = document.getElementById("sim-cep"), res = document.getElementById("sim-res");
+      const calc = async () => {
+        const d = mascaraCep(cep);
+        if (d.length !== 8) { res.textContent = "Digite os 8 números do CEP."; return; }
+        res.textContent = "Calculando…";
+        try { const fr = await cotarFrete(d); res.innerHTML = `<b>${brl(fr.valor)}</b> de SEDEX para ${esc(fr.cidade)}/${esc(fr.uf)}${fr.prazo ? " · " + esc(fr.prazo) : ""}`; }
+        catch (e) { res.textContent = e.message; }
+      };
+      cep.addEventListener("input", () => { if (mascaraCep(cep).length === 8) calc(); });
+      document.getElementById("sim").addEventListener("submit", e => { e.preventDefault(); calc(); });
+      animar();
+    } catch { box.innerHTML = '<p class="empty">Não foi possível carregar as peças agora. Atualize a página em instantes.</p>'; }
+  }
+  async function comprar(id) {
+    const sec = SECOES.find(ehLoja);
+    app.innerHTML = topo() + voltar("#" + CFG.secaoLoja, sec ? sec.titulo : "Loja") + `<div id="cp"><p class="loading">Carregando…</p></div>`;
+    const box = document.getElementById("cp");
+    let p, cfg;
+    try { const d = await carregarLoja(true); cfg = d.cfg; p = d.pecas.find(x => String(x.id) === id); }
+    catch { box.innerHTML = '<p class="empty">Não foi possível carregar a peça. Atualize a página.</p>'; return; }
+    if (!document.body.contains(box)) return;
+    if (!p) { box.innerHTML = '<p class="empty">Essa peça não está mais disponível.</p>'; return; }
+    if (situacao(p) !== "disponivel") { box.innerHTML = `<p class="empty">Essa peça está ${situacao(p) === "vendido" ? "vendida" : "reservada por outra pessoa no momento"}.</p>`; return; }
+    const preco = Number(p.preco);
+    const fotos = (Array.isArray(p.fotos) && p.fotos.length ? p.fotos : [p.foto_url]).filter(Boolean);
+    let frete = null, freteInfo = "";
+    box.innerHTML = `
+    <section class="pdp">
+      <div class="gal">
+        <div class="pic main">${fotos.length ? `<img id="g-main" src="${url(fotos[0])}" alt="${esc(p.nome)}">` : ICO.peca}</div>
+        ${fotos.length > 1 ? `<div class="thumbs" role="group" aria-label="Fotos da peça">${fotos.map((u, i) => `<button type="button" class="th" data-u="${url(u)}" aria-pressed="${i === 0}" aria-label="Foto ${i + 1}"><img src="${url(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+      </div>
+      <div class="pdp-info">
+        <h2>${esc(p.nome)}</h2>
+        <span class="price">${brl(preco)}</span>
+        <dl class="specs">
+          ${p.tamanho ? `<dt>Tamanho</dt><dd>${esc(p.tamanho)}</dd>` : ""}
+          ${p.estado ? `<dt>Estado</dt><dd>${esc(p.estado)}</dd>` : ""}
+          ${p.medidas ? `<dt>Medidas</dt><dd>${esc(p.medidas)}</dd>` : ""}
+        </dl>
+        ${p.descricao ? `<p class="note">${esc(p.descricao)}</p>` : ""}
+      </div>
+    </section>
+    <section class="head"><h2>Finalizar compra</h2></section>
+    <form class="form" id="fcompra" novalidate>
+      <div class="field"><label for="f-nome">Nome completo</label><input id="f-nome" name="nome" autocomplete="name" required></div>
+      <div class="row2">
+        <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-tel">Celular</label><input id="f-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel"></div>
+      </div>
+      <span class="legend">Entrega</span>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="entrega" value="envio" checked><span class="o-t">SEDEX<span class="o-s" id="f-prazo">Saindo de ${origem(cfg)}. Informe o CEP para calcular.</span></span><span class="o-v" id="f-frete-v">—</span></label>
+        ${cfg.retirada_ativa ? `<label class="opt"><input type="radio" name="entrega" value="retirada"><span class="o-t">Retirada<span class="o-s">${esc(cfg.retirada_texto || "")}</span></span><span class="o-v">Grátis</span></label>` : ""}
+      </div>
+      <div id="f-end" class="form">
+        <div class="row3">
+          <div class="field"><label for="f-cep">CEP</label><input id="f-cep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9"></div>
+          <div class="field"><label for="f-uf">UF</label><input id="f-uf" name="uf" maxlength="2" autocomplete="address-level1"></div>
+        </div>
+        <div class="field"><label for="f-endereco">Rua</label><input id="f-endereco" name="endereco" autocomplete="address-line1"></div>
+        <div class="row2">
+          <div class="field"><label for="f-numero">Número</label><input id="f-numero" name="numero"></div>
+          <div class="field"><label for="f-compl">Complemento</label><input id="f-compl" name="complemento" autocomplete="address-line2"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-bairro">Bairro</label><input id="f-bairro" name="bairro"></div>
+          <div class="field"><label for="f-cidade">Cidade</label><input id="f-cidade" name="cidade" autocomplete="address-level2"></div>
+        </div>
+      </div>
+      <div class="totals">
+        <div><span>Peça</span><span>${brl(preco)}</span></div>
+        <div><span>Entrega</span><span id="t-frete">Informe o CEP</span></div>
+        <div class="tot"><span>Total</span><span id="t-total">${brl(preco)}</span></div>
+      </div>
+      ${avisoLoja()}
+      <p class="err" id="f-err" role="alert" hidden></p>
+      <button class="pay" type="submit" id="f-pay">Ir para o pagamento</button>
+      <p class="note" style="text-align:center">Você paga com Pix ou cartão no ambiente seguro do PagBank. A peça fica reservada por 30 minutos.</p>
+    </form>`;
+    box.querySelectorAll(".th").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("g-main").src = b.dataset.u;
+      box.querySelectorAll(".th").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    const f = document.getElementById("fcompra"), end = document.getElementById("f-end"), cep = document.getElementById("f-cep");
+    const atualizar = () => {
+      const envio = f.entrega.value === "envio";
+      end.hidden = !envio;
+      document.getElementById("f-frete-v").textContent = frete == null ? "—" : brl(frete);
+      if (freteInfo) document.getElementById("f-prazo").textContent = freteInfo;
+      document.getElementById("t-frete").textContent = !envio ? "Grátis" : frete == null ? "Informe o CEP" : brl(frete);
+      document.getElementById("t-total").textContent = brl(preco + (envio && frete != null ? frete : 0));
+    };
+    f.addEventListener("change", e => { if (e.target.name === "entrega") atualizar(); });
+    atualizar();
+    cep.addEventListener("input", async () => {
+      const d = mascaraCep(cep);
+      if (d.length !== 8) { frete = null; freteInfo = ""; atualizar(); return; }
+      freteInfo = "Calculando o frete…"; atualizar();
+      cepInfo(d).then(j => {
+        if (!j || mascaraCep(cep) !== d) return;
+        f.endereco.value ||= j.logradouro || ""; f.bairro.value ||= j.bairro || "";
+        f.cidade.value = j.localidade || f.cidade.value; f.uf.value = j.uf || f.uf.value;
+        if (document.activeElement === cep) f.numero.focus();
+      });
+      try { const fr = await cotarFrete(d); if (mascaraCep(cep) !== d) return; frete = Number(fr.valor); freteInfo = `Para ${fr.cidade}/${fr.uf}${fr.prazo ? " · " + fr.prazo : ""}`; }
+      catch (e) { if (mascaraCep(cep) !== d) return; frete = null; freteInfo = e.message; }
+      atualizar();
+    });
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const err = document.getElementById("f-err"), btn = document.getElementById("f-pay");
+      const dados = Object.fromEntries(new FormData(f).entries());
+      const erro = t => { err.textContent = t; err.hidden = false; };
+      const falta = !dados.nome || !dados.email || (dados.entrega === "envio" && (!dados.cep || !dados.endereco || !dados.numero || !dados.cidade || !dados.uf));
+      if (falta) return erro("Preencha nome, e-mail" + (dados.entrega === "envio" ? " e o endereço completo." : "."));
+      if (!String(dados.nome).trim().includes(" ")) return erro("Informe seu nome e sobrenome.");
+      if (!/^\S+@\S+\.\S+$/.test(dados.email)) return erro("Confira o e-mail informado.");
+      if (dados.entrega === "envio" && frete == null) return erro("Informe um CEP válido para calcular o frete.");
+      err.hidden = true; btn.disabled = true; btn.textContent = "Abrindo o pagamento…";
+      try {
+        const j = await banco.funcao("checkout", { ...dados, peca_id: p.id });
+        if (!j.url) throw new Error("Não foi possível abrir o pagamento. Tente de novo.");
+        try { sessionStorage.setItem("ultimoPedido", j.pedido); } catch {}
+        cacheLoja = null;
+        location.href = j.url;
+      } catch (ex) { erro(ex.message); btn.disabled = false; btn.textContent = "Ir para o pagamento"; }
+    });
+  }
+  function retorno(tipo) {
+    const quem = primeiroNome() ? `a ${esc(primeiroNome())}` : "a gente";
+    const t = {
+      "compra-ok": ["Compra confirmada", `Recebemos seu pedido. Assim que o pagamento for confirmado, ${quem} prepara o envio e te manda o código de rastreio.`],
+      "compra-pendente": ["Pagamento em análise", "Assim que o PagBank confirmar, a compra é concluída. Se pagou com Pix, isso costuma levar poucos minutos."],
+      "compra-erro": ["Pagamento não concluído", "Nada foi cobrado. Você pode tentar de novo pela loja."]
+    }[tipo];
+    app.innerHTML = topo() + `<div class="msg"><h2>${t[0]}</h2><p>${t[1]}</p>${demo && tipo === "compra-pendente" ? '<p class="note">Modo demonstração: nenhum pagamento foi feito. O pedido aparece no painel.</p>' : ""}<a class="textlink" href="#${esc(CFG.secaoLoja)}">Voltar à loja</a></div>`;
+  }
+
+  /* ---------- barra de navegação ---------- */
+  function tabbar() {
+    let b = document.querySelector(".tabbar");
+    if (!b) { b = document.createElement("div"); b.className = "tabbar"; document.body.append(b); }
+    const h = hashAtual(), dest = secaoDestaque(), lojaSec = SECOES.find(ehLoja);
+    const v = VITRINES.find(x => x.id === h);
+    const itens = [["#", ICO.inicio, "Início", h === ""], ["#busca", ICO.busca, "Buscar", h.startsWith("busca")], ["#cupons", ICO.cupom, "Cupons", h === "cupons"]];
+    if (dest) itens.push(["#" + dest.id, ICO.sacola, CONFIG.aba_rotulo || dest.titulo, h === dest.id || (v && v.secao === dest.id)]);
+    else if (lojaSec) itens.push(["#" + lojaSec.id, ICO.sacola, lojaSec.titulo, h === lojaSec.id || h.startsWith("comprar-")]);
+    b.innerHTML = `<a class="marca" href="#">${esc(PERFIL.nome)}</a><nav aria-label="Menu">${itens.map(([href, ic, t, at]) => `<a href="${esc(href)}" ${at ? 'aria-current="page"' : ""}>${ic}${esc(t)}</a>`).join("")}</nav>`;
+  }
+
+  /* ---------- animações ---------- */
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const obs = !calmo && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); obs.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: 0.05 }) : null;
+  function animar(semEspera) {
+    app.querySelectorAll("img:not([data-a])").forEach(img => {
+      img.dataset.a = 1;
+      const caixa = img.closest(".pic,.s-pics,.vcover,.post,.hero");
+      const ok = () => { img.classList.add("ok"); if (caixa) caixa.classList.remove("carrega"); };
+      if (img.complete && img.naturalWidth) ok(); else { if (caixa) caixa.classList.add("carrega"); img.addEventListener("load", ok, { once: true }); img.addEventListener("error", ok, { once: true }); }
+    });
+    if (!obs) return;
+    app.querySelectorAll(".section,.tk,.card,.vcard,.post,.hero,.sbox,.cupl,.coupon,.g-h,.blk-h,.sim,footer").forEach(el => {
+      if (el.dataset.r) return; el.dataset.r = 1;
+      const i = semEspera ? 0 : Math.max(0, [...el.parentElement.children].indexOf(el)) % 8;
+      el.style.setProperty("--d", (i * 0.07).toFixed(2) + "s"); el.classList.add("rev"); obs.observe(el);
+    });
+  }
+  function intro() {
+    if (calmo || location.hash) return;
+    try { if (sessionStorage.getItem("intro") === "1") return; sessionStorage.setItem("intro", "1"); } catch {}
+    const el = document.createElement("div"); el.id = "intro";
+    el.innerHTML = `<div><div class="n">${String(PERFIL.nome).trim().split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(" ")}</div><span class="l"></span></div>`;
+    document.body.append(el);
+    setTimeout(() => { el.classList.add("sai"); setTimeout(() => el.remove(), 1000); }, 1350);
+  }
+  /* Na primeira visita, a faixa de cupons dá uma "espiada" para mostrar que rola para o lado */
+  function espiar() {
+    const faixa = document.getElementById("faixa-cupons");
+    if (!faixa || calmo || getComputedStyle(faixa).display === "grid" || faixa.scrollWidth <= faixa.clientWidth + 20) return;
+    try { if (sessionStorage.getItem("espiou") === "1") return; sessionStorage.setItem("espiou", "1"); } catch {}
+    setTimeout(() => { faixa.scrollBy({ left: 70, behavior: "smooth" }); setTimeout(() => faixa.scrollBy({ left: -70, behavior: "smooth" }), 650); }, 2600);
+  }
+
+  /* ---------- rotas ---------- */
+  function pronto(novaPagina = true) {
+    tabbar(); animar();
+    if (novaPagina && !calmo) { app.classList.remove("entra"); void app.offsetWidth; app.classList.add("entra"); }
+  }
+  function route() {
+    const id = hashAtual();
+    const sec = SECOES.find(x => x.id === id), g = GRUPOS.find(x => x.id === id), v = VITRINES.find(x => x.id === id);
+    filtro = "Todos";
+    if (id.startsWith("loja-")) { const c = [...new Set(todosProdutos().map(p => p.loja))].find(l => slug(l) === id.slice(5)); location.replace("#busca" + (c ? "=" + encodeURIComponent(c) : "")); return; }
+    if (sec && ehLoja(sec)) loja(sec);
+    else if (sec) secao(sec);
+    else if (g && SECOES.some(s => s.grupo === g.id)) grupo(g);
+    else if (v) vitrine(v);
+    else if (id.startsWith("busca")) busca(id.includes("=") ? id.slice(id.indexOf("=") + 1) : "");
+    else if (id === "cupons") cupons();
+    else if (id.startsWith("comprar-")) comprar(id.slice(8));
+    else if (["compra-ok", "compra-pendente", "compra-erro"].includes(id)) retorno(id);
+    else { if (id) history.replaceState(null, "", location.pathname + location.search); home(); espiar(); }
+    pronto();
+    window.scrollTo(0, 0);
+    registrarVisita(hashAtual());
+  }
+  addEventListener("hashchange", route);
+  addEventListener("scroll", () => document.body.classList.toggle("rolou", scrollY > 8), { passive: true });
+
+  async function abrir() {
+    try { await carregarSite(); }
+    catch {
+      app.innerHTML = `<div class="msg"><h2>Quase lá</h2><p>Não foi possível carregar a vitrine agora. Verifique sua internet e tente de novo.</p><button class="textlink" type="button" id="tentar">Tentar de novo</button></div>`;
+      document.getElementById("tentar").onclick = abrir; return;
+    }
+    if (demo) document.body.insertAdjacentHTML("afterbegin", '<p class="demo-aviso">Modo demonstração, com dados de exemplo. <a href="painel/">Abrir o painel</a></p>');
+    intro(); route();
+  }
+  abrir();
+})();

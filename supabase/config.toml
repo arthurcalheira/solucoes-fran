@@ -1,0 +1,9 @@
+# As três funções são chamadas pelo site (visitante sem login) e pelo PagBank, então não exigem JWT.
+[functions.frete]
+verify_jwt = false
+
+[functions.checkout]
+verify_jwt = false
+
+[functions.pagbank-webhook]
+verify_jwt = false
