@@ -54,9 +54,15 @@ Site de vitrine para Instagram: reúne os looks, os achados, os cupons e uma loj
 
 As fotos enviadas são reduzidas no próprio navegador antes de subir, para o site continuar rápido.
 
+## Situação atual
+
+O site já está ligado ao banco de dados: projeto **vitrine-fran** no Supabase (região São Paulo), com as tabelas e regras de `supabase/schema.sql` aplicadas. O endereço e a chave pública estão em `assets/config.js`.
+
+Ainda falta: liberar o e-mail de quem entra no painel (passos 3 e 4 de "Colocar no ar"), publicar o site (passo "Hospedagem") e, se a loja for usada, publicar as funções de frete e pagamento.
+
 ## Modo demonstração
 
-Enquanto `assets/config.js` estiver com os campos vazios, o site abre com **dados de exemplo fictícios** e o painel funciona sem senha, guardando as edições só no navegador de quem está mexendo. Serve para conhecer e testar; **não é para ir ao ar assim**, porque cada visitante veria os exemplos e poderia abrir o painel de teste.
+Se `assets/config.js` ficar com os campos vazios, o site abre com **dados de exemplo fictícios** e o painel funciona sem senha, guardando as edições só no navegador de quem está mexendo. Serve para conhecer e testar; **não é para ir ao ar assim**, porque cada visitante veria os exemplos e poderia abrir o painel de teste.
 
 Para ver na sua máquina: abra a pasta com qualquer servidor simples, por exemplo `python3 -m http.server 8000`, e acesse `http://localhost:8000`.
 

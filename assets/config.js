@@ -1,9 +1,8 @@
-/* Configuração do site.
-   Enquanto supabaseUrl e supabaseKey estiverem vazios, o site roda em MODO DEMONSTRAÇÃO:
-   usa dados de exemplo e guarda as edições do painel só neste navegador.
-   Para colocar no ar de verdade, siga o README e preencha os dois campos abaixo. */
+/* Configuração do site: liga o site ao banco de dados (projeto "vitrine-fran" no Supabase).
+   Se supabaseUrl e supabaseKey ficarem vazios, o site roda em MODO DEMONSTRAÇÃO:
+   usa dados de exemplo e guarda as edições do painel só neste navegador. */
 window.VITRINE_CONFIG = {
-  supabaseUrl: "",      // ex.: "https://abcdefgh.supabase.co"
-  supabaseKey: "",      // chave pública (publishable / anon). Nunca a service_role.
+  supabaseUrl: "https://viavkdpnprbalfgdryir.supabase.co",
+  supabaseKey: "sb_publishable_tKtK9MCFcK_IBuLa2_BtHA_jStrSoup", // chave pública (publishable). Nunca a service_role.
   secaoLoja: "desapega" // id da seção que funciona como loja (Desapega)
 };

@@ -6,6 +6,7 @@
 -- ---------------------------------------------------------------------------
 create table if not exists public.admins (email text primary key);
 alter table public.admins enable row level security; -- sem regras: ninguém lê nem altera pelo site
+revoke all on public.admins from anon, authenticated;
 
 create or replace function public.eh_admin() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -213,14 +214,15 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- Fotos (Storage): qualquer um vê, só admin envia
+-- Fotos (Storage): qualquer um vê pelo endereço da foto, só admin envia
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public) values ('fotos', 'fotos', true) on conflict (id) do update set public = true;
 drop policy if exists fotos_leitura on storage.objects;
 drop policy if exists fotos_admin_envia on storage.objects;
 drop policy if exists fotos_admin_altera on storage.objects;
 drop policy if exists fotos_admin_apaga on storage.objects;
-create policy fotos_leitura on storage.objects for select to anon, authenticated using (bucket_id = 'fotos');
+-- O bucket é público: as fotos abrem pelo endereço direto. Listar os arquivos, só admin.
+create policy fotos_leitura on storage.objects for select to authenticated using (bucket_id = 'fotos' and public.eh_admin());
 create policy fotos_admin_envia on storage.objects for insert to authenticated with check (bucket_id = 'fotos' and public.eh_admin());
 create policy fotos_admin_altera on storage.objects for update to authenticated using (bucket_id = 'fotos' and public.eh_admin()) with check (bucket_id = 'fotos' and public.eh_admin());
 create policy fotos_admin_apaga on storage.objects for delete to authenticated using (bucket_id = 'fotos' and public.eh_admin());
