@@ -56,9 +56,13 @@ As fotos enviadas são reduzidas no próprio navegador antes de subir, para o si
 
 ## Situação atual
 
+O site está no ar em **https://solucoes-fran.vercel.app** e o painel em **https://solucoes-fran.vercel.app/painel/** (projeto `solucoes-fran` na Vercel).
+
 O site já está ligado ao banco de dados: projeto **vitrine-fran** no Supabase (região São Paulo), com as tabelas e regras de `supabase/schema.sql` aplicadas. O endereço e a chave pública estão em `assets/config.js`.
 
-Ainda falta: liberar o e-mail de quem entra no painel (passos 3 e 4 de "Colocar no ar"), publicar o site (passo "Hospedagem") e, se a loja for usada, publicar as funções de frete e pagamento.
+Ainda falta: cadastrar o conteúdo pelo painel, apontar um domínio próprio e, se a loja for usada, publicar as funções de frete e pagamento.
+
+O projeto da Vercel não está ligado ao GitHub: mudanças no código só vão ao ar com uma nova publicação. Para publicar sozinho a cada alteração, conecte o repositório em Vercel → Project → Settings → Git.
 
 ## Modo demonstração
 
