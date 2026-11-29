@@ -63,8 +63,10 @@ create table if not exists public.secoes (
   destaque boolean not null default false,
   fora_dos_posts boolean not null default false,
   grupo text not null default '',
-  marca text not null default ''
+  marca text not null default '',
+  link text not null default ''   -- se preenchido, o cartão da seção abre esse endereço (ex.: loja em outro site)
 );
+alter table public.secoes add column if not exists link text not null default '';
 
 create table if not exists public.vitrines (
   id text primary key,

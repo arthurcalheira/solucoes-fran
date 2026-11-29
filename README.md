@@ -56,11 +56,13 @@ As fotos enviadas são reduzidas no próprio navegador antes de subir, para o si
 
 ## Situação atual
 
-O site está no ar em **https://solucoes-fran.vercel.app** e o painel em **https://solucoes-fran.vercel.app/painel/** (projeto `solucoes-fran` na Vercel).
+O site está no ar em **https://vitrine.cuponsdafran.com.br** e o painel em **https://vitrine.cuponsdafran.com.br/painel/** (projeto `solucoes-fran` na Vercel; o endereço `solucoes-fran.vercel.app` também funciona).
+
+O cartão Desapega da página inicial abre a loja que já existia, em `desapegos.cuponsdafran.com.br`. Isso é o campo "Abrir outro site" da seção, no painel; se ele for esvaziado, a seção volta a usar a loja embutida da vitrine.
 
 O site já está ligado ao banco de dados: projeto **vitrine-fran** no Supabase (região São Paulo), com as tabelas e regras de `supabase/schema.sql` aplicadas. O endereço e a chave pública estão em `assets/config.js`.
 
-Ainda falta: cadastrar o conteúdo pelo painel, apontar um domínio próprio e, se a loja for usada, publicar as funções de frete e pagamento.
+Ainda falta: cadastrar o conteúdo pelo painel. As funções de frete e pagamento não foram publicadas, porque a loja embutida não está em uso.
 
 O projeto da Vercel não está ligado ao GitHub: mudanças no código só vão ao ar com uma nova publicação. Para publicar sozinho a cada alteração, conecte o repositório em Vercel → Project → Settings → Git.
 

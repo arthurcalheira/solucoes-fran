@@ -100,7 +100,9 @@
       <a class="textlink" href="https://www.instagram.com/reel/${c}/" target="_blank" rel="noopener">${ICO.ig}Abrir no Instagram</a></figure>`; };
 
   /* ---------- seleções de conteúdo ---------- */
-  const ehLoja = sec => sec && sec.id === CFG.secaoLoja;
+  const linkExterno = sec => (sec && /^https?:\/\//i.test(String(sec.link || "").trim())) ? String(sec.link).trim() : "";
+  /* A seção da loja vende pelo próprio site, a não ser que aponte para um link externo (loja em outro endereço) */
+  const ehLoja = sec => sec && sec.id === CFG.secaoLoja && !linkExterno(sec);
   const vitrinesDa = secId => VITRINES.filter(v => v.secao === secId);
   /* Capa da vitrine: a escolhida no painel ou uma foto de produto que não seja calçado e não se repita */
   function capasDa(lista) {
@@ -240,8 +242,8 @@
       ${c.codigo ? `<div class="c"><span>${esc(c.codigo)}</span><button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button></div>` : ""}
       ${acao ? `<span class="go">${acao}</span>` : ""}</div>`;
   }
-  function cartaoSecao({ href, fotos, titulo, desc, contagem, destaque }) {
-    return `<a class="section${destaque ? " dest" : ""}" href="#${esc(href)}">
+  function cartaoSecao({ href, link, fotos, titulo, desc, contagem, destaque }) {
+    return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` data-ext="${esc(titulo)}"` : ""}>
       <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${ICO.sacola}</span>`}</span>
       <span class="s-text"><span class="s-kicker"></span><span class="s-title">${esc(titulo)}</span>${desc ? `<span class="s-desc">${esc(desc)}</span>` : ""}<span class="s-count">${esc(contagem)}</span></span>
       <span class="chev">${ICO.seta}</span>
@@ -262,7 +264,8 @@
     const idsGrupo = new Set(GRUPOS.map(g => g.id));
     SECOES.filter(s => s !== dest && !(s.grupo && idsGrupo.has(s.grupo) && !ehLoja(s))).forEach(s => {
       const n = vitrinesDa(s.id).length;
-      cartoes.push(cartaoSecao({ href: s.id, fotos: ehLoja(s) ? (s.capa ? [s.capa] : []) : fotosDaSecao(s), titulo: s.titulo, desc: s.descricao, contagem: ehLoja(s) ? "Em breve" : n ? plural(n, "vitrine", "vitrines") : "Em breve" }));
+      const ext = linkExterno(s);
+      cartoes.push(cartaoSecao({ href: s.id, link: ext, fotos: ehLoja(s) ? (s.capa ? [s.capa] : []) : fotosDaSecao(s), titulo: s.titulo, desc: s.descricao, contagem: ext ? "Abrir ↗" : ehLoja(s) ? "Em breve" : n ? plural(n, "vitrine", "vitrines") : "Em breve" }));
     });
     return cartoes.join("");
   }
@@ -298,6 +301,7 @@
 
     const b = document.getElementById("copyLink");
     b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
+    app.querySelectorAll("a.section[data-ext]").forEach(a => a.addEventListener("click", () => registrarClique("", "loja", a.dataset.ext, a.dataset.ext)));
     app.querySelectorAll(".tk").forEach(t => {
       const abrir = () => { registrarClique("", "loja", t.dataset.loja, t.dataset.loja); window.open(t.dataset.l, "_blank", "noopener"); };
       t.addEventListener("click", e => {
@@ -661,6 +665,8 @@
     const sec = SECOES.find(x => x.id === id), g = GRUPOS.find(x => x.id === id), v = VITRINES.find(x => x.id === id);
     filtro = "Todos";
     if (id.startsWith("loja-")) { const c = [...new Set(todosProdutos().map(p => p.loja))].find(l => slug(l) === id.slice(5)); location.replace("#busca" + (c ? "=" + encodeURIComponent(c) : "")); return; }
+    /* Seção que aponta para outro site: quem chega pelo endereço direto é levado para lá */
+    if (sec && linkExterno(sec)) { location.replace(linkExterno(sec)); return; }
     if (sec && ehLoja(sec)) loja(sec);
     else if (sec) secao(sec);
     else if (g && SECOES.some(s => s.grupo === g.id)) grupo(g);
@@ -674,7 +680,9 @@
     window.scrollTo(0, 0);
     registrarVisita(hashAtual());
   }
-  addEventListener("hashchange", route);
+  /* Só troca de tela depois que o conteúdo chegou; antes disso, abrir() cuida da primeira tela */
+  let carregado = false;
+  addEventListener("hashchange", () => { if (carregado) route(); });
   addEventListener("scroll", () => document.body.classList.toggle("rolou", scrollY > 8), { passive: true });
 
   async function abrir() {
@@ -684,6 +692,7 @@
       document.getElementById("tentar").onclick = abrir; return;
     }
     if (demo) document.body.insertAdjacentHTML("afterbegin", '<p class="demo-aviso">Modo demonstração, com dados de exemplo. <a href="painel/">Abrir o painel</a></p>');
+    carregado = true;
     intro(); route();
   }
   abrir();

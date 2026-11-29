@@ -189,17 +189,18 @@
       await telaLista({
         tabela: "secoes", titulo: "Seções", um: "Seção", ordem: "ordem.asc", sub: "As seções aparecem na página inicial e organizam as vitrines.",
         async aoCarregar(_, extra) { await carregarApoio(); extra.innerHTML = `<p class="sub">Grupos juntam várias seções num cartão só (ex.: “Lives”, com uma seção por loja). <button class="linkb" id="vergrupos">Editar grupos</button></p>`; extra.querySelector("#vergrupos").onclick = () => telas.grupos(main); },
-        resumo: s => ({ foto: s.capa, t: esc(s.titulo) + (s.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (s.destaque ? '<span class="tag on">Principal</span>' : "") + (s.id === CFG.secaoLoja ? '<span class="tag">Loja</span>' : ""),
+        resumo: s => ({ foto: s.capa, t: esc(s.titulo) + (s.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (s.destaque ? '<span class="tag on">Principal</span>' : "") + (s.link ? '<span class="tag">Abre outro site</span>' : s.id === CFG.secaoLoja ? '<span class="tag">Loja</span>' : ""),
           d: esc([s.grupo ? "Grupo: " + ((GRUPOS.find(g => g.id === s.grupo) || {}).titulo || s.grupo) : "", s.descricao].filter(Boolean).join(" · ") || "#" + s.id) }),
-        novo: l => ({ titulo: "", descricao: "", instagram: "", capa: "", ordem: l.length + 1, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" }),
+        novo: l => ({ titulo: "", descricao: "", instagram: "", link: "", capa: "", ordem: l.length + 1, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" }),
         defs: (l, novo) => [
           { k: "titulo", r: "Título", m: 6 }, { k: "id", r: "Endereço da seção", m: 6, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco." : "O endereço não muda depois de criado." },
           { k: "descricao", r: "Descrição curta", m: 8 }, { k: "ordem", r: "Ordem", t: "numero", m: 4 },
           { k: "capa", r: "Foto da seção", t: "foto", m: 6, pasta: "secoes", ajuda: "Sem foto, o site usa as capas das vitrines." }, { k: "instagram", r: "Instagram da seção (opcional)", m: 6, dica: "https://instagram.com/…" },
+          { k: "link", r: "Abrir outro site (opcional)", m: 12, dica: "https://…", ajuda: "Se preencher, o cartão da seção leva direto para esse endereço em vez de abrir as vitrines. Use para uma loja ou site que já existe." },
           { k: "grupo", r: "Grupo", t: "select", m: 6, op: () => [["", "Nenhum (cartão próprio)"], ...GRUPOS.map(g => [g.id, g.titulo])] }, { k: "marca", r: "Nome da loja dentro do grupo", m: 6, dica: "Ex.: Renner" },
           { k: "visivel", r: "Aparece no site", t: "sim", m: 4 }, { k: "destaque", r: "Seção principal (cartão escuro e 4ª aba do menu)", t: "sim", m: 4 }, { k: "fora_dos_posts", r: "Não entra em “Últimos posts”", t: "sim", m: 4 }
         ],
-        validar(o, novo) { if (!o.titulo) return "Dê um título à seção."; if (!o.id) return "Informe o endereço da seção."; if (novo && (SECOES.some(s => s.id === o.id) || GRUPOS.some(g => g.id === o.id) || ["cupons", "busca"].includes(o.id))) return "Já existe uma seção ou grupo com esse endereço."; return ""; },
+        validar(o, novo) { if (!o.titulo) return "Dê um título à seção."; if (!o.id) return "Informe o endereço da seção."; if (o.link && !/^https?:\/\//i.test(o.link)) return "O link para outro site precisa começar com https://"; if (novo && (SECOES.some(s => s.id === o.id) || GRUPOS.some(g => g.id === o.id) || ["cupons", "busca"].includes(o.id))) return "Já existe uma seção ou grupo com esse endereço."; return ""; },
         async podeApagar(s) { const n = (await banco.listar("vitrines", { filtro: { secao: s.id } })).length; if (n) throw new Error(`Essa seção tem ${n} vitrine(s). Mova ou apague as vitrines antes.`); }
       }, main);
     },
