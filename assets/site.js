@@ -28,7 +28,7 @@
   };
 
   /* ---------- conteúdo (vem do banco, editado no painel) ---------- */
-  let PERFIL = { nome: "Fran", iniciais: "F", foto: "", arroba: "", bio: "", instagram: "", reels: [] };
+  let PERFIL = { nome: "Fran Calheira", iniciais: "FC", foto: "", arroba: "", bio: "", instagram: "", reels: [] };
   let CONFIG = {}, SECOES = [], GRUPOS = [], VITRINES = [], CUPONS = [];
   const primeiroNome = () => String(PERFIL.nome || "").trim().split(/\s+/)[0] || "";
   /* "da Fran" quando há nome; sem nome, a frase fica neutra */

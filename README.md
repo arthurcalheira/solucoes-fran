@@ -1,4 +1,4 @@
-# Vitrine da Fran
+# Vitrine da Fran Calheira
 
 Site de vitrine para Instagram: reúne os looks, os achados, os cupons e uma lojinha de desapego num lugar só.
 É uma página leve (HTML, CSS e JavaScript puros, sem etapa de build) com um painel para editar tudo e um banco de dados no Supabase.

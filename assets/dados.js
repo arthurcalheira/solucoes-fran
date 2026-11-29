@@ -6,7 +6,7 @@
   const CFG = Object.assign({ supabaseUrl: "", supabaseKey: "", secaoLoja: "desapega" }, window.VITRINE_CONFIG || {});
   CFG.supabaseUrl = String(CFG.supabaseUrl || "").replace(/\/+$/, "");
   const demo = !CFG.supabaseUrl || !CFG.supabaseKey;
-  const CHAVE_LOCAL = "vitrine-demo-v1", CHAVE_SESSAO = "vitrine-sessao";
+  const CHAVE_LOCAL = "vitrine-demo-v2", CHAVE_SESSAO = "vitrine-sessao";
 
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + String(Math.random()).slice(2, 10));
   const cmp = (a, b) => (a == null && b == null) ? 0 : a == null ? 1 : b == null ? -1 : (typeof a === "number" && typeof b === "number") ? a - b : String(a).localeCompare(String(b));

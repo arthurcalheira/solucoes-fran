@@ -19,8 +19,8 @@ grant execute on function public.eh_admin() to anon, authenticated;
 -- ---------------------------------------------------------------------------
 create table if not exists public.perfil (
   id int primary key default 1 check (id = 1),
-  nome text not null default 'Fran',
-  iniciais text not null default 'F',
+  nome text not null default 'Fran Calheira',
+  iniciais text not null default 'FC',
   arroba text not null default '',
   bio text not null default '',
   instagram text not null default '',
@@ -228,7 +228,7 @@ create policy fotos_admin_apaga on storage.objects for delete to authenticated u
 -- ---------------------------------------------------------------------------
 -- Conteúdo inicial (só entra se ainda não existir)
 -- ---------------------------------------------------------------------------
-insert into public.perfil (id, nome, iniciais, bio) values (1, 'Fran', 'F', 'Tudo que eu uso e indico, num lugar só.') on conflict (id) do nothing;
+insert into public.perfil (id, nome, iniciais, arroba, instagram, bio) values (1, 'Fran Calheira', 'FC', '@fran.calheira', 'https://www.instagram.com/fran.calheira/', 'Tudo que eu uso e indico, num lugar só.') on conflict (id) do nothing;
 insert into public.config (id) values (1) on conflict (id) do nothing;
 insert into public.secoes (id, titulo, descricao, ordem, destaque) values
   ('looks-reels', 'Reels', 'Os looks dos meus Reels, com todos os links', 1, true),
