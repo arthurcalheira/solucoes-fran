@@ -127,6 +127,11 @@
       if (!r.ok) throw new Error(j.mensagem || j.erro || "Não foi possível concluir agora. Tente de novo.");
       return j;
     },
+    /* Função do servidor que exige login de quem administra (ex.: buscar foto e preço de um produto) */
+    async funcaoAdmin(nome, corpo) {
+      if (demo) throw new Error("No modo demonstração essa busca fica desligada.");
+      return pedir(`/functions/v1/${nome}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    },
     /* Login do painel */
     sessao: () => demo ? { email: "demonstração" } : sessao,
     async entrar(email, senha) {

@@ -7,3 +7,7 @@ verify_jwt = false
 
 [functions.pagbank-webhook]
 verify_jwt = false
+
+# Usada só pelo painel: exige login (e a própria função confere se é admin).
+[functions.produto-info]
+verify_jwt = true

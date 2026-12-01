@@ -85,6 +85,8 @@
 
   /* ---------- Instagram: link do reels e data do post ---------- */
   const igCodigo = u => { const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
+  /* Endereço limpo do Reels ou do post (sem os parâmetros de rastreio que vêm no link copiado) */
+  const igLink = u => { const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/); return m ? `https://www.instagram.com/${m[1] === "p" ? "p" : "reel"}/${m[2]}/` : ""; };
   const igArroba = u => { const m = String(u || "").match(/instagram\.com\/([A-Za-z0-9_.]+)/); return m ? "@" + m[1] : "Instagram"; };
   /* O código de um post do Instagram guarda a data em que ele foi publicado */
   function dataDoCodigo(c) {
@@ -107,6 +109,8 @@
   const ehLoja = sec => sec && sec.id === CFG.secaoLoja && !linkExterno(sec);
   const vitrinesDa = secId => VITRINES.filter(v => v.secao === secId);
   /* Capa da vitrine: a escolhida no painel ou uma foto de produto que não seja calçado e não se repita */
+  /* Capa de uma vitrine sozinha: a escolhida no painel ou a foto da primeira peça (de preferência, que não seja calçado) */
+  const capaDe = v => v.capa || (v.produtos.find(p => p.foto && p.cat !== "Calçados") || v.produtos.find(p => p.foto) || {}).foto || "";
   function capasDa(lista) {
     const usadas = new Set(), m = {};
     [...lista].reverse().forEach(v => { if (v.capa) { m[v.id] = v.capa; usadas.add(v.capa); } });
@@ -129,7 +133,7 @@
   /* Posts para a página inicial: vitrines com capa e data, das seções que entram nos "últimos posts" */
   function posts() {
     const fora = new Set(SECOES.filter(s => s.fora_dos_posts || ehLoja(s)).map(s => s.id)), vistos = new Set();
-    return VITRINES.filter(v => v.capa && !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
+    return VITRINES.filter(v => capaDe(v) && !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
       .filter(x => { const k = x.v.reels || x.v.post || x.v.id; if (vistos.has(k)) return false; vistos.add(k); return true; })
       .sort((a, b) => b.t - a.t);
   }
@@ -277,7 +281,7 @@
     app.innerHTML = topo() + `
     ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
     <a class="sbox" href="#busca">${ICO.busca}Qual peça você viu no Instagram?<small>Busque pela peça ou pela loja</small></a>
-    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}"><img src="${url(ult.v.capa)}" alt="">
+    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}"><img src="${url(capaDe(ult.v))}" alt="" referrerpolicy="no-referrer">
       <span class="hero-t"><span class="hero-k">Último post · ${esc(diaMes(ult.t))}</span><span class="hero-n">O look que você acabou de ver</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
     ${CUPONS.length ? `<section class="blk">
       <div class="blk-h"><h3>Cupons do dia</h3><a href="#cupons">Ver todos</a></div>
@@ -285,7 +289,7 @@
     </section>` : ""}
     ${ps.length > 1 ? `<section class="blk">
       <div class="blk-h"><h3>Últimos posts${daDona()}</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos →</a>` : ""}</div>
-      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => `<a class="post" href="#${esc(v.id)}"><img src="${url(v.capa)}" alt="" loading="lazy"><span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`).join("")}</div>
+      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => `<a class="post" href="#${esc(v.id)}"><img src="${url(capaDe(v))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`).join("")}</div>
     </section>` : ""}
     <div class="blk-h" style="margin-bottom:-10px"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Seções"}</h3></div>
     <nav class="sections" aria-label="Seções">${listaSecoes()}</nav>
@@ -349,7 +353,7 @@
     const cats = ["Todos", ...new Set(v.produtos.map(p => p.cat).filter(Boolean))];
     const itens = v.produtos.filter(p => filtro === "Todos" || p.cat === filtro);
     const cupons = v.cupons.filter(c => c && (c.loja || c.codigo || c.regra));
-    const reel = igCodigo(v.reels);
+    const ig = igLink(v.reels || v.post);
     app.innerHTML = topo() + (g ? voltar("#" + g.id, g.titulo) : sec ? voltar("#" + sec.id, sec.titulo) : voltar("#", "Início")) + `
     <section class="head">
       <span class="vmeta">${[v.tipo, v.loja].filter(Boolean).map(esc).join(" · ")}</span>
@@ -357,8 +361,7 @@
       ${cupons.length ? `<div class="coupons">${cupons.map(c => `<div class="coupon">
         <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (c.regra ? " · " : "") : ""}${esc(c.regra || "")}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
         ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`).join("")}</div>` : ""}
-      ${reel ? `<a class="verreel" href="https://www.instagram.com/reel/${reel}/" target="_blank" rel="noopener">${v.capa ? `<img src="${url(v.capa)}" alt="">` : ""}<span>Assistir o reels</span><span class="seta">↗</span></a>` : ""}
-      ${v.post ? `<a class="textlink" href="${url(v.post)}" target="_blank" rel="noopener">${ICO.ig}Ver o post no Instagram</a>` : ""}
+      ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${ig.includes("/p/") ? "Ver o post no Instagram" : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
     </section>
     <div class="bar">
       <span class="count">${pecasTxt(itens.length)}</span>

@@ -13,7 +13,7 @@ Site de vitrine para Instagram: reúne os looks, os achados, os cupons e uma loj
 | `assets/config.js` | **O único arquivo que você precisa editar** para ligar o banco |
 | `assets/demo.js` | Dados de exemplo do modo demonstração |
 | `supabase/schema.sql` | Cria as tabelas e as regras de acesso |
-| `supabase/functions/` | Cálculo de frete, pagamento (PagBank) e confirmação de pagamento |
+| `supabase/functions/` | Busca de foto e preço das peças (`produto-info`, publicada), além de frete, pagamento (PagBank) e confirmação de pagamento (não publicadas) |
 
 ## O que o site faz
 
@@ -43,7 +43,7 @@ Site de vitrine para Instagram: reúne os looks, os achados, os cupons e uma loj
 
 | Aba | O que edita |
 | --- | --- |
-| Vitrines | Posts, lives e listas: título, capa, link do reels, cupons e produtos (nome, link, foto, preço, categoria…) |
+| Vitrines | Um Reels por vitrine. Dá para **colar a mensagem da automação** (título, link do Reels e as peças com os links) e o painel monta a vitrine sozinho, buscando foto e preço de cada peça na página da loja |
 | Seções | As seções da página inicial, a seção principal e os grupos |
 | Cupons | Os cupons das lojas parceiras |
 | Loja | As peças do Desapega, com várias fotos |
@@ -53,6 +53,23 @@ Site de vitrine para Instagram: reúne os looks, os achados, os cupons e uma loj
 | Cliques / Visitas | Os números dos últimos 7, 30 ou 90 dias |
 
 As fotos enviadas são reduzidas no próprio navegador antes de subir, para o site continuar rápido.
+
+### Colar a mensagem do Reels
+
+Na aba Vitrines, cole a mensagem que a automação do Instagram envia e toque em **Montar a vitrine**. O painel entende este formato:
+
+```
+Reel Renner brilho além das festas 30/11        <- título (opcional; a data vira a data do post)
+https://www.instagram.com/reel/XXXX/             <- link do Reels (opcional)
+🔥 35% off cupom FRANCALHEIRA SEM MÍNIMO         <- cupom (opcional)
+📌 Vestido curto acetinado ideal G               <- nome da peça ("ideal G" / "uso P" vira observação)
+https://tidd.ly/xxxx                             <- link da peça, na linha de baixo
+MAIS OFERTAS                                     <- daqui para baixo é ignorado (grupos de WhatsApp)
+```
+
+Depois de montar, o painel busca foto e preço de cada peça pela função `produto-info` (só funciona para quem está logado no painel). Peça esgotada na loja costuma vir sem preço. Confira e toque em Salvar.
+
+O visual do site segue a identidade do site de desapegos: creme, vinho, Fraunces nos títulos e Instrument Sans nos textos. As cores e fontes ficam no começo de `assets/site.css`.
 
 ## Situação atual
 

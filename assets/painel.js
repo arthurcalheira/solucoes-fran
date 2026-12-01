@@ -16,6 +16,7 @@
     const id = "c" + String(Math.random()).slice(2, 9), cls = `cp m${d.m || 12}${d.t === "sim" ? " sim" : ""}`, ajuda = d.ajuda ? `<span class="ajuda">${esc(d.ajuda)}</span>` : "";
     const a = `${attr}="${d.k}" id="${id}"`;
     switch (d.t) {
+      case "grupo": return `<details class="cp m12 grupo"><summary>${esc(d.r)}</summary><div class="campos">${d.campos.map(c => campoHTML(c, (v || {})[c.k])).join("")}</div></details>`;
       case "sim": return `<div class="${cls}"><input type="checkbox" ${a} ${v ? "checked" : ""}><label for="${id}">${esc(d.r)}</label></div>`;
       case "area": return `<div class="${cls}"><label for="${id}">${esc(d.r)}</label><textarea ${a}>${esc(v)}</textarea>${ajuda}</div>`;
       case "lista": return `<div class="${cls}"><label for="${id}">${esc(d.r)}</label><textarea ${a}>${esc((Array.isArray(v) ? v : []).join("\n"))}</textarea>${ajuda}</div>`;
@@ -39,9 +40,11 @@
     if (d.t === "data") return el.value || null;
     return el.value.trim();
   }
+  /* Campos de dentro dos grupos recolhidos contam como campos normais */
+  const plano = defs => defs.flatMap(d => d.t === "grupo" ? plano(d.campos) : [d]);
   function lerForm(form, defs) {
     const o = {};
-    defs.forEach(d => {
+    plano(defs).forEach(d => {
       if (d.t === "linhas") o[d.k] = [...form.querySelectorAll(`[data-linhas="${d.k}"] > .linha`)].map(l => Object.fromEntries(d.cols.map(c => [c.k, valorDe(l.querySelector(`[data-c="${c.k}"]`), c)]))).filter(l => d.cols.some(c => l[c.k] !== "" && l[c.k] != null && l[c.k] !== false));
       else if (d.t === "fotos") o[d.k] = [...form.querySelectorAll(`[data-fotos="${d.k}"] input[type=hidden]`)].map(i => i.value);
       else o[d.k] = valorDe(form.querySelector(`[data-k="${d.k}"]`), d);
@@ -52,7 +55,7 @@
   function ligarForm(form, defs) {
     form.addEventListener("click", e => {
       const add = e.target.closest("[data-add]");
-      if (add) { const d = defs.find(x => x.k === add.dataset.add); form.querySelector(`[data-linhas="${d.k}"]`).insertAdjacentHTML("beforeend", linhaHTML(d)); const n = form.querySelector(`[data-linhas="${d.k}"] > .linha:last-child input`); if (n) n.focus(); return; }
+      if (add) { const d = plano(defs).find(x => x.k === add.dataset.add); form.querySelector(`[data-linhas="${d.k}"]`).insertAdjacentHTML("beforeend", linhaHTML(d)); const n = form.querySelector(`[data-linhas="${d.k}"] > .linha:last-child input`); if (n) n.focus(); return; }
       const l = e.target.closest(".linha");
       if (e.target.closest("[data-remove]") && l) return l.remove();
       if (e.target.closest("[data-sobe]") && l && l.previousElementSibling) return l.previousElementSibling.before(l);
@@ -87,7 +90,9 @@
         <div class="acoes"><button class="b claro mini" data-ed>Editar</button><button class="b perigo mini" data-del>Apagar</button></div></div>`; }).join("")
         : `<p class="vazio">Nada por aqui ainda. Toque em “+ ${esc(def.um)}”.</p>`;
     };
-    const carregar = async () => { try { linhas = await banco.listar(def.tabela, { ordem: def.ordem }); if (def.aoCarregar) await def.aoCarregar(linhas, main.querySelector("#extra"), desenhar); desenhar(); } catch (e) { lista.innerHTML = `<p class="vazio">Não foi possível carregar: ${esc(e.message)}</p>`; } };
+    const carregar = async () => { try { linhas = await banco.listar(def.tabela, { ordem: def.ordem }); def.linhas = linhas;
+      if (def.aoCarregar) await def.aoCarregar(linhas, main.querySelector("#extra"), desenhar, (l, o) => editar(def, { ...def.novo(linhas), ...l }, true, main, () => telaLista(def, main), o));
+      desenhar(); } catch (e) { lista.innerHTML = `<p class="vazio">Não foi possível carregar: ${esc(e.message)}</p>`; } };
     main.querySelector("#novo").onclick = () => editar(def, def.novo(linhas), true, main, () => telaLista(def, main));
     lista.addEventListener("click", async e => {
       const it = e.target.closest(".item"); if (!it) return;
@@ -100,13 +105,15 @@
     });
     await carregar();
   }
-  function editar(def, linha, novo, main, voltar) {
+  function editar(def, linha, novo, main, voltar, opc = {}) {
     const defs = def.defs(linha, novo);
     main.innerHTML = `<div class="cab"><div><h2>${novo ? "Novo: " : "Editar: "}${esc(def.um.toLowerCase())}</h2></div><button class="b claro" id="canc">← Voltar sem salvar</button></div>
-    <form class="ed" novalidate><div class="campos">${defs.map(d => campoHTML(d, linha[d.k])).join("")}</div>
+    <form class="ed" novalidate><div class="campos">${defs.map(d => campoHTML(d, d.t === "grupo" ? linha : linha[d.k])).join("")}</div>
     <div class="rodape-f"><button class="b" type="submit">Salvar</button><p class="aviso" role="status"></p></div></form>`;
     const form = main.querySelector("form"), aviso = form.querySelector(".aviso");
     ligarForm(form, defs);
+    if (opc.nota) form.insertAdjacentHTML("afterbegin", `<p class="nota">${esc(opc.nota)}</p>`);
+    if (def.aposAbrir) def.aposAbrir(form, linha, novo, opc);
     main.querySelector("#canc").onclick = voltar;
     /* Sugere o endereço (id) a partir do título */
     const idEl = form.querySelector('[data-k="id"]'), tEl = form.querySelector('[data-k="titulo"]');
@@ -114,7 +121,11 @@
     form.addEventListener("submit", async e => {
       e.preventDefault();
       const btn = form.querySelector("[type=submit]"), o = { ...lerForm(form, defs) };
-      if (!novo) o.id = linha.id; else if (idEl) o.id = slug(o.id || o.titulo);
+      if (!novo) o.id = linha.id;
+      else if (idEl) { /* endereço criado a partir do título, sem repetir um que já existe */
+        const base = slug(o.id || o.titulo); let id = base, n = 2;
+        while (base && (def.linhas || []).some(x => x.id === id)) id = `${base}-${n++}`;
+        o.id = id; }
       const erro = def.validar ? def.validar(o, novo) : "";
       if (erro) { aviso.className = "aviso erro"; aviso.textContent = erro; return; }
       if (def.preparar) def.preparar(o);
@@ -141,6 +152,94 @@
     });
   }
 
+  /* ====================== mensagem do Reels -> vitrine ====================== */
+  const hojeISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const semEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\s+/g, " ").trim();
+  const ehLink = t => /^https?:\/\/\S+$/i.test(String(t).trim());
+  const semAcento = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const CATEGORIAS = [
+    [/sandali|tenis|sapat|bota|scarpin|rasteir|tamanco|mule|chinel|papete|sapatilha|mocassim/, "Calçados"],
+    [/bolsa|cinto|brinco|colar|oculos|pulseira|anel|carteira|chapeu|bone|lenco|mochila|relogio/, "Acessórios"],
+    [/batom|perfume|serum|hidratante|shampoo|esmalte|maquiagem|protetor solar/, "Beleza"]
+  ];
+  const LOJAS_COMUNS = ["Renner", "Riachuelo", "C&A", "Farm", "Dress To", "Live", "Animale", "Fábula", "Off Premium", "Le Lis", "ZZ Mall", "Shein", "Shopee", "Amazon"];
+  /* Lê a mensagem que a automação do Instagram envia e devolve os dados de uma vitrine:
+     título, link do Reels, loja, data, cupons e peças (nome numa linha, link na linha de baixo). */
+  function lerMensagem(texto, lojasConhecidas = []) {
+    const linhas = String(texto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const r = { titulo: "", reels: "", loja: "", publicado_em: hojeISO(), cupons: [], produtos: [], nota: "" };
+    const usada = new Set();
+    const iIg = linhas.findIndex(l => /instagram\.com\/(?:[^/\s]+\/)?(?:reel|reels|p|tv)\//i.test(l));
+    if (iIg >= 0) { const m = linhas[iIg].match(/instagram\.com\/(?:[^/\s]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i); r.reels = `https://www.instagram.com/${m[1].toLowerCase() === "p" ? "p" : "reel"}/${m[2]}/`; usada.add(iIg); }
+    /* tudo depois de "MAIS OFERTAS" são os grupos de WhatsApp, não peças */
+    const corte = linhas.findIndex(l => /mais ofertas/i.test(l)), fim = corte >= 0 ? corte : linhas.length;
+    let primeiraPeca = fim;
+    for (let i = 0; i < fim - 1; i++) {
+      const l = linhas[i], prox = linhas[i + 1];
+      if (usada.has(i) || ehLink(l) || !ehLink(prox) || /instagram\.com|whatsapp\.com|wa\.me|wa\.link|t\.me\//i.test(prox)) continue;
+      let nome = semEmoji(l).replace(/^[-–•*:\s]+/, ""), nota = "";
+      const m = nome.match(/^(.+?)[\s,;-]+((?:uso|usei|usando|estou com|ideal|veste|tam(?:anho)?\.?)\s+.+)$/i);
+      if (m) { nome = m[1].trim(); nota = m[2].charAt(0).toUpperCase() + m[2].slice(1); }
+      if (!nome) continue;
+      const cat = (CATEGORIAS.find(([re]) => re.test(semAcento(nome))) || [0, "Roupas"])[1];
+      r.produtos.push({ nome, link: prox, foto: "", preco: null, nota, loja: "", cat });
+      usada.add(i); usada.add(i + 1); primeiraPeca = Math.min(primeiraPeca, i);
+    }
+    const pareceCupom = l => /\d+\s*%|cupom|c[oó]digo|voucher|frete gr[aá]tis|cashback/i.test(l);
+    const saudacao = l => /^(o+i+e*|ol[aá]|hey|e a[ií])\b|peguei|seguem?\b|aqui est/i.test(semEmoji(l));
+    /* título: a primeira linha de texto antes das peças que não é saudação, cupom nem link */
+    const iTit = linhas.findIndex((l, i) => i < primeiraPeca && !usada.has(i) && !ehLink(l) && !pareceCupom(l) && !saudacao(l) && semEmoji(l));
+    let titulo = iTit >= 0 ? semEmoji(linhas[iTit]) : "";
+    if (iTit >= 0) usada.add(iTit);
+    const dm = titulo.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+    if (dm) {
+      const hoje = new Date(); let ano = dm[3] ? (+dm[3] < 100 ? 2000 + +dm[3] : +dm[3]) : hoje.getFullYear();
+      let d = new Date(ano, +dm[2] - 1, +dm[1], 12);
+      if (!dm[3] && d - hoje > 2 * 864e5) d = new Date(ano - 1, +dm[2] - 1, +dm[1], 12); /* 30/12 lido em janeiro é do ano passado */
+      if (!isNaN(d)) r.publicado_em = hojeISO(d);
+      titulo = titulo.replace(dm[0], "").replace(/[\s\-–|,·:]+$/, "").trim();
+    }
+    titulo = titulo.replace(/^reels?\b[\s:–-]*/i, "").trim();
+    const [a, m, d] = r.publicado_em.split("-");
+    r.titulo = titulo ? titulo.charAt(0).toUpperCase() + titulo.slice(1) : `Reels ${d}/${m}`;
+    /* loja: a primeira loja conhecida citada no título ou no cupom */
+    const cupons = linhas.filter((l, i) => i < fim && !usada.has(i) && !ehLink(l) && pareceCupom(l));
+    const onde = semAcento([linhas[iTit] || "", ...cupons].join(" ")).replace(/\brchlo\b/g, "riachuelo").replace(/\bcea\b/g, "c&a");
+    const lojas = [...new Set([...lojasConhecidas, ...LOJAS_COMUNS])].filter(Boolean);
+    r.loja = lojas.map(l => [l, onde.search(new RegExp("(^|[^a-z0-9])" + semAcento(l).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)"))]).filter(x => x[1] >= 0).sort((x, y) => x[1] - y[1]).map(x => x[0])[0] || "";
+    cupons.forEach(l => {
+      const t = semEmoji(l), mc = t.match(/(?:cupom|c[oó]digo|voucher)\s*:?\s*(\S+)/i);
+      const codigo = mc && /^[A-Z0-9]{3,20}$/.test(mc[1]) ? mc[1] : "";
+      let regra = (codigo ? t.replace(mc[0], " ") : t).replace(/\s*\|\s*/g, ", ").replace(/\s+/g, " ").replace(/^[\s,]+|[\s,]+$/g, "").toLowerCase();
+      regra = (regra.charAt(0).toUpperCase() + regra.slice(1)).replace(/\br\$/g, "R$");
+      if (regra || codigo) r.cupons.push({ loja: r.loja, regra, codigo });
+      if (/s[oó] hoje|\bhoje\b|at[eé] amanh[aã]|[uú]ltim[oa]s? (horas|dias?)|rel[aâ]mpago/i.test(t)) r.nota = `Atenção: o cupom desta mensagem parece ser por tempo limitado (“${t}”). Troque ou apague o cupom quando a promoção acabar.`;
+    });
+    return r;
+  }
+  /* Preenche foto e preço (e a loja, se faltar) das peças que têm link, lendo a página da loja */
+  async function buscarInfo(form, st) {
+    const campo = (l, k) => l.querySelector(`[data-c="${k}"]`);
+    const alvo = [...form.querySelectorAll('[data-linhas="produtos"] > .linha')].filter(l => /^https:\/\//i.test(campo(l, "link").value.trim()) && (!campo(l, "foto").value.trim() || !campo(l, "preco").value));
+    st.className = "aviso";
+    if (!alvo.length) { st.textContent = "Todas as peças com link já têm foto e preço."; return; }
+    const lojaV = form.querySelector('[data-k="loja"]');
+    let ok = 0, falhas = 0, motivo = "";
+    for (const [i, l] of alvo.entries()) {
+      st.textContent = `Buscando fotos e preços… ${i + 1} de ${alvo.length}`;
+      try {
+        const r = await banco.funcaoAdmin("produto-info", { url: campo(l, "link").value.trim() });
+        if (r.foto && !campo(l, "foto").value.trim()) { campo(l, "foto").value = r.foto; const im = campo(l, "foto").closest(".foto-l").querySelector("img"); im.referrerPolicy = "no-referrer"; im.src = r.foto; }
+        if (r.preco && !campo(l, "preco").value) campo(l, "preco").value = r.preco;
+        if (r.titulo && !campo(l, "nome").value.trim()) campo(l, "nome").value = r.titulo;
+        if (r.loja) { if (lojaV && !lojaV.value.trim()) lojaV.value = r.loja; else if (lojaV && semAcento(lojaV.value) !== semAcento(r.loja) && !campo(l, "loja").value.trim()) campo(l, "loja").value = r.loja; }
+        (r.foto || r.preco) ? ok++ : falhas++;
+      } catch (e) { falhas++; motivo = e.message; }
+    }
+    st.className = falhas && !ok ? "aviso erro" : "aviso ok";
+    st.textContent = `${ok} de ${alvo.length} ${alvo.length === 1 ? "peça preenchida" : "peças preenchidas"}.` + (falhas ? ` ${falhas === 1 ? "Uma não deu certo" : falhas + " não deram certo"}${motivo ? ` (${motivo})` : ""}; preencha a foto à mão.` : " Confira e salve.");
+  }
+
   /* ====================== as abas ====================== */
   let SECOES = [], GRUPOS = [];
   const carregarApoio = async () => { [SECOES, GRUPOS] = await Promise.all([banco.listar("secoes", { ordem: "ordem.asc" }), banco.listar("grupos", { ordem: "ordem.asc" }).catch(() => [])]); };
@@ -150,38 +249,59 @@
   const telas = {
     vitrines: main => telaLista({
       tabela: "vitrines", titulo: "Vitrines", um: "Vitrine", ordem: "ordem.asc,criado_em.desc",
-      sub: "Cada vitrine é um post, live ou lista de achados, com os produtos e os links.",
-      async aoCarregar(linhas, extra, desenhar) {
+      sub: "Cada vitrine é um Reels (ou live, ou lista de achados) com as peças e os links.",
+      async aoCarregar(linhas, extra, desenhar, abrirNovo) {
         await carregarApoio();
-        extra.innerHTML = `<div class="filtros"><span class="rotulo">Seção</span><select id="fsec" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff"><option value="">Todas (${linhas.length})</option>${SECOES.map(s => `<option value="${esc(s.id)}" ${s.id === filtroSecao ? "selected" : ""}>${esc(s.titulo)} (${linhas.filter(v => v.secao === s.id).length})</option>`).join("")}</select></div>`;
+        const lojas = (await banco.listar("cupons_lojas").catch(() => [])).map(c => c.loja);
+        extra.innerHTML = `<div class="caixa colar">
+            <h3>Novo Reels: cole a mensagem</h3>
+            <p class="sub">Cole a mensagem que a automação manda com os links das peças. Se quiser, escreva o título na primeira linha e o link do Reels na segunda.</p>
+            <textarea id="msg" rows="6" aria-label="Mensagem com os links das peças" placeholder="Reel Renner brilho além das festas 30/11&#10;https://www.instagram.com/reel/…&#10;&#10;📌 Vestido curto acetinado ideal G&#10;https://…"></textarea>
+            <div class="filtros"><button class="b" id="lermsg" type="button">Montar a vitrine</button><span class="aviso erro" id="msgerro" role="alert"></span></div>
+          </div>
+          <div class="filtros"><span class="rotulo">Seção</span><select id="fsec" class="sel"><option value="">Todas (${linhas.length})</option>${SECOES.filter(s => !s.link).map(s => `<option value="${esc(s.id)}" ${s.id === filtroSecao ? "selected" : ""}>${esc(s.titulo)} (${linhas.filter(v => v.secao === s.id).length})</option>`).join("")}</select></div>`;
         extra.querySelector("#fsec").onchange = e => { filtroSecao = e.target.value; desenhar(); };
+        extra.querySelector("#lermsg").onclick = () => {
+          const r = lerMensagem(extra.querySelector("#msg").value, lojas);
+          if (!r.produtos.length) { extra.querySelector("#msgerro").textContent = "Não achei nenhuma peça com link nessa mensagem. Cada peça precisa do nome numa linha e do link na linha de baixo."; return; }
+          const { nota, ...vitrine } = r;
+          abrirNovo(vitrine, { buscar: true, nota });
+        };
       },
       filtrar: v => !filtroSecao || v.secao === filtroSecao,
       resumo: v => ({ foto: v.capa || ((v.produtos || []).find(p => p.foto) || {}).foto, t: esc(v.titulo) + (v.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (v.destaque ? '<span class="tag on">Destaque</span>' : ""),
-        d: esc([(SECOES.find(s => s.id === v.secao) || {}).titulo || v.secao, v.tipo, v.loja].filter(Boolean).join(" · ")) + ` · ${(v.produtos || []).length} peças` }),
-      novo: () => ({ secao: filtroSecao || (SECOES[0] || {}).id || "", titulo: "", tipo: "Reels", loja: "", capa: "", reels: "", post: "", destaque: false, visivel: true, ordem: 0, cupons: [], produtos: [], publicado_em: new Date().toISOString().slice(0, 10) }),
+        d: esc([(SECOES.find(s => s.id === v.secao) || {}).titulo || v.secao, v.loja].filter(Boolean).join(" · ")) + ` · ${(v.produtos || []).length} peças` }),
+      novo: () => ({ secao: filtroSecao || (SECOES.find(s => s.destaque) || SECOES.find(s => !s.link) || {}).id || "", titulo: "", tipo: "Reels", loja: "", capa: "", reels: "", destaque: false, visivel: true, ordem: 0, cupons: [], produtos: [], publicado_em: hojeISO() }),
       defs: (l, novo) => [
-        { k: "titulo", r: "Título", m: 6, dica: "Ex.: Reels 28/11" },
-        { k: "id", r: "Endereço da vitrine", m: 6, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco. Se deixar vazio, é criado a partir do título." : "O endereço não muda depois de criado, para não quebrar links já divulgados." },
-        { k: "secao", r: "Seção", t: "select", m: 4, op: () => SECOES.map(s => [s.id, s.titulo]) },
-        { k: "tipo", r: "Tipo", t: "select", m: 4, op: TIPOS },
+        { k: "titulo", r: "Título", m: 8, dica: "Ex.: Renner brilho além das festas" },
+        { k: "publicado_em", r: "Data do post", t: "data", m: 4 },
+        { k: "reels", r: "Link do Reels (ou do post) no Instagram", m: 8, dica: "https://www.instagram.com/reel/…" },
         { k: "loja", r: "Loja", m: 4, dica: "Ex.: Renner ou Várias lojas" },
-        { k: "capa", r: "Foto de capa", t: "foto", m: 6, pasta: "capas", ajuda: "Sem capa, o site usa a foto de um produto." },
-        { k: "publicado_em", r: "Data do post", t: "data", m: 3, ajuda: "Ordena os “últimos posts”." },
-        { k: "ordem", r: "Ordem", t: "numero", m: 3, ajuda: "Menor aparece primeiro." },
-        { k: "reels", r: "Link do Reels", m: 6, dica: "https://www.instagram.com/reel/…" },
-        { k: "post", r: "Link do post", m: 6, dica: "https://www.instagram.com/p/…" },
-        { k: "visivel", r: "Aparece no site", t: "sim", m: 6 },
-        { k: "destaque", r: "Marcar como destaque", t: "sim", m: 6 },
-        { k: "cupons", r: "Cupons desta vitrine", t: "linhas", novo: "Cupom", cols: [{ k: "loja", r: "Loja", m: 4 }, { k: "regra", r: "Regra", m: 5, dica: "Ex.: 30% off sem mínimo" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = desconto no link" }] },
-        { k: "produtos", r: "Produtos", t: "linhas", novo: "Produto", cols: [
-          { k: "nome", r: "Nome", m: 6 }, { k: "link", r: "Link de afiliado", m: 6, dica: "https://…" },
-          { k: "foto", r: "Foto", t: "foto", m: 6, pasta: "produtos" }, { k: "preco", r: "Preço (R$)", t: "numero", m: 2, passo: "0.01" }, { k: "loja", r: "Loja", m: 4, dica: "Se for diferente da vitrine" },
-          { k: "cat", r: "Categoria", m: 3, dica: "Roupas, Calçados…" }, { k: "tam", r: "Tamanho", m: 2 }, { k: "nota", r: "Observação", m: 4 }, { k: "botao", r: "Texto do botão", m: 3, dica: "Opcional" }] }
+        { k: "secao", r: "Seção", t: "select", m: 6, op: () => SECOES.filter(s => !s.link).map(s => [s.id, s.titulo]) },
+        { k: "capa", r: "Foto de capa (opcional)", t: "foto", m: 6, pasta: "capas", ajuda: "Uma foto ou um print do Reels. Sem capa, o site usa a foto da primeira peça." },
+        { k: "produtos", r: "Peças", t: "linhas", novo: "Peça", ajuda: "Nome e link de cada peça. Foto e preço são buscados na página da loja.", cols: [
+          { k: "nome", r: "Nome", m: 6 }, { k: "link", r: "Link", m: 6, dica: "https://…" },
+          { k: "foto", r: "Foto", t: "foto", m: 6, pasta: "produtos" }, { k: "preco", r: "Preço (R$)", t: "numero", m: 2, passo: "0.01" }, { k: "nota", r: "Observação", m: 4, dica: "Ex.: Uso P" },
+          { k: "loja", r: "Loja (se for outra)", m: 6 }, { k: "cat", r: "Categoria", m: 6, dica: "Roupas, Calçados, Acessórios…" }] },
+        { k: "cupons", r: "Cupons deste Reels", t: "linhas", novo: "Cupom", cols: [{ k: "loja", r: "Loja", m: 4 }, { k: "regra", r: "Regra", m: 5, dica: "Ex.: 30% off sem mínimo" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = desconto no link" }] },
+        { t: "grupo", r: "Mais opções", campos: [
+          { k: "id", r: "Endereço da vitrine", m: 6, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco. Se deixar vazio, é criado a partir do título." : "O endereço não muda depois de criado, para não quebrar links já divulgados." },
+          { k: "tipo", r: "Tipo", t: "select", m: 3, op: TIPOS }, { k: "ordem", r: "Ordem", t: "numero", m: 3, ajuda: "Menor aparece primeiro." },
+          { k: "visivel", r: "Aparece no site", t: "sim", m: 6 }, { k: "destaque", r: "Marcar como destaque", t: "sim", m: 6 }] }
       ],
-      validar(o, novo) { if (!o.titulo) return "Dê um título à vitrine."; if (!o.id) return "Informe o endereço da vitrine."; if (!o.secao) return "Crie uma seção antes (aba Seções).";
-        if (novo && [...SECOES.map(s => s.id), ...GRUPOS.map(g => g.id), "cupons", "busca"].includes(o.id)) return "Esse endereço já é usado por uma seção. Escolha outro.";
-        const semLink = o.produtos.find(p => !/^https?:\/\//i.test(p.link || "")); if (semLink) return `O produto “${semLink.nome || "sem nome"}” precisa de um link começando com https://`; return ""; },
+      /* Botão para buscar foto e preço das peças na página da loja */
+      aposAbrir(form, linha, novo, opc) {
+        const add = form.querySelector('[data-add="produtos"]'); if (!add) return;
+        add.insertAdjacentHTML("afterend", ' <button type="button" class="b claro mini" id="buscar">Buscar fotos e preços</button> <span class="aviso" id="buscar-st" role="status"></span>');
+        const btn = form.querySelector("#buscar"), st = form.querySelector("#buscar-st");
+        const rodar = async () => { btn.disabled = true; try { await buscarInfo(form, st); } finally { btn.disabled = false; } };
+        btn.onclick = rodar;
+        if (opc.buscar) rodar();
+      },
+      validar(o, novo) { if (!o.titulo) return "Dê um título à vitrine."; if (!o.id) return "Informe o endereço da vitrine (em Mais opções)."; if (!o.secao) return "Crie uma seção antes (aba Seções).";
+        if (o.reels && !/instagram\.com\//i.test(o.reels)) return "O link do Reels precisa ser um endereço do Instagram.";
+        if (novo && [...SECOES.map(s => s.id), ...GRUPOS.map(g => g.id), "cupons", "busca"].includes(o.id)) return "Esse endereço já é usado por uma seção. Mude o endereço em Mais opções.";
+        const semLink = o.produtos.find(p => !/^https?:\/\//i.test(p.link || "")); if (semLink) return `A peça “${semLink.nome || "sem nome"}” precisa de um link começando com https://`; return ""; },
       preparar(o) { o.produtos.forEach(p => { if (p.preco == null) delete p.preco; }); if (o.ordem == null) o.ordem = 0; }
     }, main),
 
@@ -339,5 +459,6 @@
       catch (err) { av.textContent = err.message; b.disabled = false; }
     });
   }
+  window.Vitrine.lerMensagem = lerMensagem;
   banco.sessao() ? moldura() : entrar();
 })();
