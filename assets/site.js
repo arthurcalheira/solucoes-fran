@@ -24,6 +24,8 @@
     inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
     busca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
     cupom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="1.5 2"/></svg>',
+    conversa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l1.4-4.1A7.5 7.5 0 1 1 8.6 18z"/><path d="M9 10.5h6M9 13.5h4"/></svg>',
+    fora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
     peca: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M36 12h28l26 16-10 18-10-6v54H30V40l-10 6-10-18z"/></svg>'
   };
 
@@ -222,14 +224,15 @@
   /* ---------- página inicial ---------- */
   /* Texto do cupom: separa a porcentagem ("30% OFF") da condição, para ficar fácil de ler */
   function textoCupom(c) {
-    const tx = String(c.regra || ""), m = tx.match(/(\d+\s*%)\s*off/i);
+    const tx = String(c.regra || ""), m = tx.match(/(at[eé]\s+)?(\d+\s*%)\s*off/i);
     if (!m) return { html: `<span class="r">${esc(tx || "Cupom de desconto")}</span>`, soLink: false };
-    let cond = tx.replace(m[0], "").replace(/^[\s,]+/, "").trim();
+    /* O que sobra depois da porcentagem vira a condição: "+ frete grátis…" perde o "+", "(…)" perde os parênteses */
+    let cond = tx.replace(m[0], "").replace(/^[\s,+]+/, "").replace(/^\((.*)\)$/, "$1").trim();
     const soLink = /link/i.test(cond);
     cond = cond.replace(/,?\s*somente atrav[eé]s dos links/i, "").replace(/\(on-?line\)/i, "no site").trim()
-      .replace(/acima de (R\$\s*)?(\d+)/i, "Em compras acima de R$ $2").replace(/^sem m[ií]nimo/i, "Sem valor mínimo");
+      .replace(/^acima de (R\$\s*)?(\d+)/i, "Em compras acima de R$ $2").replace(/^sem m[ií]nimo/i, "Sem valor mínimo");
     cond = cond ? cond.charAt(0).toUpperCase() + cond.slice(1) : "";
-    return { html: `<span class="pct">${esc(m[1].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(cond)}${soLink ? `${cond ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
+    return { html: `<span class="pct">${m[1] ? "Até " : ""}${esc(m[2].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(cond)}${soLink ? `${cond ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
   }
   function bilhete(c) {
     const { html, soLink } = textoCupom(c);
@@ -244,7 +247,7 @@
   }
   function cartaoSecao({ href, link, fotos, titulo, desc, contagem, destaque }) {
     return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` data-ext="${esc(titulo)}"` : ""}>
-      <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${ICO.sacola}</span>`}</span>
+      <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${!link ? ICO.sacola : /whatsapp|wa\.me|wa\.link/i.test(link) ? ICO.conversa : ICO.fora}</span>`}</span>
       <span class="s-text"><span class="s-kicker"></span><span class="s-title">${esc(titulo)}</span>${desc ? `<span class="s-desc">${esc(desc)}</span>` : ""}<span class="s-count">${esc(contagem)}</span></span>
       <span class="chev">${ICO.seta}</span>
     </a>`;
@@ -252,7 +255,7 @@
   const fotosDaSecao = sec => { if (sec.capa) return [sec.capa]; const l = vitrinesDa(sec.id), c = capasDa(l); return l.map(v => c[v.id]).filter(Boolean).slice(0, 3); };
   function listaSecoes() {
     const dest = secaoDestaque(), cartoes = [];
-    if (dest) { const n = vitrinesDa(dest.id).length; cartoes.push(cartaoSecao({ href: dest.id, fotos: fotosDaSecao(dest), titulo: dest.titulo, desc: dest.descricao, contagem: n ? plural(n, "vitrine", "vitrines") : "Em breve", destaque: true })); }
+    if (dest) { const n = vitrinesDa(dest.id).length; cartoes.push(cartaoSecao({ href: dest.id, fotos: fotosDaSecao(dest), titulo: dest.titulo, desc: dest.descricao, contagem: n ? plural(n, "vitrine", "vitrines") : "Em breve", destaque: n > 0 })); }
     GRUPOS.forEach(g => {
       const membros = SECOES.filter(s => s.grupo === g.id && s !== dest && !ehLoja(s)); if (!membros.length) return;
       const comVit = membros.filter(s => vitrinesDa(s.id).length), n = membros.reduce((a, s) => a + vitrinesDa(s.id).length, 0);
