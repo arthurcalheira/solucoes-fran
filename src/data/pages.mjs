@@ -270,7 +270,7 @@ export const sellerCodePages = {
     accent: '#6E1423',
     accentText: '#ffffff',
     eyebrow: 'Código de vendedora',
-    code: '7C2336',
+    code: '7B1313',
     intro: 'Basta adicionar o código na mochila e aproveitar.',
     ctaLabel: 'Copiei o código, ir para a loja',
     // URL limpa: a versão em produção tinha um `gclid` de outro clique de
@@ -280,7 +280,7 @@ export const sellerCodePages = {
     benefits: [
       {
         title: '10% OFF',
-        description: 'Use o código de vendedora 7C2336 e ganhe 10% de desconto nas suas compras',
+        description: 'Use o código de vendedora 7B1313 e ganhe 10% de desconto nas suas compras',
       },
     ],
     helpLabel: 'Precisa de Ajuda? Me Chama no Direct!',

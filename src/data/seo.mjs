@@ -31,7 +31,7 @@ const CART_WORD = {
 // Data em que a dona conferiu os códigos e benefícios de todas as lojas ativas.
 // Atualize À MÃO quando reconferir — nenhum teste sabe se está velha, e uma data
 // que avança sozinha (data de build) afirmaria uma verificação que não houve.
-export const UPDATED = { iso: '2026-09-20', label: '20/09/2026' };
+export const UPDATED = { iso: '2026-11-05', label: '05/11/2026' };
 
 // slug (= caminho da rota) -> dados da página. `home` é a raiz. Só páginas
 // ativas: `inactive: true` tira do sitemap, das imagens OG e dos testes.

@@ -11,7 +11,7 @@ test('fabula page has code, store link and both groups', () => {
 
 test('offpremium page has code, clean store link (no gclid) and both groups', () => {
   const html = readFileSync('dist/offpremium/index.html', 'utf8');
-  assert.match(html, /7C2336/);
+  assert.match(html, /7B1313/);
   assert.match(html, /https:\/\/www\.offpremium\.com\.br\/"/);
   assert.doesNotMatch(html, /gclid/);
   assert.match(html, /Grupo Renner \/ RCHLO \/ C&amp;A/);
