@@ -210,17 +210,67 @@
     return `<span class="logo ini">${esc(iniciaisLoja(c.loja))}</span>`;
   }
   const labelProduto = (p, v) => p.botao ? p.botao.replace(/^Ver (na|no|em) /i, "") : (p.loja || (v && v.loja && v.loja !== "Várias lojas" ? v.loja : "")) || "Ver produto";
+  /* Regras por tipo de peça para cupons específicos (ex.: VESTIDOS10 aplica só em vestidos) */
+  const REGRAS_PECA = [
+    [/\bvestidos?\b/, n => /\bvestidos?\b/.test(n)],
+    [/\bcalcas?\b/, n => /\bcalcas?\b/.test(n)],
+    [/\bsaias?\b/, n => /\bsaias?\b/.test(n)],
+    [/\bjeans\b/, n => /\bjeans\b/.test(n)],
+    [/\b(?:calcados?|sapatos?|sandalias?|tenis|botas?)\b/, (n, cat) => cat === "Calçados" || /sandali|tenis|sapat|bota|scarpin|rasteir|tamanco|mule/.test(n)],
+    [/\b(?:bolsas?|acessorios?)\b/, (n, cat) => cat === "Acessórios" || /bolsa|cinto|brinco|colar|oculos/.test(n)],
+    [/\b(?:blusas?|camisas?|regatas?)\b/, n => /\b(?:blusas?|camisas?|regatas?)\b/.test(n)],
+    [/\b(?:beleza|perfumes?)\b/, (n, cat) => cat === "Beleza"]
+  ];
+  /* Calcula o preço já com os cupons aplicáveis (da vitrine ou, na falta deles, da loja em Cupons) */
+  function descontoDe(p, v) {
+    const preco = Number(p.preco);
+    if (!(preco > 0)) return null;
+    const lojaP = p.loja || (v && v.loja && v.loja !== "Várias lojas" ? v.loja : "");
+    const nomeNorm = semAcento(p.nome || "");
+    const filtrar = lista => (Array.isArray(lista) ? lista : []).filter(c => {
+      if (!c || !c.regra) return false;
+      const rg = semAcento(c.regra);
+      if (/primeira compra|cashback|fisica/.test(rg) || /fisica/.test(semAcento(c.loja || ""))) return false;
+      if (c.loja && lojaP && slug(c.loja) !== slug(lojaP)) return false;
+      const m = String(c.regra).match(/(\d+(?:[.,]\d+)?)\s*%/);
+      if (!m) return false;
+      const pct = Number(m[1].replace(",", "."));
+      if (!(pct > 0 && pct <= 80)) return false;
+      const mm = String(c.regra).match(/(?:acima de|a partir de|m[ií]nimo(?:\s+de)?)\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);
+      if (mm) { const min = Number(mm[1].replace(/\./g, "").replace(",", ".")); if (Number.isFinite(min) && preco < min) return false; }
+      const textoCupom = semAcento(`${c.codigo || ""} ${c.regra || ""}`).replace(/\d+/g, " ");
+      const regraPeca = REGRAS_PECA.find(([re]) => re.test(textoCupom));
+      if (regraPeca && !regraPeca[1](nomeNorm, p.cat)) return false;
+      return true;
+    });
+    let lista = v ? filtrar(v.cupons) : [];
+    if (!lista.length && lojaP) lista = filtrar(CUPONS.filter(c => c.loja && slug(c.loja) === slug(lojaP)));
+    if (!lista.length) return null;
+    let fator = 1;
+    lista.forEach(c => {
+      const m = String(c.regra).match(/(\d+(?:[.,]\d+)?)\s*%/);
+      fator *= (1 - Number(m[1].replace(",", ".")) / 100);
+    });
+    if (fator < 0.2 || fator >= 1) return null;
+    const final = Math.round(preco * fator * 100) / 100;
+    const pct = Math.round((1 - fator) * 100);
+    const temCodigo = lista.some(c => c.codigo);
+    return { original: preco, final, pct, label: temCodigo ? (lista.length > 1 ? `-${pct}% c/ cupons` : `-${pct}% c/ cupom`) : `-${pct}% no link` };
+  }
   /* Card de produto. A área toda abre o link da loja; "de" (opcional) leva à vitrine de origem */
   function cardProduto(p, i, { v = null, selo = false, de = false } = {}) {
+    const vit = v || p._v;
+    const desc = descontoDe(p, vit);
     return `<article class="card">
       <a class="card-a" href="${url(p.link)}" target="_blank" rel="noopener" data-pi="${i}">
         <div class="pic">${selo && p.loja ? `<span class="pbadge">${esc(p.loja)}</span>` : ""}${p.foto ? `<img src="${url(p.foto)}" alt="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ICO.peca}</div>
         <div class="info">
-          <span class="lj">${esc(labelProduto(p, v || p._v))}</span>
+          <span class="lj">${esc(labelProduto(p, vit))}</span>
           <p class="name">${esc(p.nome)}</p>
           ${p.tam ? `<span class="size">Tamanho ${esc(p.tam)}</span>` : ""}
           ${p.nota ? `<span class="size">${esc(p.nota)}</span>` : ""}
-          ${Number(p.preco) ? `<span class="price">${brl(p.preco)}</span>` : ""}
+          ${desc ? `<div class="price-box"><span class="price off">${brl(desc.final)}</span><span class="price-old">${brl(desc.original)}</span><span class="price-tag">${esc(desc.label)}</span></div>`
+            : (Number(p.preco) ? `<span class="price">${brl(p.preco)}</span>` : "")}
         </div>
       </a>
       ${de && p._v ? `<a class="from" href="#${esc(p._v.id)}">${esc(p._v.titulo)}</a>` : ""}
@@ -371,7 +421,7 @@
       ${cupons.length ? `<div class="coupons">${cupons.map(c => `<div class="coupon">
         <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (c.regra ? " · " : "") : ""}${esc(c.regra || "")}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
         ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`).join("")}</div>` : ""}
-      ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${ig.includes("/p/") ? "Ver o post no Instagram" : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
+      ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${v.tipo === "Carrossel" || ig.includes("/p/") ? (v.tipo === "Post" ? "Ver o post no Instagram" : "Ver o carrossel no Instagram") : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
     </section>
     <div class="bar">
       <span class="count" id="v-count">${pecasTxt(itens.length)}</span>
