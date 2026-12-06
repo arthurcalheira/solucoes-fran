@@ -100,8 +100,68 @@
     });
   }
 
+  /* ====================== editor rápido de capa ====================== */
+  function abrirEditorCapa({ titulo, sub = "", atual = "", fallback = "", pasta = "capas", opcoes = [], aoSalvar }) {
+    document.querySelector(".modal-fundo")?.remove();
+    const fotosUnicas = [];
+    const vistas = new Set();
+    opcoes.forEach(o => { if (o && o.foto && !vistas.has(o.foto)) { vistas.add(o.foto); fotosUnicas.push(o); } });
+    const modal = document.createElement("div");
+    modal.className = "modal-fundo";
+    modal.innerHTML = `<div class="modal-cx" role="dialog" aria-modal="true" aria-label="Editar capa">
+      <div class="cab"><div><h3>${esc(titulo)}</h3>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div><button type="button" class="b claro mini" id="m-fechar" aria-label="Fechar">✕</button></div>
+      <div class="capa-ed">
+        <div class="capa-prev"><img id="m-img" src="" alt="" referrerpolicy="no-referrer"><span class="capa-tag" id="m-tag"></span></div>
+        <div class="capa-ctrl">
+          <div class="filtros">
+            <span class="b mini sobe">Enviar nova foto<input type="file" accept="image/*" id="m-up" aria-label="Enviar nova foto"></span>
+            <button type="button" class="b claro mini" id="m-auto">Usar automática</button>
+          </div>
+          <div class="cp"><label for="m-url">Ou cole o endereço da foto</label><input type="text" id="m-url" value="${esc(atual)}" placeholder="https://…"></div>
+          <p class="aviso" id="m-aviso" role="status"></p>
+        </div>
+      </div>
+      ${fotosUnicas.length ? `<div class="capa-opcoes"><span class="rotulo">Ou toque numa foto deste post</span><div class="capa-grid">${fotosUnicas.map(o => `<button type="button" class="capa-op" data-u="${esc(o.foto)}" title="${esc(o.label || "")}"><img src="${esc(o.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(o.label || "")}</span></button>`).join("")}</div></div>` : ""}
+      <div class="modal-rodape"><button type="button" class="b" id="m-salvar">Salvar capa</button><button type="button" class="b claro" id="m-canc">Cancelar</button></div>
+    </div>`;
+    document.body.append(modal);
+    const img = modal.querySelector("#m-img"), tag = modal.querySelector("#m-tag"), inp = modal.querySelector("#m-url"), av = modal.querySelector("#m-aviso");
+    const fechar = () => { modal.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = e => { if (e.key === "Escape") fechar(); };
+    document.addEventListener("keydown", onKey);
+    const atualizar = () => {
+      const v = inp.value.trim(), mostra = v || fallback;
+      img.referrerPolicy = "no-referrer";
+      img.setAttribute("src", mostra || "");
+      tag.textContent = v ? "Capa escolhida" : (fallback ? "Automática" : "Sem capa");
+      modal.querySelectorAll(".capa-op").forEach(b => b.classList.toggle("ativa", b.dataset.u === v));
+    };
+    atualizar();
+    inp.addEventListener("input", atualizar);
+    modal.addEventListener("click", e => {
+      if (e.target === modal || e.target.closest("#m-fechar") || e.target.closest("#m-canc")) return fechar();
+      const op = e.target.closest(".capa-op");
+      if (op) { inp.value = op.dataset.u; av.textContent = ""; atualizar(); }
+    });
+    modal.querySelector("#m-auto").onclick = () => { inp.value = ""; av.textContent = ""; atualizar(); };
+    modal.querySelector("#m-up").addEventListener("change", async e => {
+      const arq = e.target.files[0]; if (!arq) return;
+      const btn = e.target.parentElement, txt = btn.firstChild, antes = txt.textContent;
+      txt.textContent = "Enviando…"; av.className = "aviso"; av.textContent = "";
+      try { inp.value = await banco.enviarFoto(arq, pasta); atualizar(); }
+      catch (err) { av.className = "aviso erro"; av.textContent = "Não foi possível enviar a foto: " + err.message; }
+      txt.textContent = antes; e.target.value = "";
+    });
+    modal.querySelector("#m-salvar").onclick = async () => {
+      const btn = modal.querySelector("#m-salvar"), val = inp.value.trim();
+      btn.disabled = true; av.className = "aviso"; av.textContent = "Salvando…";
+      try { await aoSalvar(val); fechar(); }
+      catch (err) { av.className = "aviso erro"; av.textContent = "Não foi possível salvar: " + err.message; btn.disabled = false; }
+    };
+  }
+
   /* ====================== tela genérica: lista + edição ====================== */
-  /* def: { tabela, titulo, sub, ordem, um, defs(linha, novo), novo(), resumo(linha) -> {foto, t, d}, validar(obj, novo), preparar(obj), aposSalvar(obj), voltar } */
+  /* def: { tabela, titulo, sub, ordem, um, defs(linha, novo), novo(), resumo(linha) -> {foto, t, d}, validar(obj, novo), preparar(obj), aposSalvar(obj), voltar, editarCapa(linha, desenhar) } */
   async function telaLista(def, main) {
     main.innerHTML = `<div class="cab"><div><h2>${esc(def.titulo)}</h2>${def.sub ? `<p class="sub">${esc(def.sub)}</p>` : ""}</div><div class="acoes">${def.voltar ? `<button class="b claro" id="voltar-lista">← ${esc(def.voltar.texto)}</button>` : ""}<button class="b" id="novo">+ ${esc(def.um)}</button></div></div><div id="extra"></div><div class="lista" id="lista"><p class="vazio">Carregando…</p></div>`;
     if (def.voltar) main.querySelector("#voltar-lista").onclick = def.voltar.acao;
@@ -109,10 +169,11 @@
     const lista = main.querySelector("#lista");
     const desenhar = () => {
       const vis = def.filtrar ? linhas.filter(def.filtrar) : linhas;
+      const temCapa = Boolean(def.editarCapa);
       lista.innerHTML = vis.length ? vis.map(l => { const r = def.resumo(l); return `<div class="item" data-id="${esc(l.id)}">
-        ${r.foto ? `<img class="mini-foto" src="${esc(r.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="mini-foto vazia">${esc(String(r.t || "?").replace(/<[^>]+>/g, "").trim()[0] || "?")}</span>`}
+        ${r.foto ? `<img class="mini-foto${temCapa ? " clicavel" : ""}" src="${esc(r.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer"${temCapa ? ' data-capa title="Trocar capa"' : ""}>` : `<span class="mini-foto vazia${temCapa ? " clicavel" : ""}"${temCapa ? ' data-capa title="Escolher capa"' : ""}>${esc(String(r.t || "?").replace(/<[^>]+>/g, "").trim()[0] || "?")}</span>`}
         <div style="min-width:0"><div class="t">${r.t}</div><div class="d">${r.d || ""}</div></div>
-        <div class="acoes"><button class="b claro mini" data-ed>Editar</button><button class="b perigo mini" data-del>Apagar</button></div></div>`; }).join("")
+        <div class="acoes">${temCapa ? '<button class="b claro mini" data-capa>Capa</button>' : ""}<button class="b claro mini" data-ed>Editar</button><button class="b perigo mini" data-del>Apagar</button></div></div>`; }).join("")
         : `<p class="vazio">Nada por aqui ainda. Toque em “+ ${esc(def.um)}”.</p>`;
     };
     const carregar = async () => { try { linhas = await banco.listar(def.tabela, { ordem: def.ordem }); def.linhas = linhas;
@@ -122,6 +183,7 @@
     lista.addEventListener("click", async e => {
       const it = e.target.closest(".item"); if (!it) return;
       const l = linhas.find(x => String(x.id) === it.dataset.id); if (!l) return;
+      if (def.editarCapa && e.target.closest("[data-capa]")) return def.editarCapa(l, desenhar);
       if (e.target.closest("[data-ed]")) return editar(def, l, false, main, () => telaLista(def, main));
       if (e.target.closest("[data-del]")) {
         if (!confirm(`Apagar “${def.resumo(l).t.replace(/<[^>]+>/g, "").trim()}”? Isso não pode ser desfeito.`)) return;
@@ -380,78 +442,192 @@
   let filtroSecao = "";
 
   const telas = {
-    vitrines: main => telaLista({
-      tabela: "vitrines", titulo: "Vitrines", um: "Vitrine", ordem: "ordem.asc,criado_em.desc",
-      sub: "Cada vitrine é um Reels (ou live, ou lista de achados) com as peças e os links.",
-      async aoCarregar(linhas, extra, desenhar, abrirNovo) {
-        await carregarApoio();
-        const lojas = (await banco.listar("cupons_lojas").catch(() => [])).map(c => c.loja);
-        const opSecs = secoesParaVitrine();
-        if (filtroSecao && !opSecs.some(s => s.id === filtroSecao)) filtroSecao = "";
-        extra.innerHTML = `<div class="caixa colar">
-            <h3>Novo Reels: cole a mensagem</h3>
-            <p class="sub">Cole a mensagem que a automação manda com os links das peças. Funciona com o link na linha de baixo ou na mesma linha do nome.</p>
-            <textarea id="msg" rows="6" aria-label="Mensagem com os links das peças" placeholder="Reel Renner brilho além das festas 30/11&#10;https://www.instagram.com/reel/…&#10;&#10;📌 Vestido curto acetinado ideal G&#10;https://…"></textarea>
-            <div class="filtros"><button class="b" id="lermsg" type="button">Montar a vitrine</button><span class="aviso erro" id="msgerro" role="alert"></span></div>
-          </div>
-          <div class="filtros"><span class="rotulo">Seção</span><select id="fsec" class="sel"><option value="">Todas (${linhas.length})</option>${opSecs.map(s => `<option value="${esc(s.id)}" ${s.id === filtroSecao ? "selected" : ""}>${esc(s.titulo)} (${linhas.filter(v => v.secao === s.id).length})</option>`).join("")}</select></div>`;
-        extra.querySelector("#fsec").onchange = e => { filtroSecao = e.target.value; desenhar(); };
-        extra.querySelector("#lermsg").onclick = () => {
-          const r = lerMensagem(extra.querySelector("#msg").value, lojas);
-          if (!r.produtos.length) { extra.querySelector("#msgerro").textContent = "Não achei nenhuma peça com link nessa mensagem. Cada peça precisa do nome e de um link (na mesma linha ou na linha de baixo)."; return; }
-          const { nota, ...vitrine } = r;
-          abrirNovo(vitrine, { buscar: true, nota });
-        };
-      },
-      filtrar: v => !filtroSecao || v.secao === filtroSecao,
-      resumo: v => ({ foto: v.capa || ((v.produtos || []).find(p => p.foto) || {}).foto, t: esc(v.titulo) + (v.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (v.destaque ? '<span class="tag on">Destaque</span>' : ""),
-        d: esc([(SECOES.find(s => s.id === v.secao) || {}).titulo || v.secao, v.loja].filter(Boolean).join(" · ")) + ` · ${(v.produtos || []).length} peças` }),
-      novo: () => ({ secao: filtroSecao || (secoesParaVitrine().find(s => s.destaque) || secoesParaVitrine()[0] || {}).id || "", titulo: "", tipo: "Reels", loja: "", capa: "", reels: "", destaque: false, visivel: true, ordem: 0, cupons: [], produtos: [], publicado_em: hojeISO() }),
-      defs: (l, novo) => [
-        { k: "titulo", r: "Título", m: 8, dica: "Ex.: Renner brilho além das festas" },
-        { k: "publicado_em", r: "Data do post", t: "data", m: 4 },
-        { k: "reels", r: "Link do Reels (ou do post) no Instagram", m: 8, dica: "https://www.instagram.com/reel/…" },
-        { k: "loja", r: "Loja", m: 4, dica: "Ex.: Renner ou Várias lojas" },
-        { k: "secao", r: "Seção", t: "select", m: 6, op: () => secoesParaVitrine(l.secao).map(s => [s.id, s.titulo]) },
-        { k: "capa", r: "Foto de capa (opcional)", t: "foto", m: 6, pasta: "capas", ajuda: "Uma foto ou um print do Reels. Sem capa, o site usa a foto da primeira peça." },
-        { k: "produtos", r: "Peças", t: "linhas", novo: "Peça", ajuda: "Nome e link de cada peça. Foto e preço são buscados na página da loja.", cols: [
-          { k: "nome", r: "Nome", m: 6 }, { k: "link", r: "Link", m: 6, dica: "https://…" },
-          { k: "foto", r: "Foto", t: "foto", m: 6, pasta: "produtos" }, { k: "preco", r: "Preço (R$)", t: "numero", m: 2, passo: "0.01" }, { k: "nota", r: "Observação", m: 4, dica: "Ex.: Uso P" },
-          { k: "loja", r: "Loja (se for outra)", m: 6 }, { k: "cat", r: "Categoria", m: 6, dica: "Roupas, Calçados, Acessórios…" }] },
-        { k: "cupons", r: "Cupons deste Reels", t: "linhas", novo: "Cupom", cols: [{ k: "loja", r: "Loja", m: 4 }, { k: "regra", r: "Regra", m: 5, dica: "Ex.: 30% off sem mínimo" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = desconto no link" }] },
-        { t: "grupo", r: "Mais opções", campos: [
-          { k: "id", r: "Endereço da vitrine", m: 6, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco. Se deixar vazio, é criado a partir do título." : "O endereço não muda depois de criado, para não quebrar links já divulgados." },
-          { k: "tipo", r: "Tipo", t: "select", m: 3, op: TIPOS }, { k: "ordem", r: "Ordem", t: "numero", m: 3, ajuda: "Menor aparece primeiro." },
-          { k: "visivel", r: "Aparece no site", t: "sim", m: 6 }, { k: "destaque", r: "Marcar como destaque", t: "sim", m: 6 }] }
-      ],
-      /* Botão para buscar foto e preço das peças na página da loja (cancelável) */
-      aposAbrir(form, linha, novo, opc) {
-        const add = form.querySelector('[data-add="produtos"]'); if (!add) return;
-        add.insertAdjacentHTML("afterend", ' <button type="button" class="b claro mini" id="buscar">Buscar fotos e preços</button> <span class="aviso" id="buscar-st" role="status"></span>');
-        const btn = form.querySelector("#buscar"), st = form.querySelector("#buscar-st");
-        let ctrl = null;
-        form._cancelar = () => { if (ctrl) { ctrl.abort(); ctrl = null; } };
-        const rodar = async () => {
-          if (ctrl) { ctrl.abort(); ctrl = null; btn.textContent = "Buscar fotos e preços"; return; }
-          ctrl = new AbortController();
-          btn.textContent = "Cancelar busca";
-          try { await buscarInfo(form, st, ctrl.signal); }
-          finally { ctrl = null; btn.textContent = "Buscar fotos e preços"; }
-        };
-        btn.onclick = rodar;
-        if (opc.buscar) rodar();
-      },
-      validar(o, novo) { if (!o.titulo) return "Dê um título à vitrine."; if (!o.id) return "Informe o endereço da vitrine (em Mais opções)."; if (!o.secao) return "Crie uma seção antes (aba Seções).";
-        if (o.reels && !/instagram\.com\//i.test(o.reels)) return "O link do Reels precisa ser um endereço do Instagram.";
-        if (novo && ([...SECOES.map(s => s.id), ...GRUPOS.map(g => g.id)].includes(o.id) || idReservado(o.id))) return "Esse endereço já é usado pelo site ou começa com loja-/comprar-. Mude o endereço em Mais opções.";
-        const semLink = o.produtos.find(p => !/^https?:\/\//i.test(p.link || "")); if (semLink) return `A peça “${semLink.nome || "sem nome"}” precisa de um link começando com https://`; return ""; },
-      preparar(o) { o.produtos.forEach(p => { if (p.preco == null) delete p.preco; }); if (o.ordem == null) o.ordem = 0; }
-    }, main),
+    vitrines: main => {
+      const fotoAuto = v => {
+        const ps = Array.isArray(v.produtos) ? v.produtos : [];
+        return (ps.find(p => p.foto && p.cat !== "Calçados") || ps.find(p => p.foto) || {}).foto || "";
+      };
+      const abrirCapaSecao = (sec, todasVits) => {
+        if (!sec) return;
+        const vitsDaSec = todasVits.filter(v => v.secao === sec.id);
+        const opcoes = vitsDaSec.flatMap(v => [
+          ...(v.capa ? [{ foto: v.capa, label: v.titulo }] : []),
+          ...(v.produtos || []).filter(p => p.foto).map(p => ({ foto: p.foto, label: `${v.titulo} · ${p.nome || ""}` }))
+        ]);
+        const fallback = (vitsDaSec.map(v => v.capa || fotoAuto(v)).find(Boolean)) || "";
+        abrirEditorCapa({
+          titulo: `Capa da seção “${sec.titulo}”`,
+          sub: "Aparece no cartão desta seção na página inicial. Deixe automática para mostrar o mosaico dos posts.",
+          atual: sec.capa || "",
+          fallback,
+          pasta: "secoes",
+          opcoes,
+          async aoSalvar(capa) {
+            await banco.atualizar("secoes", sec.id, { capa });
+            sec.capa = capa;
+          }
+        });
+      };
+      return telaLista({
+        tabela: "vitrines", titulo: "Vitrines", um: "Vitrine", ordem: "ordem.asc,criado_em.desc",
+        sub: "Cada vitrine é um Reels (ou live, ou lista de achados) com as peças e os links. Toque em “Capa” ou na miniatura para trocar a foto de um post.",
+        async aoCarregar(linhas, extra, desenhar, abrirNovo) {
+          await carregarApoio();
+          const lojas = (await banco.listar("cupons_lojas").catch(() => [])).map(c => c.loja);
+          const opSecs = secoesParaVitrine();
+          if (filtroSecao && !opSecs.some(s => s.id === filtroSecao)) filtroSecao = "";
+          const secAlvo = () => opSecs.find(s => s.id === filtroSecao) || opSecs.find(s => s.destaque) || opSecs[0];
+          extra.innerHTML = `<div class="caixa colar">
+              <h3>Novo Reels: cole a mensagem</h3>
+              <p class="sub">Cole a mensagem que a automação manda com os links das peças. Funciona com o link na linha de baixo ou na mesma linha do nome.</p>
+              <textarea id="msg" rows="6" aria-label="Mensagem com os links das peças" placeholder="Reel Renner brilho além das festas 30/11&#10;https://www.instagram.com/reel/…&#10;&#10;📌 Vestido curto acetinado ideal G&#10;https://…"></textarea>
+              <div class="filtros"><button class="b" id="lermsg" type="button">Montar a vitrine</button><span class="aviso erro" id="msgerro" role="alert"></span></div>
+            </div>
+            <div class="filtros"><span class="rotulo">Seção</span><select id="fsec" class="sel"><option value="">Todas (${linhas.length})</option>${opSecs.map(s => `<option value="${esc(s.id)}" ${s.id === filtroSecao ? "selected" : ""}>${esc(s.titulo)} (${linhas.filter(v => v.secao === s.id).length})</option>`).join("")}</select>${secAlvo() ? `<button type="button" class="b claro mini" id="capa-secao">Capa da aba ${esc(secAlvo().titulo)}</button>` : ""}</div>`;
+          const btnCapaSec = extra.querySelector("#capa-secao");
+          const atualizarBtnSec = () => {
+            const s = secAlvo();
+            if (btnCapaSec && s) btnCapaSec.textContent = `Capa da aba ${s.titulo}`;
+          };
+          if (btnCapaSec) btnCapaSec.onclick = () => abrirCapaSecao(secAlvo(), linhas);
+          extra.querySelector("#fsec").onchange = e => { filtroSecao = e.target.value; atualizarBtnSec(); desenhar(); };
+          extra.querySelector("#lermsg").onclick = () => {
+            const r = lerMensagem(extra.querySelector("#msg").value, lojas);
+            if (!r.produtos.length) { extra.querySelector("#msgerro").textContent = "Não achei nenhuma peça com link nessa mensagem. Cada peça precisa do nome e de um link (na mesma linha ou na linha de baixo)."; return; }
+            const { nota, ...vitrine } = r;
+            abrirNovo(vitrine, { buscar: true, nota });
+          };
+        },
+        filtrar: v => !filtroSecao || v.secao === filtroSecao,
+        editarCapa(v, desenhar) {
+          const fallback = fotoAuto(v);
+          const opcoes = (v.produtos || []).filter(p => p.foto).map(p => ({ foto: p.foto, label: p.nome || "Peça" }));
+          abrirEditorCapa({
+            titulo: `Capa de “${v.titulo}”`,
+            sub: "Essa foto aparece na aba Reels, em Último post e em Últimos posts na página inicial.",
+            atual: v.capa || "",
+            fallback,
+            pasta: "capas",
+            opcoes,
+            async aoSalvar(capa) {
+              await banco.atualizar("vitrines", v.id, { capa });
+              v.capa = capa;
+              desenhar();
+            }
+          });
+        },
+        resumo: v => ({ foto: v.capa || fotoAuto(v), t: esc(v.titulo) + (v.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (v.destaque ? '<span class="tag on">Destaque</span>' : ""),
+          d: esc([(SECOES.find(s => s.id === v.secao) || {}).titulo || v.secao, v.loja].filter(Boolean).join(" · ")) + ` · ${(v.produtos || []).length} peças` + (v.capa ? " · capa própria" : "") }),
+        novo: () => ({ secao: filtroSecao || (secoesParaVitrine().find(s => s.destaque) || secoesParaVitrine()[0] || {}).id || "", titulo: "", tipo: "Reels", loja: "", capa: "", reels: "", destaque: false, visivel: true, ordem: 0, cupons: [], produtos: [], publicado_em: hojeISO() }),
+        defs: (l, novo) => [
+          { k: "titulo", r: "Título", m: 8, dica: "Ex.: Renner brilho além das festas" },
+          { k: "publicado_em", r: "Data do post", t: "data", m: 4 },
+          { k: "reels", r: "Link do Reels (ou do post) no Instagram", m: 8, dica: "https://www.instagram.com/reel/…" },
+          { k: "loja", r: "Loja", m: 4, dica: "Ex.: Renner ou Várias lojas" },
+          { k: "secao", r: "Seção", t: "select", m: 6, op: () => secoesParaVitrine(l.secao).map(s => [s.id, s.titulo]) },
+          { k: "capa", r: "Foto de capa (opcional)", t: "foto", m: 6, pasta: "capas", ajuda: "Uma foto, print do Reels ou toque numa peça abaixo. Sem capa, o site usa a foto da primeira peça." },
+          { k: "produtos", r: "Peças", t: "linhas", novo: "Peça", ajuda: "Nome e link de cada peça. Foto e preço são buscados na página da loja.", cols: [
+            { k: "nome", r: "Nome", m: 6 }, { k: "link", r: "Link", m: 6, dica: "https://…" },
+            { k: "foto", r: "Foto", t: "foto", m: 6, pasta: "produtos" }, { k: "preco", r: "Preço (R$)", t: "numero", m: 2, passo: "0.01" }, { k: "nota", r: "Observação", m: 4, dica: "Ex.: Uso P" },
+            { k: "loja", r: "Loja (se for outra)", m: 6 }, { k: "cat", r: "Categoria", m: 6, dica: "Roupas, Calçados, Acessórios…" }] },
+          { k: "cupons", r: "Cupons deste Reels", t: "linhas", novo: "Cupom", cols: [{ k: "loja", r: "Loja", m: 4 }, { k: "regra", r: "Regra", m: 5, dica: "Ex.: 30% off sem mínimo" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = desconto no link" }] },
+          { t: "grupo", r: "Mais opções", campos: [
+            { k: "id", r: "Endereço da vitrine", m: 6, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco. Se deixar vazio, é criado a partir do título." : "O endereço não muda depois de criado, para não quebrar links já divulgados." },
+            { k: "tipo", r: "Tipo", t: "select", m: 3, op: TIPOS }, { k: "ordem", r: "Ordem", t: "numero", m: 3, ajuda: "Menor aparece primeiro." },
+            { k: "visivel", r: "Aparece no site", t: "sim", m: 6 }, { k: "destaque", r: "Marcar como destaque", t: "sim", m: 6 }] }
+        ],
+        /* Botão para buscar foto/preço + seletor rápido de capa a partir das fotos das peças */
+        aposAbrir(form, linha, novo, opc) {
+          const capaInp = form.querySelector('[data-k="capa"]');
+          const capaBox = capaInp && capaInp.closest(".cp");
+          const atualizarSeletorCapa = () => {
+            if (!capaBox) return;
+            let bar = capaBox.querySelector(".capa-mini-pick");
+            if (!bar) {
+              bar = document.createElement("div");
+              bar.className = "capa-mini-pick";
+              capaBox.append(bar);
+            }
+            const atual = capaInp.value.trim();
+            const fotos = [...new Set([...form.querySelectorAll('[data-linhas="produtos"] [data-c="foto"]')].map(i => i.value.trim()).filter(Boolean))];
+            if (!fotos.length && !atual) { bar.innerHTML = ""; return; }
+            bar.innerHTML = `${fotos.length ? `<span class="ajuda">Usar foto de uma peça como capa:</span><div class="capa-mini-lista">${fotos.map(u => `<button type="button" class="capa-mini${u === atual ? " ativa" : ""}" data-pick-capa="${esc(u)}" title="Usar esta foto como capa"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("")}${atual ? '<button type="button" class="b claro mini" data-limpar-capa>Limpar capa</button>' : ""}</div>` : (atual ? '<button type="button" class="b claro mini" data-limpar-capa>Limpar capa</button>' : "")}`;
+          };
+          if (capaBox) {
+            capaBox.addEventListener("click", e => {
+              const p = e.target.closest("[data-pick-capa]");
+              if (p) {
+                capaInp.value = p.dataset.pickCapa;
+                const im = capaInp.closest(".foto-l").querySelector("img");
+                im.referrerPolicy = "no-referrer";
+                im.setAttribute("src", capaInp.value);
+                atualizarSeletorCapa();
+              }
+              if (e.target.closest("[data-limpar-capa]")) {
+                capaInp.value = "";
+                capaInp.closest(".foto-l").querySelector("img").setAttribute("src", "");
+                atualizarSeletorCapa();
+              }
+            });
+            form.addEventListener("input", e => { if (e.target.matches('[data-k="capa"], [data-c="foto"]')) atualizarSeletorCapa(); });
+            form.addEventListener("change", e => { if (e.target.matches('input[type=file], [data-k="capa"], [data-c="foto"]')) setTimeout(atualizarSeletorCapa, 50); });
+            atualizarSeletorCapa();
+          }
+
+          const add = form.querySelector('[data-add="produtos"]'); if (!add) return;
+          add.insertAdjacentHTML("afterend", ' <button type="button" class="b claro mini" id="buscar">Buscar fotos e preços</button> <span class="aviso" id="buscar-st" role="status"></span>');
+          const btn = form.querySelector("#buscar"), st = form.querySelector("#buscar-st");
+          let ctrl = null;
+          form._cancelar = () => { if (ctrl) { ctrl.abort(); ctrl = null; } };
+          const rodar = async () => {
+            if (ctrl) { ctrl.abort(); ctrl = null; btn.textContent = "Buscar fotos e preços"; return; }
+            ctrl = new AbortController();
+            btn.textContent = "Cancelar busca";
+            try { await buscarInfo(form, st, ctrl.signal); }
+            finally { ctrl = null; btn.textContent = "Buscar fotos e preços"; atualizarSeletorCapa(); }
+          };
+          btn.onclick = rodar;
+          if (opc.buscar) rodar();
+        },
+        validar(o, novo) { if (!o.titulo) return "Dê um título à vitrine."; if (!o.id) return "Informe o endereço da vitrine (em Mais opções)."; if (!o.secao) return "Crie uma seção antes (aba Seções).";
+          if (o.reels && !/instagram\.com\//i.test(o.reels)) return "O link do Reels precisa ser um endereço do Instagram.";
+          if (novo && ([...SECOES.map(s => s.id), ...GRUPOS.map(g => g.id)].includes(o.id) || idReservado(o.id))) return "Esse endereço já é usado pelo site ou começa com loja-/comprar-. Mude o endereço em Mais opções.";
+          const semLink = o.produtos.find(p => !/^https?:\/\//i.test(p.link || "")); if (semLink) return `A peça “${semLink.nome || "sem nome"}” precisa de um link começando com https://`; return ""; },
+        preparar(o) { o.produtos.forEach(p => { if (p.preco == null) delete p.preco; }); if (o.ordem == null) o.ordem = 0; }
+      }, main);
+    },
 
     secoes: async main => {
+      let vitsCache = [];
       await telaLista({
         tabela: "secoes", titulo: "Seções", um: "Seção", ordem: "ordem.asc", sub: "As seções aparecem na página inicial e organizam as vitrines.",
-        async aoCarregar(_, extra) { await carregarApoio(); extra.innerHTML = `<p class="sub">Grupos juntam várias seções num cartão só (ex.: “Lives”, com uma seção por loja). <button class="linkb" id="vergrupos">Editar grupos</button></p>`; extra.querySelector("#vergrupos").onclick = () => telas.grupos(main); },
+        async aoCarregar(_, extra) {
+          await carregarApoio();
+          vitsCache = await banco.listar("vitrines", { ordem: "ordem.asc,criado_em.desc" }).catch(() => []);
+          extra.innerHTML = `<p class="sub">Grupos juntam várias seções num cartão só (ex.: “Lives”, com uma seção por loja). <button class="linkb" id="vergrupos">Editar grupos</button></p>`;
+          extra.querySelector("#vergrupos").onclick = () => telas.grupos(main);
+        },
+        editarCapa(s, desenhar) {
+          const vs = vitsCache.filter(v => v.secao === s.id);
+          const opcoes = vs.flatMap(v => [
+            ...(v.capa ? [{ foto: v.capa, label: v.titulo }] : []),
+            ...(v.produtos || []).filter(p => p.foto).map(p => ({ foto: p.foto, label: `${v.titulo} · ${p.nome || ""}` }))
+          ]);
+          const fallback = (opcoes[0] && opcoes[0].foto) || "";
+          abrirEditorCapa({
+            titulo: `Capa da seção “${s.titulo}”`,
+            sub: "Aparece no cartão desta seção na página inicial. Sem capa, o site monta o mosaico com as capas dos posts.",
+            atual: s.capa || "",
+            fallback,
+            pasta: "secoes",
+            opcoes,
+            async aoSalvar(capa) {
+              await banco.atualizar("secoes", s.id, { capa });
+              s.capa = capa;
+              desenhar();
+            }
+          });
+        },
         resumo: s => ({ foto: s.capa, t: esc(s.titulo) + (s.visivel === false ? '<span class="tag av">Oculta</span>' : "") + (s.destaque ? '<span class="tag on">Principal</span>' : "") + (s.link ? '<span class="tag">Abre outro site</span>' : s.id === CFG.secaoLoja ? '<span class="tag">Loja</span>' : ""),
           d: esc([s.grupo ? "Grupo: " + ((GRUPOS.find(g => g.id === s.grupo) || {}).titulo || s.grupo) : "", s.descricao].filter(Boolean).join(" · ") || "#" + s.id) }),
         novo: l => ({ titulo: "", descricao: "", instagram: "", link: "", capa: "", ordem: l.length + 1, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" }),
