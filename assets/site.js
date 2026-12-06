@@ -101,7 +101,9 @@
   }
   function dataPost(v) {
     if (v.publicado_em) { const t = Date.parse(String(v.publicado_em).length <= 10 ? v.publicado_em + "T12:00:00" : v.publicado_em); if (t) return t; }
-    const c = igCodigo(v.reels || v.post); return c ? dataDoCodigo(c) : 0;
+    const c = igCodigo(v.reels || v.post); if (c) { const t = dataDoCodigo(c); if (t) return t; }
+    if (v.criado_em) { const t = Date.parse(v.criado_em); if (t) return t; }
+    return 0;
   }
   const diaMes = t => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
   const reelHTML = u => {
@@ -139,12 +141,12 @@
     for (let r = 0; out.length < total; r++) filas.forEach(f => { if (f[r]) out.push(f[r]); });
     return out;
   }
-  /* Posts para a página inicial: vitrines com data, das seções que entram nos "últimos posts" */
+  /* Posts para a página inicial: vitrines das seções que entram nos "últimos posts" */
   function posts() {
     const fora = new Set(SECOES.filter(s => s.fora_dos_posts || ehLoja(s)).map(s => s.id)), vistos = new Set();
-    return VITRINES.filter(v => !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
+    return VITRINES.filter(v => !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) }))
       .filter(x => { const k = x.v.reels || x.v.post || x.v.id; if (vistos.has(k)) return false; vistos.add(k); return true; })
-      .sort((a, b) => b.t - a.t);
+      .sort((a, b) => (b.t - a.t) || String(b.v.criado_em || "").localeCompare(String(a.v.criado_em || "")));
   }
   const secaoDestaque = () => SECOES.find(s => s.destaque && !ehLoja(s));
 
@@ -293,14 +295,14 @@
     ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
     <a class="sbox" href="#busca">${ICO.busca}Qual peça você viu no Instagram?<small>Busque pela peça ou pela loja</small></a>
     ${ult ? `<a class="hero" href="#${esc(ult.v.id)}">${ultCapa ? `<img src="${url(ultCapa)}" alt="" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}
-      <span class="hero-t"><span class="hero-k">Último post · ${esc(diaMes(ult.t))}</span><span class="hero-n">O look que você acabou de ver</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
+      <span class="hero-t"><span class="hero-k">Último post${ult.t ? ` · ${esc(diaMes(ult.t))}` : ""}</span><span class="hero-n">${esc(ult.v.titulo || "O look que você acabou de ver")}</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
     ${CUPONS.length ? `<section class="blk">
       <div class="blk-h"><h3>Cupons do dia</h3><a href="#cupons">Ver todos</a></div>
       <div class="hscroll" id="faixa-cupons">${CUPONS.map(bilhete).join("")}</div>
     </section>` : ""}
     ${ps.length > 1 ? `<section class="blk">
       <div class="blk-h"><h3>Últimos posts${daDona()}</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos →</a>` : ""}</div>
-      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => { const cp = capaDe(v); return `<a class="post" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}<span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`; }).join("")}</div>
+      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => { const cp = capaDe(v); return `<a class="post" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}<span class="post-t">${esc(v.titulo)}</span><span class="post-p">${t ? `${esc(diaMes(t))} · ` : ""}${pecasTxt(v.produtos.length)}</span></a>`; }).join("")}</div>
     </section>` : ""}
     <div class="blk-h" style="margin-bottom:-10px"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Seções"}</h3></div>
     <nav class="sections" aria-label="Seções">${listaSecoes()}</nav>
