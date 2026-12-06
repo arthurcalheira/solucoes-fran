@@ -302,11 +302,11 @@
     const saudacao = l => /^(o+i+e*|ol[aá]|hey|e a[ií])\b|peguei|seguem?\b|aqui est/i.test(semEmoji(l));
 
     let primeiraPeca = fim;
-    const addPeca = (nomeTxt, obsExtra, link, indices) => {
+    const addPeca = (nomeTxt, obsExtra, link, indices, permiteSemNome = false) => {
       const { nome, nota } = extrairNota(nomeTxt);
-      if (!nome) return false;
+      if (!nome && !permiteSemNome) return false;
       const notaFinal = [nota, obsExtra ? semEmoji(obsExtra) : ""].filter(Boolean).join(" · ");
-      const cat = (CATEGORIAS.find(([re]) => re.test(semAcento(nome))) || [0, "Roupas"])[1];
+      const cat = nome ? (CATEGORIAS.find(([re]) => re.test(semAcento(nome))) || [0, "Roupas"])[1] : "Roupas";
       r.produtos.push({ nome, link, foto: "", preco: null, nota: notaFinal, loja: "", cat });
       indices.forEach(idx => { usada.add(idx); primeiraPeca = Math.min(primeiraPeca, idx); });
       return true;
@@ -339,6 +339,18 @@
       if (uProx2 && !ehLinkSocial(uProx2)) {
         if (addPeca(l, linhas[i + 1], uProx2, [i, i + 1, i + 2])) { i += 2; continue; }
       }
+    }
+
+    /* Caso 4: links soltos sem nome (ex.: "📌 https://tidd.ly/xxx" ou "https://...") — nome virá do produto-info */
+    const jaTemNomeadas = r.produtos.length > 0;
+    for (let i = 0; i < fim; i++) {
+      if (usada.has(i)) continue;
+      const l = linhas[i], uSo = soLink(l);
+      if (!uSo || ehLinkSocial(uSo)) continue;
+      const temMarcador = /[\p{Extended_Pictographic}•\-*]/u.test(l.replace(uSo, ""));
+      const aposCupom = i > 0 && pareceCupom(linhas[i - 1]) && !usada.has(i - 1);
+      if (aposCupom && jaTemNomeadas && !temMarcador) continue;
+      addPeca("", "", uSo, [i], true);
     }
 
     /* título: a primeira linha de texto antes das peças que não é saudação, cupom nem link */
@@ -376,7 +388,7 @@
       const mc = t.match(/(?:cupom|c[oó]digo|voucher)(?:\s+(?:de\s+desconto|é|e|:))?\s*:?\s*["'«“]?([A-Za-z0-9][A-Za-z0-9_-]{2,19})["'»”.,;!?]?/i);
       const cand = mc ? mc[1].toUpperCase() : "";
       const codigo = cand && !PALAVRAS_NAO_CUPOM.has(cand) ? cand : "";
-      let regra = (codigo ? t.replace(mc[0], " ") : t).replace(/\s*\|\s*/g, ", ").replace(/\s+/g, " ").replace(/^[\s,:–-]+|[\s,:–-]+$/g, "").toLowerCase();
+      let regra = (codigo ? t.replace(mc[0], " ") : t).replace(/(\d+)\s+%/g, "$1%").replace(/\s*\|\s*/g, ", ").replace(/\s+/g, " ").replace(/^[\s,:–+\-]+|[\s,:–-]+$/g, "").toLowerCase();
       regra = (regra.charAt(0).toUpperCase() + regra.slice(1)).replace(/\br\$/g, "R$");
       if (regra || codigo) r.cupons.push({ loja: r.loja, regra, codigo });
       if (/s[oó] hoje|\bhoje\b|at[eé] amanh[aã]|[uú]ltim[oa]s? (horas|dias?)|rel[aâ]mpago/i.test(t)) r.nota = `Atenção: o cupom desta mensagem parece ser por tempo limitado (“${t}”). Troque ou apague o cupom quando a promoção acabar.`;
@@ -384,12 +396,12 @@
     return r;
   }
 
-  /* Preenche foto e preço (e a loja, se faltar) das peças que têm link, lendo a página da loja (3 por vez, cancelável) */
+  /* Preenche nome, foto e preço (e a loja, se faltar) das peças que têm link, lendo a página da loja (3 por vez, cancelável) */
   async function buscarInfo(form, st, signal) {
     const campo = (l, k) => l.querySelector(`[data-c="${k}"]`);
-    const alvo = [...form.querySelectorAll('[data-linhas="produtos"] > .linha')].filter(l => /^https?:\/\//i.test(campo(l, "link").value.trim()) && (!campo(l, "foto").value.trim() || !campo(l, "preco").value));
+    const alvo = [...form.querySelectorAll('[data-linhas="produtos"] > .linha')].filter(l => /^https?:\/\//i.test(campo(l, "link").value.trim()) && (!campo(l, "foto").value.trim() || !campo(l, "preco").value || !campo(l, "nome").value.trim()));
     st.className = "aviso";
-    if (!alvo.length) { st.textContent = "Todas as peças com link já têm foto e preço."; return; }
+    if (!alvo.length) { st.textContent = "Todas as peças com link já têm nome, foto e preço."; return; }
     const lojaV = form.querySelector('[data-k="loja"]');
     let ok = 0, falhas = 0, concluidas = 0;
     const motivos = new Set();
@@ -411,12 +423,19 @@
             im.setAttribute("src", r.foto);
           }
           if (r.preco && !campo(l, "preco").value) campo(l, "preco").value = r.preco;
-          if (r.titulo && !campo(l, "nome").value.trim()) campo(l, "nome").value = r.titulo;
+          if (r.titulo && !campo(l, "nome").value.trim()) {
+            campo(l, "nome").value = r.titulo;
+            const catEl = campo(l, "cat");
+            if (catEl && (!catEl.value.trim() || catEl.value.trim() === "Roupas")) {
+              const cat = (CATEGORIAS.find(([re]) => re.test(semAcento(r.titulo))) || [0, "Roupas"])[1];
+              catEl.value = cat;
+            }
+          }
           if (r.loja) {
             if (lojaV && !lojaV.value.trim()) lojaV.value = r.loja;
             else if (lojaV && semAcento(lojaV.value) !== semAcento(r.loja) && !campo(l, "loja").value.trim()) campo(l, "loja").value = r.loja;
           }
-          (r.foto || r.preco) ? ok++ : falhas++;
+          (r.foto || r.preco || r.titulo) ? ok++ : falhas++;
         } catch (e) {
           if (e && e.name === "AbortError") return;
           falhas++;
@@ -479,7 +498,7 @@
           const secAlvo = () => opSecs.find(s => s.id === filtroSecao) || opSecs.find(s => s.destaque) || opSecs[0];
           extra.innerHTML = `<div class="caixa colar">
               <h3>Novo Reels: cole a mensagem</h3>
-              <p class="sub">Cole a mensagem que a automação manda com os links das peças. Funciona com o link na linha de baixo ou na mesma linha do nome.</p>
+              <p class="sub">Cole a mensagem com os links das peças (com nome ou só os links, ex.: 📌 https://…): o painel busca nome, foto e preço sozinho.</p>
               <textarea id="msg" rows="6" aria-label="Mensagem com os links das peças" placeholder="Reel Renner brilho além das festas 30/11&#10;https://www.instagram.com/reel/…&#10;&#10;📌 Vestido curto acetinado ideal G&#10;https://…"></textarea>
               <div class="filtros"><button class="b" id="lermsg" type="button">Montar a vitrine</button><span class="aviso erro" id="msgerro" role="alert"></span></div>
             </div>
@@ -493,7 +512,7 @@
           extra.querySelector("#fsec").onchange = e => { filtroSecao = e.target.value; atualizarBtnSec(); desenhar(); };
           extra.querySelector("#lermsg").onclick = () => {
             const r = lerMensagem(extra.querySelector("#msg").value, lojas);
-            if (!r.produtos.length) { extra.querySelector("#msgerro").textContent = "Não achei nenhuma peça com link nessa mensagem. Cada peça precisa do nome e de um link (na mesma linha ou na linha de baixo)."; return; }
+            if (!r.produtos.length) { extra.querySelector("#msgerro").textContent = "Não achei nenhum link de produto nessa mensagem."; return; }
             const { nota, ...vitrine } = r;
             abrirNovo(vitrine, { buscar: true, nota });
           };
