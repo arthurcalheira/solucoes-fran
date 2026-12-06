@@ -60,9 +60,11 @@ export async function calcularFrete(sb: SupabaseClient, cepBruto: unknown, valor
     }
   }
 
-  const tabela: { uf?: string; valor?: number; prazo?: string }[] = Array.isArray(c.frete_tabela) ? c.frete_tabela : [];
+  const tabela: { uf?: string; valor?: number | string | null; prazo?: string }[] = Array.isArray(c.frete_tabela) ? c.frete_tabela : [];
   const linha = tabela.find((l) => String(l.uf ?? "").toUpperCase().split(/[\s,;]+/).includes(uf.toUpperCase()));
-  if (linha && Number(linha.valor) >= 0) return { valor: Number(linha.valor), prazo: linha.prazo ?? "", cidade, uf, fonte: "tabela" };
-  if (c.frete_envio != null) return { valor: Number(c.frete_envio), prazo: "", cidade, uf, fonte: "tabela" };
+  const valorLinha = linha && linha.valor !== "" && linha.valor != null ? Number(linha.valor) : NaN;
+  if (linha && Number.isFinite(valorLinha) && valorLinha >= 0) return { valor: valorLinha, prazo: linha.prazo ?? "", cidade, uf, fonte: "tabela" };
+  const valorFixo = c.frete_envio !== "" && c.frete_envio != null ? Number(c.frete_envio) : NaN;
+  if (Number.isFinite(valorFixo) && valorFixo >= 0) return { valor: valorFixo, prazo: "", cidade, uf, fonte: "tabela" };
   throw new ErroCliente("Não foi possível calcular o frete agora. Tente de novo em instantes.");
 }

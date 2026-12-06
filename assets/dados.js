@@ -32,8 +32,10 @@
   }
   function freteDaTabela(cfg, uf) {
     const linha = (Array.isArray(cfg.frete_tabela) ? cfg.frete_tabela : []).find(l => String(l.uf || "").toUpperCase().split(/[\s,;]+/).includes(String(uf || "").toUpperCase()));
-    if (linha) return { valor: Number(linha.valor), prazo: linha.prazo || "" };
-    return cfg.frete_envio != null && cfg.frete_envio !== "" ? { valor: Number(cfg.frete_envio), prazo: "" } : null;
+    const vLinha = linha && linha.valor !== "" && linha.valor != null ? Number(linha.valor) : NaN;
+    if (linha && Number.isFinite(vLinha) && vLinha >= 0) return { valor: vLinha, prazo: linha.prazo || "" };
+    const vFixo = cfg.frete_envio !== "" && cfg.frete_envio != null ? Number(cfg.frete_envio) : NaN;
+    return Number.isFinite(vFixo) && vFixo >= 0 ? { valor: vFixo, prazo: "" } : null;
   }
   const funcoesLocais = {
     async frete({ cep }) {
@@ -63,11 +65,22 @@
   let sessao = null;
   try { sessao = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || "null"); } catch {}
   const guardarSessao = s => { sessao = s; try { s ? localStorage.setItem(CHAVE_SESSAO, JSON.stringify(s)) : localStorage.removeItem(CHAVE_SESSAO); } catch {} };
-  const cab = (extra, anonimo) => ({ apikey: CFG.supabaseKey, Authorization: "Bearer " + ((!anonimo && sessao && sessao.access_token) || CFG.supabaseKey), ...extra });
+  const chaveEhJwt = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\./.test(CFG.supabaseKey);
+  /* Chaves sb_publishable_ não são JWT: só envia Authorization quando há sessão logada ou chave anon JWT legada */
+  const cab = (extra, anonimo) => {
+    const h = { apikey: CFG.supabaseKey, ...extra };
+    const token = (!anonimo && sessao && sessao.access_token) || (chaveEhJwt ? CFG.supabaseKey : "");
+    if (token) h.Authorization = "Bearer " + token;
+    return h;
+  };
   async function renovar() {
     if (!sessao || !sessao.refresh_token) return false;
     const r = await fetch(`${CFG.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: CFG.supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: sessao.refresh_token }) });
-    if (!r.ok) { guardarSessao(null); return false; }
+    if (!r.ok) {
+      guardarSessao(null);
+      try { window.dispatchEvent(new CustomEvent("vitrine:sessao-expirada")); } catch {}
+      return false;
+    }
     const j = await r.json(); guardarSessao({ access_token: j.access_token, refresh_token: j.refresh_token, email: j.user && j.user.email }); return true;
   }
   async function pedir(caminho, opc = {}, anonimo = false) {
@@ -122,15 +135,21 @@
     },
     async funcao(nome, corpo) {
       if (demo) return funcoesLocais[nome](corpo);
-      const r = await fetch(`${CFG.supabaseUrl}/functions/v1/${nome}`, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey }, body: JSON.stringify(corpo) });
+      const r = await fetch(`${CFG.supabaseUrl}/functions/v1/${nome}`, { method: "POST", headers: cab({ "Content-Type": "application/json" }, true), body: JSON.stringify(corpo) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.mensagem || j.erro || "Não foi possível concluir agora. Tente de novo.");
       return j;
     },
     /* Função do servidor que exige login de quem administra (ex.: buscar foto e preço de um produto) */
-    async funcaoAdmin(nome, corpo) {
+    async funcaoAdmin(nome, corpo, opc = {}) {
       if (demo) throw new Error("No modo demonstração essa busca fica desligada.");
-      return pedir(`/functions/v1/${nome}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+      return pedir(`/functions/v1/${nome}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: opc.signal });
+    },
+    /* Confere no banco se o usuário logado está liberado na tabela admins */
+    async ehAdmin() {
+      if (demo) return true;
+      if (!sessao) return false;
+      return Boolean(await pedir("/rest/v1/rpc/eh_admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }));
     },
     /* Login do painel */
     sessao: () => demo ? { email: "demonstração" } : sessao,
@@ -144,27 +163,31 @@
     sair() { guardarSessao(null); },
     /* Envia uma foto (já reduzida) e devolve o endereço público */
     async enviarFoto(arquivo, pasta = "geral") {
-      const blob = await reduzirFoto(arquivo);
+      const manterPng = pasta === "logos" && arquivo && arquivo.type === "image/png";
+      const blob = await reduzirFoto(arquivo, manterPng ? 512 : 1400, manterPng);
       if (demo) return new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = erro; fr.readAsDataURL(blob); });
-      const nome = `${pasta}/${Date.now()}-${String(Math.random()).slice(2, 8)}.jpg`;
-      await pedir(`/storage/v1/object/fotos/${nome}`, { method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob });
+      const ext = manterPng ? "png" : "jpg", tipo = manterPng ? "image/png" : "image/jpeg";
+      const nome = `${pasta}/${Date.now()}-${String(Math.random()).slice(2, 8)}.${ext}`;
+      await pedir(`/storage/v1/object/fotos/${nome}`, { method: "POST", headers: { "Content-Type": tipo, "x-upsert": "true" }, body: blob });
       return `${CFG.supabaseUrl}/storage/v1/object/public/fotos/${nome}`;
     },
     apagarDemo() { mem = null; try { localStorage.removeItem(CHAVE_LOCAL); } catch {} }
   };
 
-  /* Reduz a foto no navegador (lado maior até 1400 px, JPEG) para o site carregar rápido */
-  function reduzirFoto(arquivo, max = 1400) {
+  /* Reduz a foto no navegador (lado maior até 1400 px, JPEG; logos PNG preservam transparência) */
+  function reduzirFoto(arquivo, max = 1400, png = false) {
     return new Promise((ok, erro) => {
       const url = URL.createObjectURL(arquivo), im = new Image();
       im.onload = () => {
         const k = Math.min(1, max / Math.max(im.width, im.height));
         const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        const x = c.getContext("2d");
+        if (!png) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(im, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
-        c.toBlob(b => b ? ok(b) : erro(new Error("Não foi possível ler a foto.")), "image/jpeg", 0.84);
+        c.toBlob(b => b ? ok(b) : erro(new Error("Não foi possível ler a foto.")), png ? "image/png" : "image/jpeg", png ? undefined : 0.84);
       };
-      im.onerror = () => { URL.revokeObjectURL(url); erro(new Error("Esse arquivo não é uma imagem válida.")); };
+      im.onerror = () => { URL.revokeObjectURL(url); erro(new Error("Esse arquivo não é uma imagem válida (fotos HEIC do iPhone precisam estar em JPG ou PNG).")); };
       im.src = url;
     });
   }

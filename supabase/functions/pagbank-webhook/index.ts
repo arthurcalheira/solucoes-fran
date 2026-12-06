@@ -30,8 +30,22 @@ Deno.serve(async (req) => {
   const recusado = cobrancas.length > 0 && cobrancas.every((c) => c.status === "DECLINED" || c.status === "CANCELED");
 
   if (pago && pedido.status === "pendente") {
-    await sb.from("pedidos").update({ status: "pago", pago_em: new Date().toISOString(), pagbank_pedido: idPagbank }).eq("id", pedido.id);
-    if (pedido.peca_id) await sb.from("desapega_pecas").update({ status: "vendido", reservado_ate: null }).eq("id", pedido.peca_id);
+    let conflito = false;
+    if (pedido.peca_id) {
+      const { data: vendida } = await sb
+        .from("desapega_pecas")
+        .update({ status: "vendido", reservado_ate: null })
+        .eq("id", pedido.peca_id)
+        .neq("status", "vendido")
+        .select("id");
+      if (!vendida || !vendida.length) conflito = true;
+    }
+    const atualizacao: Record<string, unknown> = { status: "pago", pago_em: new Date().toISOString(), pagbank_pedido: idPagbank };
+    if (conflito) {
+      console.error("CONFLITO DE VENDA DUPLICADA: peça já vendida para outro pedido", { pedidoId: pedido.id, pecaId: pedido.peca_id, idPagbank });
+      atualizacao.rastreio = "ATENÇÃO: peça já vendida em outro pedido — estornar no PagBank";
+    }
+    await sb.from("pedidos").update(atualizacao).eq("id", pedido.id);
   } else if (recusado && pedido.status === "pendente") {
     await sb.from("pedidos").update({ status: "cancelado", pagbank_pedido: idPagbank }).eq("id", pedido.id);
     if (pedido.peca_id) await sb.from("desapega_pecas").update({ status: "disponivel", reservado_ate: null }).eq("id", pedido.peca_id).eq("status", "reservado");

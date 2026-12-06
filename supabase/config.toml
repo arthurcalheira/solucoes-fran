@@ -8,6 +8,7 @@ verify_jwt = false
 [functions.pagbank-webhook]
 verify_jwt = false
 
-# Usada só pelo painel: exige login (e a própria função confere se é admin).
+# Usada só pelo painel: a própria função valida o token do usuário (getUser) e confere se está na tabela admins.
+# verify_jwt = false evita rejeição no gateway legado em projetos com chaves assimétricas (ES256 / sb_publishable_).
 [functions.produto-info]
-verify_jwt = true
+verify_jwt = false

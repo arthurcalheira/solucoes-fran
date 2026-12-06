@@ -57,15 +57,22 @@ Deno.serve(async (req) => {
     pedidoId = pedido.id;
 
     const aviso = `${Deno.env.get("SUPABASE_URL")}/functions/v1/pagbank-webhook?t=${encodeURIComponent(Deno.env.get("WEBHOOK_SEGREDO") ?? "")}`;
+    const secaoLoja = (Deno.env.get("SECAO_LOJA") ?? "desapega").replace(/^#/, "");
+    const exp = new Date(Date.now() + 30 * 60000 - 3 * 3600000).toISOString().slice(0, 19) + "-03:00";
+    const telDigitos = d.telefone.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+    const customer: Record<string, unknown> = { name: d.nome, email: d.email };
+    if (telDigitos.length === 10 || telDigitos.length === 11) {
+      customer.phone = { country: "55", area: telDigitos.slice(0, 2), number: telDigitos.slice(2) };
+    }
     const corpo: Record<string, unknown> = {
       reference_id: pedidoId,
-      expiration_date: new Date(Date.now() + 30 * 60000).toISOString(),
+      expiration_date: exp,
       customer_modifiable: true,
-      customer: { name: d.nome, email: d.email },
+      customer,
       items: [{ reference_id: d.peca_id.slice(0, 100), name: String(antes.nome).slice(0, 100), quantity: 1, unit_amount: centavos(preco) }],
       payment_methods: [{ type: "CREDIT_CARD" }, { type: "PIX" }],
       redirect_url: `${site}/#compra-ok`,
-      return_url: `${site}/#desapega`,
+      return_url: `${site}/#${secaoLoja}`,
       notification_urls: [aviso],
       payment_notification_urls: [aviso],
     };

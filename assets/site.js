@@ -6,8 +6,8 @@
 
   /* ---------- utilidades ---------- */
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  /* Só aceita endereços seguros em links e imagens */
-  const url = u => { u = String(u ?? "").trim(); return /^(https?:\/\/|data:image\/|\/|#)/i.test(u) ? esc(u) : "#"; };
+  /* Só aceita endereços seguros em links e imagens (inclui caminhos relativos em assets/) */
+  const url = u => { u = String(u ?? "").trim(); return (/^(https?:\/\/|data:image\/|\/|#)/i.test(u) || (/^assets\/[^\s]+$/i.test(u) && !u.includes(".."))) ? esc(u) : "#"; };
   const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const semAcento = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const slug = s => semAcento(s).replace(/&/g, "e").replace(/[^a-z0-9]+/g, "");
@@ -84,9 +84,14 @@
   }
 
   /* ---------- Instagram: link do reels e data do post ---------- */
-  const igCodigo = u => { const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
-  /* Endereço limpo do Reels ou do post (sem os parâmetros de rastreio que vêm no link copiado) */
-  const igLink = u => { const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/); return m ? `https://www.instagram.com/${m[1] === "p" ? "p" : "reel"}/${m[2]}/` : ""; };
+  const igShare = u => { const m = String(u || "").match(/instagram\.com\/share\/(reel|p|tv)\/([A-Za-z0-9_-]+)/i); return m ? `https://www.instagram.com/share/${m[1].toLowerCase()}/${m[2]}/` : ""; };
+  const igCodigo = u => { if (igShare(u)) return null; const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i); return m ? m[1] : null; };
+  /* Endereço limpo do Reels ou do post (preserva /share/ sem quebrar o link) */
+  const igLink = u => {
+    const sh = igShare(u); if (sh) return sh;
+    const m = String(u || "").match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+    return m ? `https://www.instagram.com/${m[1].toLowerCase() === "p" ? "p" : "reel"}/${m[2]}/` : "";
+  };
   const igArroba = u => { const m = String(u || "").match(/instagram\.com\/([A-Za-z0-9_.]+)/); return m ? "@" + m[1] : "Instagram"; };
   /* O código de um post do Instagram guarda a data em que ele foi publicado */
   function dataDoCodigo(c) {
@@ -99,23 +104,27 @@
     const c = igCodigo(v.reels || v.post); return c ? dataDoCodigo(c) : 0;
   }
   const diaMes = t => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
-  const reelHTML = u => { const c = igCodigo(u); if (!c) return "";
-    return `<figure class="reel"><iframe src="https://www.instagram.com/reel/${c}/embed" loading="lazy" scrolling="no" title="Reels${daDona()}"></iframe>
-      <a class="textlink" href="https://www.instagram.com/reel/${c}/" target="_blank" rel="noopener">${ICO.ig}Abrir no Instagram</a></figure>`; };
+  const reelHTML = u => {
+    const c = igCodigo(u); if (!c) return "";
+    const tipo = /\/p\//i.test(String(u)) ? "p" : "reel";
+    return `<figure class="reel"><iframe src="https://www.instagram.com/${tipo}/${c}/embed" loading="lazy" scrolling="no" title="Reels${daDona()}"></iframe>
+      <a class="textlink" href="https://www.instagram.com/${tipo}/${c}/" target="_blank" rel="noopener">${ICO.ig}Abrir no Instagram</a></figure>`;
+  };
 
   /* ---------- seleções de conteúdo ---------- */
   const linkExterno = sec => (sec && /^https?:\/\//i.test(String(sec.link || "").trim())) ? String(sec.link).trim() : "";
   /* A seção da loja vende pelo próprio site, a não ser que aponte para um link externo (loja em outro endereço) */
   const ehLoja = sec => sec && sec.id === CFG.secaoLoja && !linkExterno(sec);
   const vitrinesDa = secId => VITRINES.filter(v => v.secao === secId);
-  /* Capa da vitrine: a escolhida no painel ou uma foto de produto que não seja calçado e não se repita */
   /* Capa de uma vitrine sozinha: a escolhida no painel ou a foto da primeira peça (de preferência, que não seja calçado) */
   const capaDe = v => v.capa || (v.produtos.find(p => p.foto && p.cat !== "Calçados") || v.produtos.find(p => p.foto) || {}).foto || "";
   function capasDa(lista) {
     const usadas = new Set(), m = {};
     [...lista].reverse().forEach(v => { if (v.capa) { m[v.id] = v.capa; usadas.add(v.capa); } });
     [...lista].reverse().forEach(v => { if (v.capa) return;
-      const fotos = v.produtos.filter(p => p.foto && p.cat !== "Calçados").map(p => p.foto);
+      const pref = v.produtos.filter(p => p.foto && p.cat !== "Calçados").map(p => p.foto);
+      const todas = v.produtos.filter(p => p.foto).map(p => p.foto);
+      const fotos = pref.length ? pref : todas;
       const f = fotos.find(u => !usadas.has(u)) || fotos[0] || ""; if (f) usadas.add(f); m[v.id] = f; });
     return m;
   }
@@ -130,10 +139,10 @@
     for (let r = 0; out.length < total; r++) filas.forEach(f => { if (f[r]) out.push(f[r]); });
     return out;
   }
-  /* Posts para a página inicial: vitrines com capa e data, das seções que entram nos "últimos posts" */
+  /* Posts para a página inicial: vitrines com data, das seções que entram nos "últimos posts" */
   function posts() {
     const fora = new Set(SECOES.filter(s => s.fora_dos_posts || ehLoja(s)).map(s => s.id)), vistos = new Set();
-    return VITRINES.filter(v => capaDe(v) && !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
+    return VITRINES.filter(v => !fora.has(v.secao)).map(v => ({ v, t: dataPost(v) })).filter(x => x.t)
       .filter(x => { const k = x.v.reels || x.v.post || x.v.id; if (vistos.has(k)) return false; vistos.add(k); return true; })
       .sort((a, b) => b.t - a.t);
   }
@@ -243,8 +252,9 @@
     const acao = !c.link ? (/f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa" : "")
       : /f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa"
       : c.codigo && soLink ? "Copie o código e compre pelo link ↗"
-      : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Ir para a ${esc(c.loja)} ↗`;
-    return `<div class="tk" ${c.link ? `data-l="${url(c.link)}" role="link" tabindex="0"` : ""} data-loja="${esc(c.loja)}">
+      : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Abrir ${esc(c.loja)} ↗`;
+    return `<div class="tk${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
+      ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(c.loja)}"></a>` : ""}
       <b>${logoLoja(c)}${esc(c.loja)}</b>${html}
       ${c.codigo ? `<div class="c"><span>${esc(c.codigo)}</span><button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button></div>` : ""}
       ${acao ? `<span class="go">${acao}</span>` : ""}</div>`;
@@ -278,10 +288,11 @@
   }
   function home() {
     const ps = posts(), ult = ps[0], dest = secaoDestaque();
+    const ultCapa = ult ? capaDe(ult.v) : "";
     app.innerHTML = topo() + `
     ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
     <a class="sbox" href="#busca">${ICO.busca}Qual peça você viu no Instagram?<small>Busque pela peça ou pela loja</small></a>
-    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}"><img src="${url(capaDe(ult.v))}" alt="" referrerpolicy="no-referrer">
+    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}">${ultCapa ? `<img src="${url(ultCapa)}" alt="" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}
       <span class="hero-t"><span class="hero-k">Último post · ${esc(diaMes(ult.t))}</span><span class="hero-n">O look que você acabou de ver</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
     ${CUPONS.length ? `<section class="blk">
       <div class="blk-h"><h3>Cupons do dia</h3><a href="#cupons">Ver todos</a></div>
@@ -289,7 +300,7 @@
     </section>` : ""}
     ${ps.length > 1 ? `<section class="blk">
       <div class="blk-h"><h3>Últimos posts${daDona()}</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos →</a>` : ""}</div>
-      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => `<a class="post" href="#${esc(v.id)}"><img src="${url(capaDe(v))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`).join("")}</div>
+      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => { const cp = capaDe(v); return `<a class="post" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}<span class="post-d">${esc(diaMes(t))}</span><span class="post-p">${pecasTxt(v.produtos.length)}</span></a>`; }).join("")}</div>
     </section>` : ""}
     <div class="blk-h" style="margin-bottom:-10px"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Seções"}</h3></div>
     <nav class="sections" aria-label="Seções">${listaSecoes()}</nav>
@@ -310,13 +321,10 @@
     b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
     app.querySelectorAll("a.section[data-ext]").forEach(a => a.addEventListener("click", () => registrarClique("", "loja", a.dataset.ext, a.dataset.ext)));
     app.querySelectorAll(".tk").forEach(t => {
-      const abrir = () => { registrarClique("", "loja", t.dataset.loja, t.dataset.loja); window.open(t.dataset.l, "_blank", "noopener"); };
-      t.addEventListener("click", e => {
-        const btn = e.target.closest(".cbtn");
-        if (btn) { registrarClique("", "cupom", btn.dataset.code, t.dataset.loja); return copiarCodigo(btn.dataset.code, btn); }
-        if (t.dataset.l) abrir();
-      });
-      t.addEventListener("keydown", e => { if (e.key === "Enter" && t.dataset.l && !e.target.closest(".cbtn")) abrir(); });
+      const link = t.querySelector(".tk-a");
+      if (link) link.addEventListener("click", () => registrarClique("", "loja", t.dataset.loja, t.dataset.loja));
+      const btn = t.querySelector(".cbtn");
+      if (btn) btn.addEventListener("click", e => { e.stopPropagation(); registrarClique("", "cupom", btn.dataset.code, t.dataset.loja); copiarCodigo(btn.dataset.code, btn); });
     });
   }
 
@@ -351,9 +359,9 @@
   function vitrine(v) {
     const sec = SECOES.find(x => x.id === v.secao), g = sec && GRUPOS.find(x => x.id === sec.grupo);
     const cats = ["Todos", ...new Set(v.produtos.map(p => p.cat).filter(Boolean))];
-    const itens = v.produtos.filter(p => filtro === "Todos" || p.cat === filtro);
     const cupons = v.cupons.filter(c => c && (c.loja || c.codigo || c.regra));
     const ig = igLink(v.reels || v.post);
+    let itens = v.produtos.filter(p => filtro === "Todos" || p.cat === filtro);
     app.innerHTML = topo() + (g ? voltar("#" + g.id, g.titulo) : sec ? voltar("#" + sec.id, sec.titulo) : voltar("#", "Início")) + `
     <section class="head">
       <span class="vmeta">${[v.tipo, v.loja].filter(Boolean).map(esc).join(" · ")}</span>
@@ -364,23 +372,46 @@
       ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${ig.includes("/p/") ? "Ver o post no Instagram" : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
     </section>
     <div class="bar">
-      <span class="count">${pecasTxt(itens.length)}</span>
+      <span class="count" id="v-count">${pecasTxt(itens.length)}</span>
       ${cats.length > 2 ? `<div class="chips" id="chips">${cats.map(c => `<button type="button" class="chip" aria-pressed="${c === filtro}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
     </div>
-    <div class="grid">${itens.map((p, i) => cardProduto(p, i, { v })).join("")}</div>
-    ${itens.length ? "" : '<p class="empty">Em breve, peças por aqui.</p>'}
+    <div id="v-lista"></div>
     ${rodape()}`;
+    const vLista = document.getElementById("v-lista"), vCount = document.getElementById("v-count");
+    const renderItens = semEspera => {
+      itens = v.produtos.filter(p => filtro === "Todos" || p.cat === filtro);
+      vCount.textContent = pecasTxt(itens.length);
+      vLista.innerHTML = itens.length ? `<div class="grid">${itens.map((p, i) => cardProduto(p, i, { v })).join("")}</div>` : '<p class="empty">Em breve, peças por aqui.</p>';
+      animar(semEspera);
+    };
+    renderItens(false);
+    vLista.addEventListener("click", e => { const a = e.target.closest("[data-pi]"); if (!a) return; const p = itens[+a.dataset.pi]; if (p) registrarClique(v.id, "produto", p.nome, p.loja || v.loja); });
     const chips = document.getElementById("chips");
-    if (chips) chips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; filtro = b.dataset.c; const y = scrollY; vitrine(v); pronto(false); scrollTo(0, y); });
+    if (chips) chips.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      filtro = b.dataset.c;
+      chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.c === filtro)));
+      renderItens(true);
+    });
     app.querySelectorAll(".coupon .cbtn").forEach(b => b.addEventListener("click", () => { registrarClique(v.id, "cupom", b.dataset.code, b.dataset.l); copiarCodigo(b.dataset.code, b); }));
-    app.querySelectorAll("[data-pi]").forEach(a => a.addEventListener("click", () => { const p = itens[+a.dataset.pi]; if (p) registrarClique(v.id, "produto", p.nome, p.loja || v.loja); }));
   }
 
   /* ---------- busca ---------- */
-  function busca(q) {
+  function busca(qBruto) {
     const todos = todosProdutos();
     const lojas = [...new Set(todos.map(p => p.loja).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const sugestoes = Array.isArray(CONFIG.sugestoes) && CONFIG.sugestoes.length ? CONFIG.sugestoes : ["Vestido", "Bolsa", "Tênis", "Sandália", "Calça", "Camisa"];
+    let q = qBruto || "", loja = "", lista = [];
+    if (q.includes("&loja=")) {
+      const idx = q.indexOf("&loja=");
+      const lParam = q.slice(idx + 6);
+      q = q.slice(0, idx);
+      loja = lojas.find(l => l === lParam || slug(l) === slug(lParam)) || "";
+    }
+    if (!loja && slug(q)) {
+      const lojaQ = lojas.find(l => slug(l) === slug(q));
+      if (lojaQ) { loja = lojaQ; q = ""; }
+    }
     app.innerHTML = topo() + voltar("#", "Início") + `
     <section class="head" style="padding-bottom:0"><h2>Buscar</h2><span class="vmeta">${plural(todos.length, "produto", "produtos")} das vitrines${daDona()}</span></section>
     <form class="sform" role="search">
@@ -389,11 +420,17 @@
     </form>
     <div id="res"></div>
     ${rodape()}`;
-    let loja = "", lista = [];
     const inp = document.getElementById("q"), res = document.getElementById("res");
-    const lojaQ = lojas.find(l => slug(l) === slug(q));
-    if (lojaQ) { loja = lojaQ; inp.value = ""; }
-    const desenhar = () => {
+    const atualizarHash = () => {
+      const txt = inp.value.trim();
+      let h = "#busca";
+      if (txt && loja) h = `#busca=${encodeURIComponent(txt)}&loja=${encodeURIComponent(loja)}`;
+      else if (txt) h = `#busca=${encodeURIComponent(txt)}`;
+      else if (loja) h = `#busca=${encodeURIComponent(loja)}`;
+      if (location.hash !== h) history.replaceState(null, "", h);
+    };
+    const desenhar = (sincHash = true) => {
+      if (sincHash) atualizarHash();
       const termos = semAcento(inp.value).split(/\s+/).filter(Boolean);
       lista = todos.filter(p => (!loja || p.loja === loja) && termos.every(t => semAcento(`${p.nome} ${p.loja} ${p.cat} ${p._v.titulo}`).includes(t)));
       app.querySelectorAll("#flojas .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.l === loja)));
@@ -409,11 +446,11 @@
       const a = e.target.closest("[data-pi]"); if (a) { const p = lista[+a.dataset.pi]; if (p) registrarClique(p._v.id, "produto", p.nome, p.loja); }
     });
     app.querySelector(".sform").addEventListener("submit", e => { e.preventDefault(); inp.blur(); });
-    inp.addEventListener("input", desenhar);
+    inp.addEventListener("input", () => desenhar());
     document.getElementById("limpar").onclick = () => { inp.value = ""; desenhar(); inp.focus(); };
     const fl = document.getElementById("flojas");
     if (fl) fl.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; loja = c.dataset.l; desenhar(); });
-    desenhar();
+    desenhar(false);
   }
 
   /* ---------- cupons ---------- */
@@ -421,7 +458,8 @@
     app.innerHTML = topo() + voltar("#", "Início") + `
     <section class="head"><h2>Cupons</h2><span class="vmeta">Todos os cupons e descontos${daDona()}, num lugar só</span></section>
     <div class="cuplist">${CUPONS.length ? CUPONS.map(c => `
-      <div class="cupl" ${c.link ? `role="link" tabindex="0" data-href="${url(c.link)}"` : ""} data-loja="${esc(c.loja)}">
+      <div class="cupl${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
+        ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Entrar na loja ${esc(c.loja || "Cupom")}"></a>` : ""}
         <div style="min-width:0">
           <div class="ljn">${logoLoja(c)}${esc(c.loja || "Cupom")}</div>
           ${c.regra ? `<div class="rg">${esc(c.regra)}</div>` : ""}
@@ -433,13 +471,10 @@
     <p class="note">Para o desconto valer, compre pelos links daqui do site.</p>
     ${rodape()}`;
     app.querySelectorAll(".cupl").forEach(d => {
-      const ir = () => { registrarClique("", "loja", d.dataset.loja, d.dataset.loja); window.open(d.dataset.href, "_blank", "noopener"); };
-      d.addEventListener("click", e => {
-        const b = e.target.closest(".cbtn");
-        if (b) { registrarClique("", "cupom", b.dataset.code, d.dataset.loja); return copiarCodigo(b.dataset.code, b); }
-        if (d.dataset.href) ir();
-      });
-      d.addEventListener("keydown", e => { if (e.key === "Enter" && d.dataset.href && !e.target.closest(".cbtn")) ir(); });
+      const link = d.querySelector(".tk-a");
+      if (link) link.addEventListener("click", () => registrarClique("", "loja", d.dataset.loja, d.dataset.loja));
+      const b = d.querySelector(".cbtn");
+      if (b) b.addEventListener("click", e => { e.stopPropagation(); registrarClique("", "cupom", b.dataset.code, d.dataset.loja); copiarCodigo(b.dataset.code, b); });
     });
   }
 
@@ -562,23 +597,28 @@
       box.querySelectorAll(".th").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     }));
     const f = document.getElementById("fcompra"), end = document.getElementById("f-end"), cep = document.getElementById("f-cep");
+    const prazoPadrao = `Saindo de ${origem(cfg)}. Informe o CEP para calcular.`;
     const atualizar = () => {
       const envio = f.entrega.value === "envio";
       end.hidden = !envio;
       document.getElementById("f-frete-v").textContent = frete == null ? "—" : brl(frete);
-      if (freteInfo) document.getElementById("f-prazo").textContent = freteInfo;
+      document.getElementById("f-prazo").textContent = freteInfo || prazoPadrao;
       document.getElementById("t-frete").textContent = !envio ? "Grátis" : frete == null ? "Informe o CEP" : brl(frete);
       document.getElementById("t-total").textContent = brl(preco + (envio && frete != null ? frete : 0));
     };
     f.addEventListener("change", e => { if (e.target.name === "entrega") atualizar(); });
     atualizar();
+    let ultimoCep = "";
     cep.addEventListener("input", async () => {
       const d = mascaraCep(cep);
       if (d.length !== 8) { frete = null; freteInfo = ""; atualizar(); return; }
+      const mudouCep = d !== ultimoCep;
+      ultimoCep = d;
       freteInfo = "Calculando o frete…"; atualizar();
       cepInfo(d).then(j => {
         if (!j || mascaraCep(cep) !== d) return;
-        f.endereco.value ||= j.logradouro || ""; f.bairro.value ||= j.bairro || "";
+        f.endereco.value = j.logradouro || (mudouCep ? "" : f.endereco.value);
+        f.bairro.value = j.bairro || (mudouCep ? "" : f.bairro.value);
         f.cidade.value = j.localidade || f.cidade.value; f.uf.value = j.uf || f.uf.value;
         if (document.activeElement === cep) f.numero.focus();
       });
