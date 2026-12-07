@@ -1,6 +1,6 @@
 // Lê a página de um produto e tira dela nome, foto, preço e loja. Sem dependências, para poder ser testado sozinho.
 
-export type InfoProduto = { titulo: string; foto: string; preco: number | null; loja: string };
+export type InfoProduto = { titulo: string; foto: string; preco: number | null; loja: string; remarcado: boolean };
 
 const LOJAS: [RegExp, string][] = [
   [/lojasrenner\./, "Renner"], [/riachuelo\./, "Riachuelo"], [/(^|\.)cea\.com/, "C&A"], [/farmrio\./, "Farm"], [/dressto\./, "Dress To"],
@@ -91,6 +91,42 @@ function precoDoCorpo(html: string): number | null {
   return null;
 }
 
+/** Verifica se a peça já está remarcada (preço "de" maior que o preço atual de venda) */
+function detectarRemarcado(html: string, precoAtual: number | null): boolean {
+  if (!precoAtual || precoAtual <= 0) return false;
+  const origMeta = numero(meta(html, "product:original_price:amount")) ?? numero(meta(html, "og:price:standard_amount"));
+  if (origMeta && origMeta > precoAtual * 1.01) return true;
+
+  for (const bloco of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const fila: unknown[] = [JSON.parse(bloco[1])];
+      for (let i = 0; i < fila.length && i < 600; i++) {
+        const o = fila[i] as Record<string, unknown> | unknown[] | null;
+        if (!o || typeof o !== "object") continue;
+        if (Array.isArray(o)) { fila.push(...o); continue; }
+        const tipo = String(o["@type"] ?? "").toLowerCase();
+        if (tipo.includes("pricespecification") && /listprice|strikethrough/i.test(String(o.priceType ?? ""))) {
+          const pOrig = numero(o.price);
+          if (pOrig && pOrig > precoAtual * 1.01) return true;
+        }
+        if (tipo.includes("offer") && o.highPrice && o.lowPrice) {
+          const hi = numero(o.highPrice), lo = numero(o.lowPrice);
+          if (hi && lo && hi > lo * 1.01 && Math.abs(lo - precoAtual) < 1) return true;
+        }
+        fila.push(...Object.values(o));
+      }
+    } catch { /* segue */ }
+  }
+
+  const reOrig = /"(?:listPrice|oldPrice|originalPrice|priceWithoutDiscount|fullPrice|listPriceFormatted)"\s*:\s*"?([^",}\]]+)"?/gi;
+  for (const m of html.matchAll(reOrig)) {
+    let pOrig = numero(m[1]);
+    if (pOrig && !/[.,]/.test(m[1]) && pOrig >= 1000 && /listPrice/i.test(m[0]) && pOrig > precoAtual * 50) pOrig = Math.round(pOrig) / 100;
+    if (pOrig && pOrig > precoAtual * 1.01 && pOrig < precoAtual * 10) return true;
+  }
+  return false;
+}
+
 /** Foto principal quando a página não traz og:image: dados estruturados, link rel="image_src" ou o padrão de imagens da loja */
 function fotoDoCorpo(html: string, host: string): string {
   for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
@@ -158,7 +194,8 @@ export function extrair(html: string, enderecoFinal: string): InfoProduto {
   if (!/^https:\/\//i.test(foto)) foto = "";
 
   const preco = numero(meta(html, "og:price:amount")) ?? numero(meta(html, "product:price:amount")) ?? numero(meta(html, "product:sale_price:amount")) ?? precoDoJsonLd(html) ?? numero(meta(html, "price")) ?? precoDoCorpo(html);
-  return { titulo: titulo.slice(0, 200), foto, preco, loja: lojaDoEndereco(u.hostname, site) };
+  const remarcado = detectarRemarcado(html, preco);
+  return { titulo: titulo.slice(0, 200), foto, preco, loja: lojaDoEndereco(u.hostname, site), remarcado };
 }
 
 /** Só endereços públicos de internet: nada de rede interna, IP direto ou porta diferente */

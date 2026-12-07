@@ -414,7 +414,10 @@
       const codigo = cand && !PALAVRAS_NAO_CUPOM.has(cand) ? cand : "";
       let regra = (codigo ? t.replace(mc[0], " ") : t).replace(/(\d+)\s+%/g, "$1%").replace(/\s*\|\s*/g, ", ").replace(/\s+/g, " ").replace(/^[\s,:–+\-]+|[\s,:–-]+$/g, "").toLowerCase();
       regra = (regra.charAt(0).toUpperCase() + regra.slice(1)).replace(/\br\$/g, "R$");
-      if (regra || codigo) r.cupons.push({ loja: r.loja, regra, codigo });
+      const mm = t.match(/(?:acima de|a partir de|m[ií]nimo(?:\s+de)?)\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);
+      const minimo = mm ? Number(mm[1].includes(",") ? mm[1].replace(/\./g, "").replace(",", ".") : mm[1].replace(/\.(?=\d{3}(?:\D|$))/g, "")) : null;
+      const remarcados = /remarcad/i.test(t) && !/(?:n[aã]o\s+(?:acumula|vale|entra|pega|aplica|funciona)|exceto|fora\s+d[eo]s?|sem)\b.*remarcad/i.test(t);
+      if (regra || codigo) r.cupons.push({ loja: r.loja, regra, codigo, minimo: Number.isFinite(minimo) && minimo > 0 ? minimo : null, remarcados });
       if (/s[oó] hoje|\bhoje\b|at[eé] amanh[aã]|[uú]ltim[oa]s? (horas|dias?)|rel[aâ]mpago/i.test(t)) r.nota = `Atenção: o cupom desta mensagem parece ser por tempo limitado (“${t}”). Troque ou apague o cupom quando a promoção acabar.`;
     });
     return r;
@@ -447,6 +450,7 @@
             im.setAttribute("src", r.foto);
           }
           if (r.preco && !campo(l, "preco").value) campo(l, "preco").value = r.preco;
+          if (r.remarcado && campo(l, "remarcado")) campo(l, "remarcado").checked = true;
           if (r.titulo && !campo(l, "nome").value.trim()) {
             campo(l, "nome").value = r.titulo;
             const catEl = campo(l, "cat");
@@ -569,11 +573,14 @@
           { k: "loja", r: "Loja", m: 3, dica: "Ex.: Renner ou Várias lojas" },
           { k: "secao", r: "Seção", t: "select", m: 6, op: () => secoesParaVitrine(l.secao).map(s => [s.id, s.titulo]) },
           { k: "capa", r: "Foto de capa (opcional)", t: "foto", m: 6, pasta: "capas", ajuda: "Uma foto, print do post ou toque numa peça abaixo. Sem capa, o site usa a foto da primeira peça." },
-          { k: "produtos", r: "Peças", t: "linhas", novo: "Peça", ajuda: "Nome e link de cada peça. Foto e preço são buscados na página da loja.", cols: [
+          { k: "produtos", r: "Peças", t: "linhas", novo: "Peça", ajuda: "Nome e link de cada peça. Foto, preço e se já está remarcada são buscados na página da loja.", cols: [
             { k: "nome", r: "Nome", m: 6 }, { k: "link", r: "Link", m: 6, dica: "https://…" },
             { k: "foto", r: "Foto", t: "foto", m: 6, pasta: "produtos" }, { k: "preco", r: "Preço (R$)", t: "numero", m: 2, passo: "0.01" }, { k: "nota", r: "Observação", m: 4, dica: "Ex.: Uso P" },
-            { k: "loja", r: "Loja (se for outra)", m: 6 }, { k: "cat", r: "Categoria", m: 6, dica: "Roupas, Calçados, Acessórios…" }] },
-          { k: "cupons", r: "Cupons deste post", t: "linhas", novo: "Cupom", cols: [{ k: "loja", r: "Loja", m: 4 }, { k: "regra", r: "Regra", m: 5, dica: "Ex.: 25% off sem mínimo" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = desconto no link" }] },
+            { k: "loja", r: "Loja (se for outra)", m: 6 }, { k: "cat", r: "Categoria", m: 6, dica: "Roupas, Calçados, Acessórios…" },
+            { k: "remarcado", r: "Peça já remarcada no site (só recebe cupom se o cupom acumular em remarcados)", t: "sim", m: 12 }] },
+          { k: "cupons", r: "Cupons deste post", t: "linhas", novo: "Cupom", ajuda: "Informe o valor mínimo (ex.: 199) se o cupom não entrar em peças mais baratas, e marque se acumula em peças já remarcadas.", cols: [
+            { k: "loja", r: "Loja", m: 3 }, { k: "regra", r: "Regra", m: 4, dica: "Ex.: 25% off" }, { k: "codigo", r: "Código", m: 3, dica: "Vazio = no link" }, { k: "minimo", r: "Valor mínimo (R$)", t: "numero", m: 2, passo: "0.01", dica: "199" },
+            { k: "remarcados", r: "Acumula em peças já remarcadas no site", t: "sim", m: 12 }] },
           { t: "grupo", r: "Mais opções", campos: [
             { k: "id", r: "Endereço da vitrine", m: 8, fixo: !novo, ajuda: novo ? "Vira o link: seusite.com.br/#endereco. Se deixar vazio, é criado a partir do título." : "O endereço não muda depois de criado, para não quebrar links já divulgados." },
             { k: "ordem", r: "Ordem", t: "numero", m: 4, ajuda: "Menor aparece primeiro." },
@@ -657,7 +664,11 @@
           if (o.reels && !/instagram\.com\//i.test(o.reels)) return "O link do post precisa ser um endereço do Instagram.";
           if (novo && ([...SECOES.map(s => s.id), ...GRUPOS.map(g => g.id)].includes(o.id) || idReservado(o.id))) return "Esse endereço já é usado pelo site ou começa com loja-/comprar-. Mude o endereço em Mais opções.";
           const semLink = o.produtos.find(p => !/^https?:\/\//i.test(p.link || "")); if (semLink) return `A peça “${semLink.nome || "sem nome"}” precisa de um link começando com https://`; return ""; },
-        preparar(o) { o.produtos.forEach(p => { if (p.preco == null) delete p.preco; }); if (o.ordem == null) o.ordem = 0; }
+        preparar(o) {
+          o.produtos.forEach(p => { if (p.preco == null) delete p.preco; if (!p.remarcado) delete p.remarcado; });
+          o.cupons.forEach(c => { if (c.minimo == null || !(c.minimo > 0)) delete c.minimo; if (!c.remarcados) delete c.remarcados; });
+          if (o.ordem == null) o.ordem = 0;
+        }
       }, main);
     },
 
@@ -728,16 +739,19 @@
 
     cupons: main => telaLista({
       tabela: "cupons_lojas", titulo: "Cupons", um: "Cupom", ordem: "ordem.asc", sub: "Aparecem em “Cupons do dia” na página inicial e na aba Cupons.",
-      resumo: c => ({ foto: c.logo_url, t: esc(c.loja) + (c.ativo === false ? '<span class="tag av">Desativado</span>' : ""), d: esc([c.codigo || "Sem código", c.regra].filter(Boolean).join(" · ")) }),
-      novo: l => ({ loja: "", codigo: "", regra: "", link: "", logo_url: "", dominio: "", ordem: l.length + 1, ativo: true }),
+      resumo: c => ({ foto: c.logo_url, t: esc(c.loja) + (c.ativo === false ? '<span class="tag av">Desativado</span>' : "") + (c.remarcados ? '<span class="tag">Acumula remarcados</span>' : ""), d: esc([c.codigo || "Sem código", c.regra, Number(c.minimo) > 0 ? `Mín. ${brl(c.minimo)}` : ""].filter(Boolean).join(" · ")) }),
+      novo: l => ({ loja: "", codigo: "", regra: "", minimo: null, remarcados: false, link: "", logo_url: "", dominio: "", ordem: l.length + 1, ativo: true }),
       defs: () => [
         { k: "loja", r: "Loja", m: 6 }, { k: "codigo", r: "Código do cupom", m: 6, ajuda: "Deixe vazio quando o desconto já vem no link." },
-        { k: "regra", r: "Regra do desconto", m: 12, dica: "Ex.: 30% off sem mínimo, somente através dos links", ajuda: "Se começar com a porcentagem (“30% off …”), o site destaca o número." },
+        { k: "regra", r: "Regra do desconto", m: 8, dica: "Ex.: 25% off, somente através dos links", ajuda: "Se começar com a porcentagem (“25% off …”), o site destaca o número." },
+        { k: "minimo", r: "Valor mínimo (R$)", t: "numero", m: 4, passo: "0.01", dica: "Sem mínimo", ajuda: "Peças abaixo desse valor não recebem o desconto no site." },
+        { k: "remarcados", r: "Acumula em peças já remarcadas no site", t: "sim", m: 12 },
         { k: "link", r: "Link de afiliado da loja", m: 12, dica: "https://…", ajuda: "Ao tocar no cupom, a pessoa vai para esse link." },
         { k: "logo_url", r: "Logo da loja", t: "foto", m: 6, pasta: "logos" }, { k: "dominio", r: "Ou o site da loja", m: 6, dica: "Ex.: lojasrenner.com.br", ajuda: "Sem logo enviado, o site busca o ícone desse endereço." },
         { k: "ordem", r: "Ordem", t: "numero", m: 4 }, { k: "ativo", r: "Aparece no site", t: "sim", m: 8 }
       ],
-      validar(o) { if (!o.loja) return "Informe a loja."; if (o.link && !/^https?:\/\//i.test(o.link)) return "O link precisa começar com https://"; return ""; }
+      validar(o) { if (!o.loja) return "Informe a loja."; if (o.link && !/^https?:\/\//i.test(o.link)) return "O link precisa começar com https://"; return ""; },
+      preparar(o) { if (o.minimo == null || !(o.minimo > 0)) o.minimo = null; }
     }, main),
 
     loja: main => telaLista({

@@ -95,10 +95,14 @@ create table if not exists public.cupons_lojas (
   link text not null default '',
   logo_url text not null default '',
   dominio text not null default '',
+  minimo numeric(10,2),
+  remarcados boolean not null default false,
   ordem int not null default 0,
   ativo boolean not null default true,
   criado_em timestamptz not null default now()
 );
+alter table public.cupons_lojas add column if not exists minimo numeric(10,2);
+alter table public.cupons_lojas add column if not exists remarcados boolean not null default false;
 
 -- ---------------------------------------------------------------------------
 -- Loja (Desapega)

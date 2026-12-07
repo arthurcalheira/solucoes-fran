@@ -221,6 +221,29 @@
     [/\b(?:blusas?|camisas?|regatas?)\b/, n => /\b(?:blusas?|camisas?|regatas?)\b/.test(n)],
     [/\b(?:beleza|perfumes?)\b/, (n, cat) => cat === "Beleza"]
   ];
+  /* Valor mínimo do cupom (campo explícito primeiro; senão tenta ler da regra) */
+  function minimoCupom(c) {
+    if (!c) return 0;
+    const v = c.minimo != null && c.minimo !== "" ? Number(c.minimo) : NaN;
+    if (Number.isFinite(v) && v > 0) return v;
+    const mm = String(c.regra || "").match(/(?:acima de|a partir de|m[ií]nimo(?:\s+de)?)\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);
+    if (!mm) return 0;
+    const n = Number(mm[1].includes(",") ? mm[1].replace(/\./g, "").replace(",", ".") : mm[1].replace(/\.(?=\d{3}(?:\D|$))/g, ""));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+  function regraCupomCompleta(c) {
+    const partes = [];
+    const base = String(c && c.regra || "").trim();
+    if (base) partes.push(base);
+    const min = c && c.minimo != null && c.minimo !== "" ? Number(c.minimo) : NaN;
+    if (Number.isFinite(min) && min > 0 && !/(?:acima de|a partir de|m[ií]nimo)/i.test(base)) {
+      partes.push(`acima de ${brl(min).replace(/,00$/, "")}`);
+    }
+    if (c && c.remarcados && !/remarcad/i.test(base)) {
+      partes.push("acumula em remarcados");
+    }
+    return partes.join(" · ");
+  }
   /* Calcula o preço já com os cupons aplicáveis (da vitrine ou, na falta deles, da loja em Cupons) */
   function descontoDe(p, v) {
     const preco = Number(p.preco);
@@ -232,19 +255,21 @@
       const rg = semAcento(c.regra);
       if (/primeira compra|cashback|fisica/.test(rg) || /fisica/.test(semAcento(c.loja || ""))) return false;
       if (c.loja && lojaP && slug(c.loja) !== slug(lojaP)) return false;
+      if (p.remarcado && !c.remarcados) return false;
       const m = String(c.regra).match(/(\d+(?:[.,]\d+)?)\s*%/);
       if (!m) return false;
       const pct = Number(m[1].replace(",", "."));
       if (!(pct > 0 && pct <= 80)) return false;
-      const mm = String(c.regra).match(/(?:acima de|a partir de|m[ií]nimo(?:\s+de)?)\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);
-      if (mm) { const min = Number(mm[1].replace(/\./g, "").replace(",", ".")); if (Number.isFinite(min) && preco < min) return false; }
+      const min = minimoCupom(c);
+      if (min > 0 && preco < min) return false;
       const textoCupom = semAcento(`${c.codigo || ""} ${c.regra || ""}`).replace(/\d+/g, " ");
       const regraPeca = REGRAS_PECA.find(([re]) => re.test(textoCupom));
       if (regraPeca && !regraPeca[1](nomeNorm, p.cat)) return false;
       return true;
     });
-    let lista = v ? filtrar(v.cupons) : [];
-    if (!lista.length && lojaP) lista = filtrar(CUPONS.filter(c => c.loja && slug(c.loja) === slug(lojaP)));
+    const cuponsVitrine = v && Array.isArray(v.cupons) ? v.cupons.filter(c => c && (c.codigo || c.regra)) : [];
+    let lista = cuponsVitrine.length ? filtrar(cuponsVitrine)
+      : (lojaP ? filtrar(CUPONS.filter(c => c.loja && slug(c.loja) === slug(lojaP))) : []);
     if (!lista.length) return null;
     let fator = 1;
     lista.forEach(c => {
@@ -290,14 +315,22 @@
   /* Texto do cupom: separa a porcentagem ("30% OFF") da condição, para ficar fácil de ler */
   function textoCupom(c) {
     const tx = String(c.regra || ""), m = tx.match(/(at[eé]\s+)?(\d+\s*%)\s*off/i);
-    if (!m) return { html: `<span class="r">${esc(tx || "Cupom de desconto")}</span>`, soLink: false };
+    const min = c && c.minimo != null && c.minimo !== "" ? Number(c.minimo) : NaN;
+    const extraMin = Number.isFinite(min) && min > 0 && !/(?:acima de|a partir de|m[ií]nimo)/i.test(tx)
+      ? `Em compras acima de ${brl(min).replace(/,00$/, "")}` : "";
+    const extraRem = c && c.remarcados && !/remarcad/i.test(tx) ? "Acumula em remarcados" : "";
+    if (!m) {
+      const completo = regraCupomCompleta(c);
+      return { html: `<span class="r">${esc(completo || "Cupom de desconto")}</span>`, soLink: false };
+    }
     /* O que sobra depois da porcentagem vira a condição: "+ frete grátis…" perde o "+", "(…)" perde os parênteses */
     let cond = tx.replace(m[0], "").replace(/^[\s,+]+/, "").replace(/^\((.*)\)$/, "$1").trim();
     const soLink = /link/i.test(cond);
     cond = cond.replace(/,?\s*somente atrav[eé]s dos links/i, "").replace(/\(on-?line\)/i, "no site").trim()
       .replace(/^acima de (R\$\s*)?(\d+)/i, "Em compras acima de R$ $2").replace(/^sem m[ií]nimo/i, "Sem valor mínimo");
     cond = cond ? cond.charAt(0).toUpperCase() + cond.slice(1) : "";
-    return { html: `<span class="pct">${m[1] ? "Até " : ""}${esc(m[2].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(cond)}${soLink ? `${cond ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
+    const extras = [cond, extraMin, extraRem].filter(Boolean).join(" · ");
+    return { html: `<span class="pct">${m[1] ? "Até " : ""}${esc(m[2].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(extras)}${soLink ? `${extras ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
   }
   function bilhete(c) {
     const { html, soLink } = textoCupom(c);
@@ -418,9 +451,9 @@
     <section class="head">
       <span class="vmeta">${[v.tipo, v.loja].filter(Boolean).map(esc).join(" · ")}</span>
       <h2>${esc(v.titulo)}</h2>
-      ${cupons.length ? `<div class="coupons">${cupons.map(c => `<div class="coupon">
-        <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (c.regra ? " · " : "") : ""}${esc(c.regra || "")}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
-        ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`).join("")}</div>` : ""}
+      ${cupons.length ? `<div class="coupons">${cupons.map(c => { const rg = regraCupomCompleta(c); return `<div class="coupon">
+        <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (rg ? " · " : "") : ""}${esc(rg)}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
+        ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`; }).join("")}</div>` : ""}
       ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${v.tipo === "Carrossel" || ig.includes("/p/") ? (v.tipo === "Post" ? "Ver o post no Instagram" : "Ver o carrossel no Instagram") : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
     </section>
     <div class="bar">
@@ -514,7 +547,7 @@
         ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Entrar na loja ${esc(c.loja || "Cupom")}"></a>` : ""}
         <div style="min-width:0">
           <div class="ljn">${logoLoja(c)}${esc(c.loja || "Cupom")}</div>
-          ${c.regra ? `<div class="rg">${esc(c.regra)}</div>` : ""}
+          ${regraCupomCompleta(c) ? `<div class="rg">${esc(regraCupomCompleta(c))}</div>` : ""}
           ${c.codigo ? `<span class="cd">${esc(c.codigo)}</span>` : ""}
         </div>
         <span class="cside">${c.codigo ? `<button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button>` : ""}${c.link ? '<span class="ver">Entrar na loja ↗</span>' : ""}</span>

@@ -76,6 +76,8 @@ form.ed{display:flex;flex-direction:column;gap:14px}
 .linhas{display:flex;flex-direction:column;gap:8px}
 .linha{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 .linha .cp>label{font-size:10px}
+.linha .cp.sim{grid-column:span 12;padding-top:2px}
+.linha .cp.sim>label{font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .linha .cp input[type=text],.linha .cp input[type=number]{padding:8px 9px;font-size:15px}
 .linha .l-acoes{grid-column:span 12;display:flex;gap:6px;justify-content:flex-end}
 .rodape-f{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(250,246,240,0),var(--paper) 30%);padding:18px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
