@@ -19,7 +19,7 @@ const offerGroups = [
     label: 'Grupo Renner / RCHLO / C&A',
     slug: 'renner-riachuelo-cea',
     stores: ['renner', 'riachuelo', 'franindica'],
-    url: 'https://chat.whatsapp.com/EQVF7dVxYT6Ej5GWU1Kxcp?s=cl&p=i&iam=2',
+    url: 'https://chat.whatsapp.com/FcahW8kmiQl2OW4mWJpCQl?s=cl&p=i&iam=2',
   },
 ];
 
