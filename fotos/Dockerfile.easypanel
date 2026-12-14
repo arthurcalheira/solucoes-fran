@@ -1,0 +1,11 @@
+# Site de fotos das peças. O código vem do repositório solucoes-fran (pasta fotos/).
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata git && rm -rf /var/lib/apt/lists/*
+ENV TZ=America/Sao_Paulo PYTHONUNBUFFERED=1 PORTA=80
+WORKDIR /app
+RUN pip install --no-cache-dir "requests>=2.31" "anthropic>=2.14"
+# Muda quando o branch recebe commit novo, e o Docker baixa o código de novo.
+ADD https://api.github.com/repos/arthurcalheira/solucoes-fran/commits/claude/vibrant-faraday-cdydx3 /tmp/versao.json
+RUN git clone --depth 1 -b claude/vibrant-faraday-cdydx3 https://github.com/arthurcalheira/solucoes-fran.git /tmp/repo && cp -r /tmp/repo/fotos ./fotos && rm -rf /tmp/repo
+EXPOSE 80
+CMD ["python", "fotos/servidor.py"]

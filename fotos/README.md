@@ -39,7 +39,8 @@ for outro número, a busca pelo número não acha e o caminho é colar o link; a
 - `pagina.html`: a tela.
 - `drive.gs`: o Apps Script que grava na pasta do Drive (só cria arquivo e lista nomes; nunca apaga).
 - `test_busca.py`: `python -m unittest fotos/test_busca.py`.
-- `../Dockerfile.fotos`: a imagem para o Easypanel.
+- `Dockerfile.easypanel`: o Dockerfile colado no Easypanel (baixa o código daqui).
+- `../Dockerfile.fotos`: a mesma imagem montada a partir de uma cópia local do repositório.
 
 ## Instalar (uma vez)
 
@@ -55,9 +56,10 @@ for outro número, a busca pelo número não acha e o caminho é colar o link; a
 
 ### 2. Serviço no Easypanel
 
-1. No projeto `bot`, crie um serviço novo do tipo App. Fonte: Git, `https://github.com/arthurcalheira/solucoes-fran.git`
-   (público, não precisa de chave), caminho `/`.
-2. Em Build, escolha Dockerfile e ponha o caminho `Dockerfile.fotos`.
+1. No projeto `bot`, crie um serviço novo do tipo App.
+2. Em Source, escolha **Dockerfile** e cole o conteúdo de `fotos/Dockerfile.easypanel`. Ele baixa a pasta `fotos/`
+   deste repositório (público) no próprio build; a cada Deploy pega o último commit do branch.
+   (A fonte "Git" do Easypanel não conseguiu trocar de repositório num serviço que já existia: "Failed to change branch".)
 3. Em Environment, preencha:
 
 ```
