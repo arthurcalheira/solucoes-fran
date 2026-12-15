@@ -19,7 +19,11 @@
     sacola: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
     seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
     voltar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.8"/><path d="M10 9.4l5.2 2.6-5.2 2.6z" fill="currentColor" stroke="none"/></svg>',
+    tt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.37A9.9 9.9 0 1 0 12.04 2Zm0 1.81a8.08 8.08 0 1 1-4.12 15.05l-.3-.18-3.11.81.83-3.02-.2-.31A8.08 8.08 0 0 1 12.04 3.8ZM8.85 8.1c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02s.87 2.34.99 2.5c.12.16 1.7 2.72 4.18 3.7 2.06.82 2.48.66 2.93.62.45-.04 1.45-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.72-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.77.96-.14.16-.28.18-.52.06-.24-.12-1.03-.38-1.96-1.21-.72-.65-1.21-1.45-1.35-1.69-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.33-.75-1.82-.2-.47-.4-.41-.55-.42h-.47Z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
     inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
     busca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -30,7 +34,7 @@
   };
 
   /* ---------- conteúdo (vem do banco, editado no painel) ---------- */
-  let PERFIL = { nome: "Fran Calheira", iniciais: "FC", foto: "", arroba: "", bio: "", instagram: "", reels: [] };
+  let PERFIL = { nome: "Fran Calheira", iniciais: "FC", foto: "", arroba: "", bio: "", instagram: "", tiktok: "", youtube: "", reels: [] };
   let CONFIG = {}, SECOES = [], GRUPOS = [], VITRINES = [], CUPONS = [];
   const primeiroNome = () => String(PERFIL.nome || "").trim().split(/\s+/)[0] || "";
   /* "da Fran" quando há nome; sem nome, a frase fica neutra */
@@ -46,7 +50,7 @@
     ]);
     const p = pf[0] || {};
     PERFIL = { nome: p.nome || PERFIL.nome, iniciais: p.iniciais || (p.nome || PERFIL.nome).split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(),
-      foto: p.foto_url || "", arroba: p.arroba || "", bio: p.bio || "", instagram: p.instagram || "", reels: Array.isArray(p.reels) ? p.reels.filter(Boolean) : [] };
+      foto: p.foto_url || "", arroba: p.arroba || "", bio: p.bio || "", instagram: p.instagram || "", tiktok: p.tiktok || "", youtube: p.youtube || "", reels: Array.isArray(p.reels) ? p.reels.filter(Boolean) : [] };
     CONFIG = cfg[0] || {};
     SECOES = secs.filter(s => s.visivel !== false);
     GRUPOS = grs;
@@ -179,7 +183,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(aoCopiar).catch(aoFalhar); else aoFalhar();
   }
   function copiarCodigo(texto, btn) {
-    const ok = () => { if (btn.dataset.o) return; btn.dataset.o = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = btn.dataset.o; delete btn.dataset.o; }, 1800); };
+    const ok = () => { if (btn.dataset.o) return; btn.dataset.o = btn.textContent; btn.textContent = "Copiado ✓"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = btn.dataset.o; btn.classList.remove("ok"); delete btn.dataset.o; }, 1800); };
     /* Se o navegador não deixar copiar, mostra o código no próprio botão */
     const mostrar = () => { btn.textContent = texto; setTimeout(() => { btn.textContent = "Copiar"; }, 4000); };
     copiarTexto(texto, ok, mostrar);
@@ -188,16 +192,23 @@
   /* ---------- pedaços de tela ---------- */
   function topo() {
     if (location.hash.length > 1) return `<a class="mini" href="#">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="">` : `<span>${esc(PERFIL.iniciais)}</span>`}<b>${esc(PERFIL.nome)}</b><i>${esc(PERFIL.arroba)}</i></a>`;
+    const redes = [
+      PERFIL.instagram && { k: "ig", nome: "Instagram", href: PERFIL.instagram, ico: ICO.ig },
+      PERFIL.tiktok && { k: "tt", nome: "TikTok", href: PERFIL.tiktok, ico: ICO.tt },
+      PERFIL.youtube && { k: "yt", nome: "YouTube", href: PERFIL.youtube, ico: ICO.yt }
+    ].filter(Boolean);
     return `
-    <div class="banner" aria-hidden="true"><span class="mono">${esc(PERFIL.iniciais)}</span></div>
-    <section class="profile">
-      <div class="avatar">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="${esc(PERFIL.nome)}">` : esc(PERFIL.iniciais)}</div>
-      <h1>${esc(PERFIL.nome)}</h1>
-      ${PERFIL.bio ? `<p class="bio">${esc(PERFIL.bio)}</p>` : ""}
-      <div class="actions">
-        ${PERFIL.instagram ? `<a class="round" href="${url(PERFIL.instagram)}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${ICO.ig}</a>` : ""}
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="avatar">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="${esc(PERFIL.nome)}">` : esc(PERFIL.iniciais)}</div>
+        <div class="profile-id">
+          <h1>${esc(PERFIL.nome)}</h1>
+          ${PERFIL.arroba ? `<span class="handle">${esc(PERFIL.arroba)}</span>` : ""}
+        </div>
         <button class="round" id="copyLink" type="button" aria-label="Copiar link do site" title="Copiar link">${ICO.link}</button>
       </div>
+      ${PERFIL.bio ? `<p class="bio">${esc(PERFIL.bio)}</p>` : ""}
+      ${redes.length ? `<nav class="socials" aria-label="Redes sociais">${redes.map(r => `<a class="soc soc-${r.k}" href="${url(r.href)}" target="_blank" rel="noopener" data-ext="${esc(r.nome)}">${r.ico}<span>${esc(r.nome)}</span></a>`).join("")}</nav>` : ""}
     </section>`;
   }
   const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t}</footer>`;
@@ -321,7 +332,7 @@
     const extraRem = c && c.remarcados && !/remarcad/i.test(tx) ? "Acumula em remarcados" : "";
     if (!m) {
       const completo = regraCupomCompleta(c);
-      return { html: `<span class="r">${esc(completo || "Cupom de desconto")}</span>`, soLink: false };
+      return { pct: "", cond: esc(completo || "Cupom de desconto"), soLink: false };
     }
     /* O que sobra depois da porcentagem vira a condição: "+ frete grátis…" perde o "+", "(…)" perde os parênteses */
     let cond = tx.replace(m[0], "").replace(/^[\s,+]+/, "").replace(/^\((.*)\)$/, "$1").trim();
@@ -330,33 +341,100 @@
       .replace(/^acima de (R\$\s*)?(\d+)/i, "Em compras acima de R$ $2").replace(/^sem m[ií]nimo/i, "Sem valor mínimo");
     cond = cond ? cond.charAt(0).toUpperCase() + cond.slice(1) : "";
     const extras = [cond, extraMin, extraRem].filter(Boolean).join(" · ");
-    return { html: `<span class="pct">${m[1] ? "Até " : ""}${esc(m[2].replace(/\s/g, ""))} OFF</span><span class="cond">${esc(extras)}${soLink ? `${extras ? "<br>" : ""}Válido só pelos links${daDona()}` : ""}</span>`, soLink };
+    const pct = `${m[1] ? "Até " : ""}${m[2].replace(/\s/g, "")} OFF`;
+    const condHtml = `${esc(extras)}${soLink ? `${extras ? " · " : ""}Válido só pelos links${daDona()}` : ""}`;
+    return { pct, cond: condHtml, soLink };
   }
   function bilhete(c) {
-    const { html, soLink } = textoCupom(c);
+    const { pct, cond, soLink } = textoCupom(c);
     const acao = !c.link ? (/f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa" : "")
       : /f[ií]sica/i.test(c.loja) ? "Mostrar cupom no caixa"
-      : c.codigo && soLink ? "Copie o código e compre pelo link ↗"
-      : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Abrir ${esc(c.loja)} ↗`;
-    return `<div class="tk${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
+      : c.codigo && soLink ? "Copie o cupom e compre pelo link ↗"
+      : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Ir para ${esc(c.loja)} ↗`;
+    return `<article class="tk${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
       ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(c.loja)}"></a>` : ""}
-      <b>${logoLoja(c)}${esc(c.loja)}</b>${html}
-      ${c.codigo ? `<div class="c"><span>${esc(c.codigo)}</span><button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button></div>` : ""}
-      ${acao ? `<span class="go">${acao}</span>` : ""}</div>`;
+      <div class="tk-top">
+        <div class="tk-brand">${logoLoja(c)}<b>${esc(c.loja)}</b></div>
+        ${pct ? `<span class="tk-pct">${esc(pct)}</span>` : ""}
+      </div>
+      ${cond ? `<p class="tk-cond">${cond}</p>` : ""}
+      ${c.codigo ? `<div class="tk-codebox">
+        <div class="tk-codewrap">
+          <span class="tk-codelbl">Cupom</span>
+          <span class="tk-code">${esc(c.codigo)}</span>
+        </div>
+        <button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button>
+      </div>` : `<div class="tk-codebox tk-nocode">
+        <div class="tk-codewrap">
+          <span class="tk-codelbl">Desconto automático</span>
+          <span class="tk-nocode-txt">Ativado direto pelo link${daDona()}</span>
+        </div>
+      </div>`}
+      ${acao ? `<span class="tk-go">${acao}</span>` : ""}
+    </article>`;
+  }
+  function ligarCupons(raizEl) {
+    raizEl.querySelectorAll(".tk").forEach(t => {
+      const link = t.querySelector(".tk-a");
+      if (link) link.addEventListener("click", () => registrarClique("", "loja", t.dataset.loja, t.dataset.loja));
+      const btn = t.querySelector(".cbtn");
+      const box = t.querySelector(".tk-codebox");
+      if (btn) {
+        const acaoCopiar = e => { e.stopPropagation(); registrarClique("", "cupom", btn.dataset.code, t.dataset.loja); copiarCodigo(btn.dataset.code, btn); };
+        btn.addEventListener("click", acaoCopiar);
+        if (box) box.addEventListener("click", e => { if (!e.target.closest(".cbtn")) acaoCopiar(e); });
+      }
+    });
+  }
+  /* Detecta os grupos de ofertas principais (Farm e Renner/Riachuelo/C&A) para destaque estilo Cupons da Fran */
+  const ehGrupoOfertaDestaque = sec => {
+    const ext = linkExterno(sec);
+    if (!ext || !/whatsapp|wa\.me|wa\.link/i.test(ext)) return false;
+    const t = semAcento(`${sec.id} ${sec.titulo}`);
+    return /\bfarm\b|\brenner\b|\briachuelo\b|\brchlo\b|\bdress\b/.test(t);
+  };
+  function chipsGrupo(sec) {
+    const t = semAcento(`${sec.id} ${sec.titulo}`);
+    const marcas = [
+      [/\bfarm\b/, "farm", "FARM"],
+      [/\bdress\b/, "dressto", "Dress To"],
+      [/\brenner\b/, "renner", "Renner"],
+      [/\briachuelo\b|\brchlo\b/, "riachuelo", "Riachuelo"],
+      [/c&a|\bcea\b/, "cea", "C&A"]
+    ].filter(([re]) => re.test(t));
+    if (!marcas.length) return `<span class="wg-pill">Ofertas</span>`;
+    return marcas.map(([, b, nome]) => `<span class="wg-pill" data-brand="${b}">${esc(nome)}</span>`).join("");
+  }
+  function blocoGruposWhatsApp(gruposWa) {
+    if (!gruposWa.length) return "";
+    return `<section class="wagroups" aria-label="Grupos de ofertas no WhatsApp">
+      <div class="wg-head">
+        <h2>Grupos de ofertas no WhatsApp</h2>
+        <p>Promoção relâmpago acaba rápido. <strong>No grupo, você fica sabendo primeiro.</strong></p>
+      </div>
+      <div class="wg-list">${gruposWa.map(s => `<a class="wg-card" href="${url(linkExterno(s))}" target="_blank" rel="noopener" data-ext="${esc(s.titulo)}">
+        <span class="wg-info">
+          <span class="wg-title">${esc(s.titulo)}</span>
+          <span class="wg-pills">${chipsGrupo(s)}</span>
+        </span>
+        <span class="wg-go">${ICO.wa}<span>Entrar</span></span>
+      </a>`).join("")}</div>
+      <p class="wg-trust">${ICO.check} Grátis <span aria-hidden="true">·</span> ${ICO.check} Sai quando quiser</p>
+    </section>`;
   }
   function cartaoSecao({ href, link, fotos, titulo, desc, contagem, destaque }) {
-    return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` data-ext="${esc(titulo)}"` : ""}>
-      <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${!link ? ICO.sacola : /whatsapp|wa\.me|wa\.link/i.test(link) ? ICO.conversa : ICO.fora}</span>`}</span>
+    return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` target="_blank" rel="noopener" data-ext="${esc(titulo)}"` : ""}>
+      <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${!link ? ICO.sacola : /whatsapp|wa\.me|wa\.link/i.test(link) ? ICO.wa : ICO.fora}</span>`}</span>
       <span class="s-text"><span class="s-kicker"></span><span class="s-title">${esc(titulo)}</span>${desc ? `<span class="s-desc">${esc(desc)}</span>` : ""}<span class="s-count">${esc(contagem)}</span></span>
       <span class="chev">${ICO.seta}</span>
     </a>`;
   }
   const fotosDaSecao = sec => { if (sec.capa) return [sec.capa]; const l = vitrinesDa(sec.id), c = capasDa(l); return l.map(v => c[v.id]).filter(Boolean).slice(0, 3); };
-  function listaSecoes() {
+  function listaSecoes(ocultarIds = new Set()) {
     const dest = secaoDestaque(), cartoes = [];
-    if (dest) { const n = vitrinesDa(dest.id).length; cartoes.push(cartaoSecao({ href: dest.id, fotos: fotosDaSecao(dest), titulo: dest.titulo, desc: dest.descricao, contagem: n ? plural(n, "vitrine", "vitrines") : "Em breve", destaque: n > 0 })); }
+    if (dest && !ocultarIds.has(dest.id)) { const n = vitrinesDa(dest.id).length; cartoes.push(cartaoSecao({ href: dest.id, fotos: fotosDaSecao(dest), titulo: dest.titulo, desc: dest.descricao, contagem: n ? plural(n, "vitrine", "vitrines") : "Em breve", destaque: n > 0 })); }
     GRUPOS.forEach(g => {
-      const membros = SECOES.filter(s => s.grupo === g.id && s !== dest && !ehLoja(s)); if (!membros.length) return;
+      const membros = SECOES.filter(s => s.grupo === g.id && s !== dest && !ehLoja(s) && !ocultarIds.has(s.id)); if (!membros.length) return;
       const comVit = membros.filter(s => vitrinesDa(s.id).length), n = membros.reduce((a, s) => a + vitrinesDa(s.id).length, 0);
       const capas = membros.map(s => s.capa).filter(Boolean);
       cartoes.push(cartaoSecao({ href: g.id, fotos: capas.length ? capas : membros.flatMap(fotosDaSecao).slice(0, 3), titulo: g.titulo,
@@ -364,7 +442,7 @@
         contagem: n ? plural(n, g.singular || "vitrine", g.plural || "vitrines") : "Em breve" }));
     });
     const idsGrupo = new Set(GRUPOS.map(g => g.id));
-    SECOES.filter(s => s !== dest && !(s.grupo && idsGrupo.has(s.grupo) && !ehLoja(s))).forEach(s => {
+    SECOES.filter(s => s !== dest && !ocultarIds.has(s.id) && !(s.grupo && idsGrupo.has(s.grupo) && !ehLoja(s))).forEach(s => {
       const n = vitrinesDa(s.id).length;
       const ext = linkExterno(s);
       cartoes.push(cartaoSecao({ href: s.id, link: ext, fotos: ehLoja(s) ? (s.capa ? [s.capa] : []) : fotosDaSecao(s), titulo: s.titulo, desc: s.descricao, contagem: ext ? "Abrir ↗" : ehLoja(s) ? "Em breve" : n ? plural(n, "vitrine", "vitrines") : "Em breve" }));
@@ -372,23 +450,47 @@
     return cartoes.join("");
   }
   function home() {
-    const ps = posts(), ult = ps[0], dest = secaoDestaque();
-    const ultCapa = ult ? capaDe(ult.v) : "";
+    const ps = posts(), dest = secaoDestaque();
+    const gruposWa = SECOES.filter(ehGrupoOfertaDestaque);
+    const secDesapega = SECOES.find(s => s.id === CFG.secaoLoja);
+    const secAchados = SECOES.find(s => !ehGrupoOfertaDestaque(s) && /achad/i.test(semAcento(`${s.id} ${s.titulo}`)));
+    const atalhos = [];
+    if (dest) atalhos.push({ href: "#" + dest.id, ico: ICO.sacola, titulo: "Looks", sub: ps.length ? `${ps.length} Reels` : "Ver looks", destaque: true });
+    if (CUPONS.length) atalhos.push({ href: "#cupons", ico: ICO.cupom, titulo: "Cupons", sub: plural(CUPONS.length, "loja", "lojas") });
+    if (secDesapega) {
+      const ext = linkExterno(secDesapega);
+      atalhos.push({ href: ext || "#" + secDesapega.id, ext: Boolean(ext), ico: ICO.fora, titulo: secDesapega.titulo, sub: ext ? "Peças da Fran ↗" : "Peças à venda" });
+    }
+    if (secAchados) {
+      const ext = linkExterno(secAchados);
+      atalhos.push({ href: ext || "#" + secAchados.id, ext: Boolean(ext), ico: /whatsapp|wa\.me/i.test(ext) ? ICO.wa : ICO.fora, titulo: "Achadinhos", sub: "Grupo ofertas ↗" });
+    } else if (atalhos.length < 4) {
+      atalhos.push({ href: "#busca", ico: ICO.busca, titulo: "Buscar peças", sub: plural(todosProdutos().length, "peça", "peças") });
+    }
+    const ocultarSecoes = new Set([...gruposWa.map(s => s.id), ...(dest ? [dest.id] : [])]);
+    const outrasSecoes = listaSecoes(ocultarSecoes);
+
     app.innerHTML = topo() + `
     ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
-    <a class="sbox" href="#busca">${ICO.busca}Qual peça você viu no Instagram?<small>Busque pela peça ou pela loja</small></a>
-    ${ult ? `<a class="hero" href="#${esc(ult.v.id)}">${ultCapa ? `<img src="${url(ultCapa)}" alt="" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}
-      <span class="hero-t"><span class="hero-k">Último post${ult.t ? ` · ${esc(diaMes(ult.t))}` : ""}</span><span class="hero-n">${esc(ult.v.titulo || "O look que você acabou de ver")}</span><span class="hero-b">Ver ${ult.v.produtos.length === 1 ? "a peça" : `as ${ult.v.produtos.length} peças`} →</span></span></a>` : ""}
-    ${CUPONS.length ? `<section class="blk">
-      <div class="blk-h"><h3>Cupons do dia</h3><a href="#cupons">Ver todos</a></div>
-      <div class="hscroll" id="faixa-cupons">${CUPONS.map(bilhete).join("")}</div>
+    <a class="sbox" href="#busca">${ICO.busca}<span>Qual peça você viu no Instagram?</span></a>
+    ${atalhos.length ? `<nav class="quicknav" aria-label="Atalhos">${atalhos.map(a => `<a class="qcard${a.destaque ? " dest" : ""}" href="${a.ext ? url(a.href) : esc(a.href)}"${a.ext ? ` target="_blank" rel="noopener" data-ext="${esc(a.titulo)}"` : ""}>
+      <span class="q-ico">${a.ico}</span>
+      <span class="q-txt"><b>${esc(a.titulo)}</b><small>${esc(a.sub)}</small></span>
+    </a>`).join("")}</nav>` : ""}
+    ${blocoGruposWhatsApp(gruposWa)}
+    ${ps.length ? `<section class="blk">
+      <div class="blk-h"><h3>Últimos looks</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos (${ps.length}) →</a>` : ""}</div>
+      <div class="looks-strip">${ps.slice(0, 8).map(({ v, t }, idx) => { const cp = capaDe(v); return `<a class="look-card" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}${idx === 0 ? '<span class="look-novo">Novo</span>' : ""}<span class="look-info"><span class="look-t">${esc(v.titulo)}</span><span class="look-m">${t ? `${esc(diaMes(t))} · ` : ""}${pecasTxt(v.produtos.length)}</span></span></a>`; }).join("")}</div>
     </section>` : ""}
-    ${ps.length > 1 ? `<section class="blk">
-      <div class="blk-h"><h3>Últimos posts${daDona()}</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos →</a>` : ""}</div>
-      <div class="posts">${ps.slice(1, 7).map(({ v, t }) => { const cp = capaDe(v); return `<a class="post" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}<span class="post-t">${esc(v.titulo)}</span><span class="post-p">${t ? `${esc(diaMes(t))} · ` : ""}${pecasTxt(v.produtos.length)}</span></a>`; }).join("")}</div>
+    ${CUPONS.length ? `<section class="blk" id="secao-cupons">
+      <div class="blk-h"><h3>Cupons${daDona()}</h3><a href="#cupons">Ver todos →</a></div>
+      <p class="blk-sub">Toque em <strong>Copiar</strong> e abra a loja pelo link para garantir o desconto.</p>
+      <div class="cupons-grid" id="faixa-cupons">${CUPONS.map(bilhete).join("")}</div>
     </section>` : ""}
-    <div class="blk-h" style="margin-bottom:-10px"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Seções"}</h3></div>
-    <nav class="sections" aria-label="Seções">${listaSecoes()}</nav>
+    ${outrasSecoes ? `<section class="blk">
+      <div class="blk-h"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Mais" + daDona()}</h3></div>
+      <nav class="sections" aria-label="Mais seções">${outrasSecoes}</nav>
+    </section>` : ""}
     ${rodape()}`;
     app.querySelectorAll(".s-kicker").forEach((k, i) => k.textContent = String(i + 1).padStart(2, "0"));
 
@@ -403,14 +505,9 @@
     }).catch(() => {});
 
     const b = document.getElementById("copyLink");
-    b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
-    app.querySelectorAll("a.section[data-ext]").forEach(a => a.addEventListener("click", () => registrarClique("", "loja", a.dataset.ext, a.dataset.ext)));
-    app.querySelectorAll(".tk").forEach(t => {
-      const link = t.querySelector(".tk-a");
-      if (link) link.addEventListener("click", () => registrarClique("", "loja", t.dataset.loja, t.dataset.loja));
-      const btn = t.querySelector(".cbtn");
-      if (btn) btn.addEventListener("click", e => { e.stopPropagation(); registrarClique("", "cupom", btn.dataset.code, t.dataset.loja); copiarCodigo(btn.dataset.code, btn); });
-    });
+    if (b) b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
+    app.querySelectorAll("a[data-ext]").forEach(a => a.addEventListener("click", () => registrarClique("", "loja", a.dataset.ext, a.dataset.ext)));
+    ligarCupons(app);
   }
 
   /* ---------- seção e grupo ---------- */
@@ -453,7 +550,7 @@
       <h2>${esc(v.titulo)}</h2>
       ${cupons.length ? `<div class="coupons">${cupons.map(c => { const rg = regraCupomCompleta(c); return `<div class="coupon">
         <div class="txt"><span class="k">${c.loja ? esc(c.loja) + (rg ? " · " : "") : ""}${esc(rg)}</span>${c.codigo ? `<span class="code">${esc(c.codigo)}</span>` : `<span class="code nocode">Desconto já no link</span>`}</div>
-        ${c.codigo ? `<button class="cbtn claro" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`; }).join("")}</div>` : ""}
+        ${c.codigo ? `<button class="cbtn" type="button" data-code="${esc(c.codigo)}" data-l="${esc(c.loja || "")}">Copiar</button>` : ""}</div>`; }).join("")}</div>` : ""}
       ${ig ? `<a class="verreel" href="${ig}" target="_blank" rel="noopener">${capaDe(v) ? `<img src="${url(capaDe(v))}" alt="" referrerpolicy="no-referrer">` : ""}<span>${v.tipo === "Carrossel" || ig.includes("/p/") ? (v.tipo === "Post" ? "Ver o post no Instagram" : "Ver o carrossel no Instagram") : "Assistir o Reels"}</span><span class="seta">↗</span></a>` : ""}
     </section>
     <div class="bar">
@@ -542,25 +639,10 @@
   function cupons() {
     app.innerHTML = topo() + voltar("#", "Início") + `
     <section class="head"><h2>Cupons</h2><span class="vmeta">Todos os cupons e descontos${daDona()}, num lugar só</span></section>
-    <div class="cuplist">${CUPONS.length ? CUPONS.map(c => `
-      <div class="cupl${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
-        ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Entrar na loja ${esc(c.loja || "Cupom")}"></a>` : ""}
-        <div style="min-width:0">
-          <div class="ljn">${logoLoja(c)}${esc(c.loja || "Cupom")}</div>
-          ${regraCupomCompleta(c) ? `<div class="rg">${esc(regraCupomCompleta(c))}</div>` : ""}
-          ${c.codigo ? `<span class="cd">${esc(c.codigo)}</span>` : ""}
-        </div>
-        <span class="cside">${c.codigo ? `<button class="cbtn" type="button" data-code="${esc(c.codigo)}">Copiar</button>` : ""}${c.link ? '<span class="ver">Entrar na loja ↗</span>' : ""}</span>
-      </div>`).join("") : '<p class="empty">Nenhum cupom no momento.</p>'}
-    </div>
+    <div class="cupons-grid">${CUPONS.length ? CUPONS.map(bilhete).join("") : '<p class="empty">Nenhum cupom no momento.</p>'}</div>
     <p class="note">Para o desconto valer, compre pelos links daqui do site.</p>
     ${rodape()}`;
-    app.querySelectorAll(".cupl").forEach(d => {
-      const link = d.querySelector(".tk-a");
-      if (link) link.addEventListener("click", () => registrarClique("", "loja", d.dataset.loja, d.dataset.loja));
-      const b = d.querySelector(".cbtn");
-      if (b) b.addEventListener("click", e => { e.stopPropagation(); registrarClique("", "cupom", b.dataset.code, d.dataset.loja); copiarCodigo(b.dataset.code, b); });
-    });
+    ligarCupons(app);
   }
 
   /* ---------- loja (Desapega) ---------- */
@@ -755,35 +837,20 @@
 
   /* ---------- animações ---------- */
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const obs = !calmo && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); obs.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: 0.05 }) : null;
+  const obs = !calmo && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); obs.unobserve(e.target); } }), { rootMargin: "160px 0px 160px 0px", threshold: 0 }) : null;
   function animar(semEspera) {
     app.querySelectorAll("img:not([data-a])").forEach(img => {
       img.dataset.a = 1;
-      const caixa = img.closest(".pic,.s-pics,.vcover,.post,.hero");
+      const caixa = img.closest(".pic,.s-pics,.vcover,.post,.hero,.look-card");
       const ok = () => { img.classList.add("ok"); if (caixa) caixa.classList.remove("carrega"); };
       if (img.complete && img.naturalWidth) ok(); else { if (caixa) caixa.classList.add("carrega"); img.addEventListener("load", ok, { once: true }); img.addEventListener("error", ok, { once: true }); }
     });
     if (!obs) return;
-    app.querySelectorAll(".section,.tk,.card,.vcard,.post,.hero,.sbox,.cupl,.coupon,.g-h,.blk-h,.sim,footer").forEach(el => {
+    app.querySelectorAll(".section,.tk,.card,.vcard,.post,.coupon,.g-h,.sim,footer").forEach(el => {
       if (el.dataset.r) return; el.dataset.r = 1;
-      const i = semEspera ? 0 : Math.max(0, [...el.parentElement.children].indexOf(el)) % 8;
-      el.style.setProperty("--d", (i * 0.07).toFixed(2) + "s"); el.classList.add("rev"); obs.observe(el);
+      const i = semEspera ? 0 : Math.max(0, [...el.parentElement.children].indexOf(el)) % 6;
+      el.style.setProperty("--d", (i * 0.05).toFixed(2) + "s"); el.classList.add("rev"); obs.observe(el);
     });
-  }
-  function intro() {
-    if (calmo || location.hash) return;
-    try { if (sessionStorage.getItem("intro") === "1") return; sessionStorage.setItem("intro", "1"); } catch {}
-    const el = document.createElement("div"); el.id = "intro";
-    el.innerHTML = `<div><div class="n">${String(PERFIL.nome).trim().split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(" ")}</div><span class="l"></span></div>`;
-    document.body.append(el);
-    setTimeout(() => { el.classList.add("sai"); setTimeout(() => el.remove(), 1000); }, 1350);
-  }
-  /* Na primeira visita, a faixa de cupons dá uma "espiada" para mostrar que rola para o lado */
-  function espiar() {
-    const faixa = document.getElementById("faixa-cupons");
-    if (!faixa || calmo || getComputedStyle(faixa).display === "grid" || faixa.scrollWidth <= faixa.clientWidth + 20) return;
-    try { if (sessionStorage.getItem("espiou") === "1") return; sessionStorage.setItem("espiou", "1"); } catch {}
-    setTimeout(() => { faixa.scrollBy({ left: 70, behavior: "smooth" }); setTimeout(() => faixa.scrollBy({ left: -70, behavior: "smooth" }), 650); }, 2600);
   }
 
   /* ---------- rotas ---------- */
@@ -806,7 +873,7 @@
     else if (id === "cupons") cupons();
     else if (id.startsWith("comprar-")) comprar(id.slice(8));
     else if (["compra-ok", "compra-pendente", "compra-erro"].includes(id)) retorno(id);
-    else { if (id) history.replaceState(null, "", location.pathname + location.search); home(); espiar(); }
+    else { if (id) history.replaceState(null, "", location.pathname + location.search); home(); }
     pronto();
     window.scrollTo(0, 0);
     registrarVisita(hashAtual());
@@ -824,7 +891,7 @@
     }
     if (demo) document.body.insertAdjacentHTML("afterbegin", '<p class="demo-aviso">Modo demonstração, com dados de exemplo. <a href="painel/">Abrir o painel</a></p>');
     carregado = true;
-    intro(); route();
+    route();
   }
   abrir();
 })();

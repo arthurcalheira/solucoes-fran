@@ -32,7 +32,7 @@ window.VITRINE_DEMO = () => {
   });
 
   return {
-    perfil: [{ id: 1, nome: "Fran Calheira", iniciais: "FC", foto_url: "", arroba: "@fran.calheira", bio: "Tudo que eu uso e indico, num lugar só.", instagram: "https://www.instagram.com/fran.calheira/", reels: [] }],
+    perfil: [{ id: 1, nome: "Fran Calheira", iniciais: "FC", foto_url: "assets/perfil.jpg", arroba: "@fran.calheira", bio: "Eu provo as tendências pra você não comprar errado.\nLooks que valorizam corpo real.", instagram: "https://www.instagram.com/fran.calheira/", tiktok: "https://www.tiktok.com/@fran.calheira", youtube: "https://www.youtube.com/@fran.calheira", reels: [] }],
     config: [{ id: 1, frete_envio: 29.9, origem_texto: "Rio de Janeiro", origem_cep: "20040002", retirada_ativa: true, retirada_texto: "Combine a retirada pelo Instagram",
       frete_tabela: [{ uf: "RJ", valor: 18.9, prazo: "2 dias úteis" }, { uf: "SP MG ES", valor: 24.9, prazo: "3 dias úteis" }, { uf: "PR SC RS", valor: 32.9, prazo: "4 dias úteis" }],
       aba_rotulo: "Looks", sugestoes: ["Vestido", "Bolsa", "Sandália", "Calça", "Camisa", "Saia", "Óculos", "Jaqueta"] }],

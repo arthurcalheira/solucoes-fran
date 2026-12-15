@@ -25,9 +25,13 @@ create table if not exists public.perfil (
   arroba text not null default '',
   bio text not null default '',
   instagram text not null default '',
+  tiktok text not null default '',
+  youtube text not null default '',
   foto_url text not null default '',
   reels jsonb not null default '[]'
 );
+alter table public.perfil add column if not exists tiktok text not null default '';
+alter table public.perfil add column if not exists youtube text not null default '';
 
 create table if not exists public.config (
   id int primary key default 1 check (id = 1),

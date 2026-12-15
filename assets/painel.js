@@ -811,9 +811,13 @@
       });
     },
 
-    perfil: main => telaUnica({ tabela: "perfil", titulo: "Perfil", sub: "O topo do site: nome, foto e apresentação.", defs: [
+    perfil: main => telaUnica({ tabela: "perfil", titulo: "Perfil", sub: "O topo do site: nome, foto, frase e redes sociais.", defs: [
       { k: "nome", r: "Nome", m: 6 }, { k: "iniciais", r: "Iniciais (desenho do topo)", m: 3, dica: "Ex.: FC" }, { k: "arroba", r: "@ do Instagram", m: 3, dica: "@seuperfil" },
-      { k: "bio", r: "Frase de apresentação", m: 12 }, { k: "instagram", r: "Link do Instagram", m: 6, dica: "https://instagram.com/seuperfil" }, { k: "foto_url", r: "Foto de perfil", t: "foto", m: 6, pasta: "perfil" },
+      { k: "bio", r: "Frase de apresentação (igual ao Instagram)", t: "area", m: 12 },
+      { k: "instagram", r: "Link do Instagram", m: 4, dica: "https://instagram.com/seuperfil" },
+      { k: "tiktok", r: "Link do TikTok", m: 4, dica: "https://www.tiktok.com/@seuperfil" },
+      { k: "youtube", r: "Link do YouTube", m: 4, dica: "https://www.youtube.com/@seuperfil" },
+      { k: "foto_url", r: "Foto de perfil", t: "foto", m: 12, pasta: "perfil" },
       { k: "reels", r: "Reels em destaque na página inicial (um link por linha, opcional)", t: "lista" }
     ] }, main),
 
