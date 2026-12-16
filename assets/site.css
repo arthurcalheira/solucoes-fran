@@ -1,8 +1,8 @@
 /* Vitrine: visual do site público */
 :root{
-  /* mesma identidade do site de desapegos: creme, vinho, Fraunces nos títulos e Instrument Sans nos textos */
+  /* mesma identidade do site de desapego: creme, vinho, Fraunces nos títulos e Instrument Sans nos textos */
   --bg:#FAF7F2; --paper:#FFFEFB; --sand:#F1E9DF; --line:rgba(48,40,36,.14); --ink:#302824; --muted:#5E524B; --accent:#782D40; --btn:#782D40; --btn-ink:#FAF7F2;
-  --wa:#25D366; --wa-ink:#0B141A; --wa-deep:#103529; --ok:#1E7E48;
+  --ok:#1E7E48;
   --serif:"Fraunces",Georgia,"Times New Roman",serif;
   --sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
@@ -38,11 +38,8 @@ h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;lette
 /* botões de redes sociais */
 .socials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:2px}
 .soc{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font:600 13px var(--sans);color:var(--ink);transition:border-color .2s,background .2s,transform .2s}
-.soc svg{width:16px;height:16px;flex:none}
-.soc-ig svg{color:#C13584}
-.soc-yt svg{color:#D91E36}
-.soc-tt svg{color:#1C1917}
-.soc:hover{border-color:rgba(48,40,36,.32);background:var(--paper)}
+.soc svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.soc:hover{border-color:rgba(120,45,64,.4);background:var(--paper)}
 
 .textlink{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:2px 0;cursor:pointer}
 .textlink svg{width:14px;height:14px}
@@ -60,7 +57,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;lette
 /* ---------- atalhos rápidos (navegação visível logo na abertura) ---------- */
 .quicknav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .qcard{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:14px;background:var(--paper);border:1px solid var(--line);min-width:0;transition:transform .2s,border-color .2s,box-shadow .2s}
-.qcard:hover{border-color:rgba(48,40,36,.3);box-shadow:0 6px 18px -12px rgba(48,40,36,.25)}
+.qcard:hover{border-color:rgba(120,45,64,.35);box-shadow:0 6px 18px -12px rgba(48,40,36,.25)}
 .q-ico{width:36px;height:36px;border-radius:10px;background:var(--sand);color:var(--accent);display:grid;place-items:center;flex:none}
 .q-ico svg{width:18px;height:18px}
 .q-txt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
@@ -71,26 +68,22 @@ h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;lette
 .qcard.dest .q-txt b{color:var(--btn-ink)}
 .qcard.dest .q-txt small{color:rgba(250,247,242,.85)}
 
-/* ---------- grupos de ofertas no WhatsApp (estilo Cupons da Fran) ---------- */
-.wagroups{background:var(--wa-deep);color:#fff;border-radius:18px;padding:15px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 28px -18px rgba(16,53,41,.65)}
-.wg-head h2{margin:0;font:600 19px/1.12 var(--serif);letter-spacing:-.01em;color:#fff}
-.wg-head p{margin:3px 0 0;font-size:13px;line-height:1.35;color:rgba(255,255,255,.9)}
-.wg-head strong{color:var(--wa);font-weight:700}
+/* ---------- grupos de ofertas no WhatsApp (mesma estética creme e vinho do site) ---------- */
+.wagroups{background:#F4ECE2;border:1px solid rgba(120,45,64,.18);border-radius:18px;padding:15px 14px;display:flex;flex-direction:column;gap:11px}
+.wg-head{display:flex;flex-direction:column;gap:2px}
+.wg-kicker{font:700 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.wg-head h2{margin:3px 0 0;font:600 21px/1.12 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.wg-head p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .wg-list{display:grid;gap:8px}
-.wg-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 9px 9px 12px;background:#fff;color:var(--ink);border-radius:13px;min-height:58px;transition:transform .2s var(--ease)}
-.wg-info{display:flex;flex-direction:column;gap:5px;min-width:0}
-.wg-title{font:700 12.5px/1.15 var(--sans);color:var(--ink)}
+.wg-card{display:flex;align-items:center;gap:11px;padding:11px 11px 11px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;min-height:62px;box-shadow:0 4px 14px -12px rgba(48,40,36,.3);transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.wg-card:hover{border-color:rgba(120,45,64,.38);box-shadow:0 10px 22px -16px rgba(48,40,36,.35)}
+.wg-ico{width:38px;height:38px;border-radius:10px;background:var(--sand);color:var(--accent);display:grid;place-items:center;flex:none}
+.wg-ico svg{width:19px;height:19px}
+.wg-info{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.wg-title{font:600 13.5px/1.2 var(--sans);color:var(--ink)}
 .wg-pills{display:flex;flex-wrap:wrap;gap:4px}
-.wg-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:700 11px/1.25 var(--sans);letter-spacing:.01em;background:var(--sand);color:var(--ink);white-space:nowrap}
-.wg-pill[data-brand="farm"]{background:#ECFB00;color:#242424;border:1px solid rgba(36,36,36,.18)}
-.wg-pill[data-brand="dressto"]{background:#9E5330;color:#fff}
-.wg-pill[data-brand="renner"]{background:#D6001C;color:#fff}
-.wg-pill[data-brand="riachuelo"]{background:#1F3A33;color:#ECE3D7}
-.wg-pill[data-brand="cea"]{background:#232C6E;color:#fff}
-.wg-go{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:var(--wa);color:var(--wa-ink);font:700 14px var(--sans);transition:transform .2s var(--ease)}
-.wg-go svg{width:17px;height:17px;flex:none}
-.wg-trust{margin:0;display:flex;align-items:center;gap:5px;font:600 11.5px var(--sans);color:rgba(255,255,255,.88)}
-.wg-trust svg{width:13px;height:13px;color:var(--wa);flex:none}
+.wg-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 11px/1.25 var(--sans);letter-spacing:.01em;background:var(--bg);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.wg-go{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--btn-ink);font:600 13px var(--sans);white-space:nowrap;transition:transform .2s var(--ease),opacity .2s}
 
 /* ---------- blocos da página inicial ---------- */
 .blk{display:flex;flex-direction:column;gap:12px}
@@ -344,8 +337,9 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;font-weight:300;let
   .wagroups{padding:20px 22px;gap:14px}
   .wg-head h2{font-size:24px}
   .wg-head p{font-size:14.5px}
-  .wg-card{padding:12px 12px 12px 16px;min-height:68px}
-  .wg-title{font-size:13.5px}
+  .wg-card{padding:14px 14px 14px 16px;min-height:70px}
+  .wg-ico{width:42px;height:42px}
+  .wg-title{font-size:15px}
   .looks-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;overflow:visible;margin-inline:0;padding:0}
   .look-card{flex:none;width:100%}
   .look-t{font-size:18px}

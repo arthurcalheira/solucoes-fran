@@ -755,7 +755,7 @@
     }, main),
 
     loja: main => telaLista({
-      tabela: "desapega_pecas", titulo: "Loja (Desapega)", um: "Peça", ordem: "ordem.asc,criado_em.desc", sub: "Peças à venda. Cada uma é única: quando alguém compra, sai de venda sozinha.",
+      tabela: "desapega_pecas", titulo: "Loja (Desapego)", um: "Peça", ordem: "ordem.asc,criado_em.desc", sub: "Peças à venda. Cada uma é única: quando alguém compra, sai de venda sozinha.",
       resumo: p => { const res = p.status === "reservado" && p.reservado_ate && new Date(p.reservado_ate) > new Date(); return { foto: p.foto_url, t: esc(p.nome) + (p.status === "vendido" ? '<span class="tag on">Vendida</span>' : res ? '<span class="tag">Reservada</span>' : ""), d: `${brl(p.preco)}${p.tamanho ? " · Tam. " + esc(p.tamanho) : ""}${p.estado ? " · " + esc(p.estado) : ""}` }; },
       novo: l => ({ nome: "", preco: null, tamanho: "", estado: "", medidas: "", descricao: "", fotos: [], status: "disponivel", ordem: l.length + 1 }),
       defs: () => [

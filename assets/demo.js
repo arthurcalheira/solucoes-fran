@@ -47,7 +47,7 @@ window.VITRINE_DEMO = () => {
       { id: "provador-nord", titulo: "Provador Studio Nord", descricao: "", instagram: "", capa: "", ordem: 4, visivel: true, destaque: false, fora_dos_posts: false, grupo: "provadores", marca: "Studio Nord" },
       { id: "achadinhos", titulo: "Achadinhos", descricao: "Promoções e achadinhos que eu encontrei", instagram: "", capa: "", ordem: 5, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" },
       { id: "viagem", titulo: "Achei na viagem", descricao: "Meus achados das compras de viagem", instagram: "", capa: "", ordem: 6, visivel: true, destaque: false, fora_dos_posts: true, grupo: "", marca: "" },
-      { id: "desapega", titulo: "Desapega", descricao: "Peças minhas à venda", instagram: "", capa: "", ordem: 7, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" }
+      { id: "desapega", titulo: "Desapego", descricao: "Peças minhas à venda", instagram: "", capa: "", ordem: 7, visivel: true, destaque: false, fora_dos_posts: false, grupo: "", marca: "" }
     ],
     vitrines: [
       vitrine("reels-1", "looks-reels", "Reels " + ddmm(1), "Reels", "Ateliê Lume", 1, "vestido", 0, [

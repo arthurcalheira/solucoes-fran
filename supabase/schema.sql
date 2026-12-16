@@ -244,7 +244,7 @@ insert into public.perfil (id, nome, iniciais, arroba, instagram, bio) values (1
 insert into public.config (id) values (1) on conflict (id) do nothing;
 insert into public.secoes (id, titulo, descricao, ordem, destaque) values
   ('looks-reels', 'Reels', 'Os looks dos meus Reels, com todos os links', 1, true),
-  ('desapega', 'Desapega', 'Peças minhas à venda', 9, false)
+  ('desapega', 'Desapego', 'Peças minhas à venda', 9, false)
 on conflict (id) do nothing;
 
 -- DEPOIS DE RODAR: libere o seu e-mail para entrar no painel (troque pelo e-mail do usuário criado em Authentication):

@@ -396,30 +396,31 @@
   function chipsGrupo(sec) {
     const t = semAcento(`${sec.id} ${sec.titulo}`);
     const marcas = [
-      [/\bfarm\b/, "farm", "FARM"],
-      [/\bdress\b/, "dressto", "Dress To"],
-      [/\brenner\b/, "renner", "Renner"],
-      [/\briachuelo\b|\brchlo\b/, "riachuelo", "Riachuelo"],
-      [/c&a|\bcea\b/, "cea", "C&A"]
+      [/\bfarm\b/, "FARM"],
+      [/\bdress\b/, "Dress To"],
+      [/\brenner\b/, "Renner"],
+      [/\briachuelo\b|\brchlo\b/, "Riachuelo"],
+      [/c&a|\bcea\b/, "C&A"]
     ].filter(([re]) => re.test(t));
     if (!marcas.length) return `<span class="wg-pill">Ofertas</span>`;
-    return marcas.map(([, b, nome]) => `<span class="wg-pill" data-brand="${b}">${esc(nome)}</span>`).join("");
+    return marcas.map(([, nome]) => `<span class="wg-pill">${esc(nome)}</span>`).join("");
   }
   function blocoGruposWhatsApp(gruposWa) {
     if (!gruposWa.length) return "";
     return `<section class="wagroups" aria-label="Grupos de ofertas no WhatsApp">
       <div class="wg-head">
-        <h2>Grupos de ofertas no WhatsApp</h2>
-        <p>Promoção relâmpago acaba rápido. <strong>No grupo, você fica sabendo primeiro.</strong></p>
+        <span class="wg-kicker">WhatsApp · Grátis</span>
+        <h2>Grupos de ofertas</h2>
+        <p>Promoções relâmpago em primeira mão. Sai quando quiser.</p>
       </div>
       <div class="wg-list">${gruposWa.map(s => `<a class="wg-card" href="${url(linkExterno(s))}" target="_blank" rel="noopener" data-ext="${esc(s.titulo)}">
+        <span class="wg-ico">${ICO.wa}</span>
         <span class="wg-info">
           <span class="wg-title">${esc(s.titulo)}</span>
           <span class="wg-pills">${chipsGrupo(s)}</span>
         </span>
-        <span class="wg-go">${ICO.wa}<span>Entrar</span></span>
+        <span class="wg-go">Entrar ↗</span>
       </a>`).join("")}</div>
-      <p class="wg-trust">${ICO.check} Grátis <span aria-hidden="true">·</span> ${ICO.check} Sai quando quiser</p>
     </section>`;
   }
   function cartaoSecao({ href, link, fotos, titulo, desc, contagem, destaque }) {
