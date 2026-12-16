@@ -324,8 +324,13 @@ file.
   mesmo com `vercel whoami` e `vercel project ls` respondendo normalmente. O slug do
   time mudou de `fran-calheira` para `arthurcalheira` (mesmo id); o antigo dá
   `The specified scope does not exist` (visto em 2026-09-25).
-- Não há remote git (`git remote -v` vazio) — o histórico é só local, deploy vai direto do
-  filesystem via Vercel CLI, não por push/CI.
+- O código vive na pasta `cuponsdafran/` do repositório GitHub `arthurcalheira/solucoes-fran`
+  (desde 2026-12-15; antes era um repo só local). O projeto da Vercel **não** está ligado ao
+  GitHub: push não publica nada. Deploy vai do filesystem via Vercel CLI, rodado de dentro
+  desta pasta. `.vercel/` é gitignored — num clone novo, ligue antes com
+  `vercel link --yes --scope arthurcalheira --project cuponsdafran`.
+  Publique só a partir de um checkout atualizado (`git pull`): deploy de cópia velha
+  desfaz em produção o que foi feito em outro lugar.
 - Produção: `https://cuponsdafran.com.br` (e o alias `cuponsdafran.vercel.app`).
   O DNS continua gerenciado no painel do Builderall (nameservers `ns5/ns6.l4dns.com`,
   não os da Vercel): só o registro `@ A` aponta para `76.76.21.21`; `www` é CNAME
