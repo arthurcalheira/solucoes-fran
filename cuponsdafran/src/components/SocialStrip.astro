@@ -24,7 +24,7 @@ const links = [
   {links.map((link, i) => (
     <>
       {i > 0 && <span class="strip__divider" aria-hidden="true"></span>}
-      <a class="strip__link" href={link.url}>
+      <a class="strip__link" href={link.url} target="_blank" rel="noopener noreferrer">
         {link.label} <Icon name="external" size={15} />
       </a>
     </>

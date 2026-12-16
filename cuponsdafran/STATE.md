@@ -2,6 +2,26 @@
 
 Reescrito a cada handoff. Não acumula histórico.
 
+## No ar e commitado (2026-12-16): varredura completa de SEO, GEO/AEO, conversão, performance e visual
+
+- **GEO / AEO (Busca com IA):** criados endpoints automáticos `src/pages/llms.txt.js` e
+  `src/pages/llms-full.txt.js` (derivados de `pages.mjs`/`hub.mjs`/`seo.mjs`, sem duplicar códigos
+  e sem vazar lojas inativas ou `/grupos/*`); `robots.txt` expandido para todos os crawlers de busca
+  com IA e referência ao `llms.txt`; JSON-LD em `Layout.astro` enriquecido com `FAQPage`, `HowTo`,
+  `Offer` nas páginas de loja, dois `ItemList`s no hub (`#lojas` + `#mais-lojas`), `speakable`,
+  `Person` completo e ligação de ecossistema com `vitrine.cuponsdafran.com.br`.
+- **SEO Técnico & Segurança:** `lang="pt-BR"`, `meta robots` (`max-image-preview:large, max-snippet:-1`),
+  Twitter Cards completos, `og:image:type`, `<link rel="alternate" type="text/markdown" href="/llms.txt">`,
+  `theme-color` por marca (mantendo `#103529` em `/grupos/*`), headers de segurança + cache longo
+  (`/_astro/*`, `/og/*`, `/llms.txt`, `X-Robots-Tag: noindex` em `/grupos/*`) em `vercel.json`,
+  e linkagem interna entre lojas com `RelatedStores.astro`.
+- **Conversão, UX, Performance & A11y:**
+  - `CopyScript.astro`: fallback `execCommand('copy')` para WebViews (Instagram/WhatsApp/TikTok) + clique em qualquer ponto do código.
+  - `CodeBox.astro` + `Icon.astro`: corrigido bug de CSS escopado que mostrava `✓ Copiar` antes do clique (agora exibe ícone de cópia e troca para `✓ Copiado!`); classe `.codebox--long` impede quebra no meio da palavra em códigos longos (`FRANCALHEIRA`, `FRANNOCLOSET`, `ZZCUPOM4452`).
+  - `riachuelo.svg` otimizado de 49 KB (export Lottie) → 6,7 KB (-86,5%), reduzindo `/cupons/index.html` de 208 KB → 134 KB (-35,5%) e `/riachuelo/index.html` de 85 KB → 58 KB (-31%); `fetchpriority="high"` nos heróis LCP de todas as marcas e no avatar do hub.
+  - `AboutStore.astro` redesenhado com selo de atualização, passos numerados em cards e FAQ escaneável; `<main id="conteudo">` + `.skip-link` em todas as páginas indexáveis; `HubMasthead.astro` com pílula "Buscar loja ou peça" no desktop e primeira linha de lojas acima dos 800px; `RennerHero.astro` com recado no topo esquerdo no celular (rosto 100% livre) e `CeaHero.astro` com `object-position: 50% 3%` no celular.
+- **Verificação:** `npm test` **85/85** (incluindo nova suíte `tests/build-geo.test.mjs`); inspeção visual em Chromium (390×844, 360×640 e 1280×800) com **0 erros de console**.
+
 ## No ar e commitado (2026-10-12): velocidade das landings de grupo
 
 Queixa: leads saindo de `/grupos/<slug>` antes do clique porque a página demorava.

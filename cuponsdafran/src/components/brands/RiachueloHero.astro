@@ -23,7 +23,7 @@ const { page } = Astro.props;
 
     <div class="art" aria-hidden="true">
       <div class="arch">
-        <Image src={fran} alt="" widths={[400, 640]} sizes="(max-width: 56rem) 80vw, 24rem" loading="eager" />
+        <Image src={fran} alt="" widths={[400, 640]} sizes="(max-width: 56rem) 80vw, 24rem" loading="eager" fetchpriority="high" />
       </div>
       <div class="store">
         <Image src={loja} alt="" widths={[430, 860]} sizes="(max-width: 56rem) 55vw, 18rem" />

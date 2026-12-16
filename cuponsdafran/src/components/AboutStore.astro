@@ -5,18 +5,28 @@
 const { about, updated } = Astro.props;
 ---
 <section class="section about" aria-labelledby="sobre-titulo">
-  <h2 class="section__title" id="sobre-titulo">{about.heading}</h2>
-  <p class="about__updated">Atualizado em <time datetime={updated.iso}>{updated.label}</time></p>
+  <div class="about__head">
+    <h2 class="section__title" id="sobre-titulo">{about.heading}</h2>
+    <p class="about__updated">
+      <span class="about__dot" aria-hidden="true"></span>
+      Atualizado em <time datetime={updated.iso}>{updated.label}</time>
+    </p>
+  </div>
   <p class="about__lead">{about.lead}</p>
   <ol class="about__steps">
-    {about.steps.map((step) => <li>{step}</li>)}
+    {about.steps.map((step, i) => (
+      <li class="about__step">
+        <span class="about__num" aria-hidden="true">{i + 1}</span>
+        <span>{step}</span>
+      </li>
+    ))}
   </ol>
   <div class="about__faq">
     {about.faq.map((item) => (
-      <div class="about__item">
+      <article class="about__item">
         <h3 class="about__q">{item.q}</h3>
         <p class="about__a">{item.a}</p>
-      </div>
+      </article>
     ))}
   </div>
 </section>
@@ -26,44 +36,117 @@ const { about, updated } = Astro.props;
     padding-bottom: 1rem;
   }
 
-  .about > * {
-    max-width: 46rem;
+  .about__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+
+  .about__head .section__title {
+    margin: 0;
   }
 
   .about__updated {
-    margin: -0.6rem 0 1rem;
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.3rem 0.75rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.8rem;
     font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .about__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--copied-bg);
+    flex-shrink: 0;
   }
 
   .about__lead {
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
+    margin: 0 0 1.4rem;
+    max-width: 56ch;
+    font-size: 1.04rem;
+    line-height: 1.55;
   }
 
   .about__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
     margin: 0 0 2rem;
-    padding-left: 1.4rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .about__steps li {
-    margin-bottom: 0.35rem;
+  .about__step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 1.15rem 1.2rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    font-size: 0.94rem;
+    line-height: 1.48;
+  }
+
+  .about__num {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about__faq {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: 0.85rem;
   }
 
   .about__item {
-    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.35rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
   }
 
   .about__q {
-    margin: 0 0 0.25rem;
+    margin: 0 0 0.4rem;
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 700;
     line-height: 1.35;
   }
 
   .about__a {
     margin: 0;
-    font-size: 0.95rem;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 30rem) {
+    .about__faq {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

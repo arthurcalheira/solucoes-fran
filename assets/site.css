@@ -16,6 +16,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 :focus-visible{outline:1.5px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip-link{position:absolute;top:-100%;left:16px;z-index:1000;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--btn-ink);font:600 13px var(--sans);text-decoration:none}
+.skip-link:focus{top:12px}
 .wrap{max-width:540px;margin:0 auto;padding-block:14px 52px;display:flex;flex-direction:column;gap:16px}
 .demo-aviso{margin:0 -16px;background:var(--accent);color:var(--paper);font-size:12px;letter-spacing:.04em;text-align:center;padding:7px 12px}
 .demo-aviso a{text-decoration:underline;text-underline-offset:3px}
@@ -88,7 +90,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;lette
 /* ---------- blocos da página inicial ---------- */
 .blk{display:flex;flex-direction:column;gap:12px}
 .blk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.blk-h h3{margin:0;font:600 22px/1.1 var(--serif);letter-spacing:-.02em}
+.blk-h h2,.blk-h h3{margin:0;font:600 22px/1.1 var(--serif);letter-spacing:-.02em}
 .blk-h a{font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 .blk-sub{margin:-6px 0 0;font-size:13.5px;color:var(--muted)}
 
@@ -124,7 +126,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;lette
 .tk-nocode{border-style:solid;border-width:1px;border-color:rgba(120,45,64,.22);background:#FAF3EB}
 .tk-nocode-txt{font:600 14px/1.3 var(--sans);color:var(--ink)}
 .tk .cbtn{position:relative;z-index:2;flex:none;min-height:42px;padding:10px 16px;font:700 14px var(--sans);box-shadow:0 6px 14px -8px rgba(120,45,64,.65)}
-.tk-go{display:inline-flex;align-items:center;gap:4px;font:600 13px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);padding-top:10px;border-top:1px solid var(--line);margin-top:auto}
+.tk-go{position:relative;z-index:2;display:inline-flex;align-items:center;gap:4px;font:600 13px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);padding-top:10px;border-top:1px solid var(--line);margin-top:auto}
 .logo{width:40px;height:40px;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.09);object-fit:contain;padding:4px;flex:none}
 .logo.ini{display:inline-grid;place-items:center;background:var(--accent);color:var(--paper);font:600 13px var(--sans);font-style:normal;letter-spacing:.04em;box-shadow:none;padding:0}
 .cbtn{border:0;cursor:pointer;font:600 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--btn-ink);background:var(--btn);border-radius:999px;padding:10px 18px;white-space:nowrap}
@@ -347,7 +349,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;font-weight:300;let
   .tk-brand b{font-size:24px}
   .tk-pct{font-size:21px;padding:8px 14px}
   .tk-code{font-size:23px}
-  .blk-h h3{font-size:27px}
+  .blk-h h2,.blk-h h3{font-size:27px}
   .sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .section{grid-template-columns:140px minmax(0,1fr) auto;padding:16px;gap:20px}
   .s-pics{width:140px;height:175px}
@@ -374,9 +376,9 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;font-weight:300;let
 
 /* ---------- animações (somem para quem pede menos movimento) ---------- */
 @media (prefers-reduced-motion:no-preference){
-  #app.entra{animation:pagina .45s var(--ease) both}
-  @keyframes pagina{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  .rev{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+  #app.entra{animation:pagina .3s var(--ease) both}
+  @keyframes pagina{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rev{opacity:0;transform:translateY(12px);transition:opacity .28s var(--ease),transform .32s var(--ease);transition-delay:var(--d,0s)}
   .rev.on{opacity:1;transform:none}
   .pic img,.s-pics img,.vcover img,.post img,.hero img,.look-card img{opacity:0;transition:opacity .5s ease,transform 1s var(--ease)}
   img.ok{opacity:1}

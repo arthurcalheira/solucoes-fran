@@ -16,6 +16,27 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/fran.calheira';
 export const TIKTOK_URL = 'https://www.tiktok.com/@fran.calheira';
 export const YOUTUBE_URL = 'https://www.youtube.com/@fran.calheira';
 export const SOCIAL_URLS = [INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL];
+export const VITRINE_URL = 'https://vitrine.cuponsdafran.com.br';
+export const DESAPEGOS_URL = 'https://desapegos.cuponsdafran.com.br';
+
+// Cor da barra do navegador coerente com o topo de cada marca (em /grupos o
+// Layout mantém o verde-escuro #103529 exigido pelas landings de anúncio).
+export const BRAND_THEME_COLORS = {
+  farm: '#ffffff',
+  live: '#1d1d1d',
+  riachuelo: '#ece3d7',
+  renner: '#efeeec',
+  zzmall: '#000000',
+  ohboy: '#f4efe4',
+  mariafilo: '#fbf5ec',
+  animale: '#000000',
+  fabula: '#efe4d2',
+  offpremium: '#ffffff',
+  cea: '#232c6e',
+  dressto: '#f7f2ea',
+  lelis: '#ffffff',
+  hub: '#ffffff',
+};
 
 // Só as lojas em que o próprio site da loja chama o carrinho de outra coisa
 // que "carrinho" — o texto das páginas em produção diz mochila/sacola.

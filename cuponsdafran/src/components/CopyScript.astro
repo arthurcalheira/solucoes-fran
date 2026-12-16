@@ -1,25 +1,59 @@
 <script>
+  async function writeClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback abaixo para WebViews do Instagram, WhatsApp e TikTok
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.contentEditable = 'true';
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      const range = document.createRange();
+      range.selectNodeContents(ta);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      sel?.removeAllRanges();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     const scope = button.closest('[data-copy-scope]');
     const label = button.querySelector('[data-copy-text]');
     const status = scope?.querySelector('[data-copy-status]');
+    const trigger = scope?.querySelector<HTMLElement>('[data-copy-trigger]');
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy ?? '');
-      } catch {
-        return;
-      }
+    const handleCopy = async () => {
+      const code = button.dataset.copy ?? '';
+      const ok = await writeClipboard(code);
+      if (!ok) return;
       if (label) label.textContent = 'Copiado!';
-      if (status) status.textContent = 'Código copiado';
+      if (status) status.textContent = `Código ${code} copiado`;
       button.dataset.copied = 'true';
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (label) label.textContent = 'Copiar';
         if (status) status.textContent = '';
         delete button.dataset.copied;
-      }, 2000);
-    });
+      }, 2200);
+    };
+
+    button.addEventListener('click', handleCopy);
+    trigger?.addEventListener('click', handleCopy);
   }
 </script>

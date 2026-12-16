@@ -15,7 +15,7 @@ const { page } = Astro.props;
       <Image src={flores} alt="" widths={[480, 740]} sizes="(max-width: 56rem) 100vw, 50vw" loading="eager" />
     </div>
     <div class="art__fran">
-      <Image src={fran} alt="" widths={[420, 640, 900]} sizes="(max-width: 56rem) 72vw, 34vw" loading="eager" />
+      <Image src={fran} alt="" widths={[420, 640, 900]} sizes="(max-width: 56rem) 72vw, 34vw" loading="eager" fetchpriority="high" />
     </div>
   </div>
 

@@ -26,8 +26,8 @@ const { instagramUrl } = Astro.props;
   </div>
 
   <div class="masthead__inner" data-reveal>
-    <a class="masthead__who" href={instagramUrl}>
-      <Image src={avatar} alt="" width={96} height={96} />
+    <a class="masthead__who" href={instagramUrl} target="_blank" rel="noopener noreferrer">
+      <Image src={avatar} alt="Fran Calheira" width={96} height={96} loading="eager" fetchpriority="high" />
       <span class="masthead__name">
         <strong>@fran.calheira</strong>
         <small>Looks que valorizam corpo real</small>
@@ -38,7 +38,7 @@ const { instagramUrl } = Astro.props;
          da página: quem já sabe a loja não precisa passar por ela. -->
     <button class="masthead__search" type="button" aria-haspopup="dialog" data-ask-open>
       <Icon name="search" size={20} />
-      <span class="visually-hidden">Buscar loja ou peça</span>
+      <span class="masthead__search-label">Buscar loja ou peça</span>
     </button>
 
     <h1>Todos os <em>cupons da Fran</em></h1>
@@ -85,15 +85,28 @@ const { instagramUrl } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.5rem;
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
     color: var(--ink);
     background: var(--bg);
     border: 1.5px solid var(--ink);
-    border-radius: 50%;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
     transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+
+  .masthead__search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .masthead__search:active {
@@ -165,18 +178,33 @@ const { instagramUrl } = Astro.props;
     line-height: 1.45;
   }
 
+  @media (min-width: 48rem) {
+    .masthead__search {
+      width: auto;
+      padding: 0 1.15rem 0 0.95rem;
+    }
+
+    .masthead__search-label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
   @media (min-width: 56rem) {
     .masthead__inner {
-      padding: 3rem 1.5rem 3rem;
+      padding: 1.9rem 1.5rem 1.9rem;
     }
 
     .masthead__search {
-      top: 3rem;
+      top: 1.9rem;
     }
 
     .masthead__lead {
-      font-size: 1.15rem;
-      max-width: 42ch;
+      font-size: 1.1rem;
+      max-width: 44ch;
     }
   }
 </style>

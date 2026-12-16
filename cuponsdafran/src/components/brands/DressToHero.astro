@@ -13,7 +13,7 @@ const { page } = Astro.props;
 
 <section class="hero">
   <div class="art" aria-hidden="true">
-    <Image src={photo} alt="" widths={[480, 732]} sizes="(max-width: 56rem) 100vw, 50vw" loading="eager" />
+    <Image src={photo} alt="" widths={[480, 732]} sizes="(max-width: 56rem) 100vw, 50vw" loading="eager" fetchpriority="high" />
   </div>
 
   <div class="content" data-reveal>

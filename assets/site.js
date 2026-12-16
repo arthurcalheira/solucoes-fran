@@ -200,7 +200,7 @@
     return `
     <section class="profile-card">
       <div class="profile-top">
-        <div class="avatar">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="${esc(PERFIL.nome)}">` : esc(PERFIL.iniciais)}</div>
+        <div class="avatar">${PERFIL.foto ? `<img src="${url(PERFIL.foto)}" alt="${esc(PERFIL.nome)}" fetchpriority="high">` : esc(PERFIL.iniciais)}</div>
         <div class="profile-id">
           <h1>${esc(PERFIL.nome)}</h1>
           ${PERFIL.arroba ? `<span class="handle">${esc(PERFIL.arroba)}</span>` : ""}
@@ -208,10 +208,10 @@
         <button class="round" id="copyLink" type="button" aria-label="Copiar link do site" title="Copiar link">${ICO.link}</button>
       </div>
       ${PERFIL.bio ? `<p class="bio">${esc(PERFIL.bio)}</p>` : ""}
-      ${redes.length ? `<nav class="socials" aria-label="Redes sociais">${redes.map(r => `<a class="soc soc-${r.k}" href="${url(r.href)}" target="_blank" rel="noopener" data-ext="${esc(r.nome)}">${r.ico}<span>${esc(r.nome)}</span></a>`).join("")}</nav>` : ""}
+      ${redes.length ? `<nav class="socials" aria-label="Redes sociais">${redes.map(r => `<a class="soc soc-${r.k}" href="${url(r.href)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(r.nome)}">${r.ico}<span>${esc(r.nome)}</span></a>`).join("")}</nav>` : ""}
     </section>`;
   }
-  const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t}</footer>`;
+  const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t} · <a href="https://cuponsdafran.com.br/cupons" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px">Guia completo de cupons ↗</a></footer>`;
   const voltar = (href, texto) => `<a class="back" href="${href}">${ICO.voltar}${esc(texto)}</a>`;
   const iniciaisLoja = n => String(n || "").replace(/\(.*?\)/g, "").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
   function logoLoja(c) {
@@ -352,7 +352,7 @@
       : c.codigo && soLink ? "Copie o cupom e compre pelo link ↗"
       : !c.codigo ? `Abrir ${esc(c.loja)} com desconto ↗` : `Ir para ${esc(c.loja)} ↗`;
     return `<article class="tk${c.link ? " com-link" : ""}" data-loja="${esc(c.loja)}">
-      ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(c.loja)}"></a>` : ""}
+      ${c.link ? `<a class="tk-a" href="${url(c.link)}" target="_blank" rel="noopener noreferrer" aria-hidden="true" tabindex="-1"></a>` : ""}
       <div class="tk-top">
         <div class="tk-brand">${logoLoja(c)}<b>${esc(c.loja)}</b></div>
         ${pct ? `<span class="tk-pct">${esc(pct)}</span>` : ""}
@@ -370,13 +370,14 @@
           <span class="tk-nocode-txt">Ativado direto pelo link${daDona()}</span>
         </div>
       </div>`}
-      ${acao ? `<span class="tk-go">${acao}</span>` : ""}
+      ${acao ? (c.link ? `<a class="tk-go" href="${url(c.link)}" target="_blank" rel="noopener noreferrer">${acao}</a>` : `<span class="tk-go">${acao}</span>`) : ""}
     </article>`;
   }
   function ligarCupons(raizEl) {
     raizEl.querySelectorAll(".tk").forEach(t => {
-      const link = t.querySelector(".tk-a");
-      if (link) link.addEventListener("click", () => registrarClique("", "loja", t.dataset.loja, t.dataset.loja));
+      t.querySelectorAll(".tk-a, a.tk-go").forEach(link => {
+        link.addEventListener("click", () => registrarClique("", "loja", t.dataset.loja, t.dataset.loja));
+      });
       const btn = t.querySelector(".cbtn");
       const box = t.querySelector(".tk-codebox");
       if (btn) {
@@ -413,7 +414,7 @@
         <h2>Grupos de ofertas</h2>
         <p>Promoções relâmpago em primeira mão. Sai quando quiser.</p>
       </div>
-      <div class="wg-list">${gruposWa.map(s => `<a class="wg-card" href="${url(linkExterno(s))}" target="_blank" rel="noopener" data-ext="${esc(s.titulo)}">
+      <div class="wg-list">${gruposWa.map(s => `<a class="wg-card" href="${url(linkExterno(s))}" target="_blank" rel="noopener noreferrer" data-ext="${esc(s.titulo)}">
         <span class="wg-ico">${ICO.wa}</span>
         <span class="wg-info">
           <span class="wg-title">${esc(s.titulo)}</span>
@@ -424,7 +425,7 @@
     </section>`;
   }
   function cartaoSecao({ href, link, fotos, titulo, desc, contagem, destaque }) {
-    return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` target="_blank" rel="noopener" data-ext="${esc(titulo)}"` : ""}>
+    return `<a class="section${destaque ? " dest" : ""}" href="${link ? url(link) : "#" + esc(href)}"${link ? ` target="_blank" rel="noopener noreferrer" data-ext="${esc(titulo)}"` : ""}>
       <span class="s-pics s-pics-${Math.max(Math.min(fotos.length, 3), 1)}">${fotos.length ? fotos.slice(0, 3).map(f => `<img src="${url(f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("") : `<span class="s-ph">${!link ? ICO.sacola : /whatsapp|wa\.me|wa\.link/i.test(link) ? ICO.wa : ICO.fora}</span>`}</span>
       <span class="s-text"><span class="s-kicker"></span><span class="s-title">${esc(titulo)}</span>${desc ? `<span class="s-desc">${esc(desc)}</span>` : ""}<span class="s-count">${esc(contagem)}</span></span>
       <span class="chev">${ICO.seta}</span>
@@ -474,22 +475,22 @@
     app.innerHTML = topo() + `
     ${PERFIL.reels.length ? `<div class="divider">Reels</div><div class="reels">${PERFIL.reels.map(reelHTML).join("")}</div>` : ""}
     <a class="sbox" href="#busca">${ICO.busca}<span>Qual peça você viu no Instagram?</span></a>
-    ${atalhos.length ? `<nav class="quicknav" aria-label="Atalhos">${atalhos.map(a => `<a class="qcard${a.destaque ? " dest" : ""}" href="${a.ext ? url(a.href) : esc(a.href)}"${a.ext ? ` target="_blank" rel="noopener" data-ext="${esc(a.titulo)}"` : ""}>
+    ${atalhos.length ? `<nav class="quicknav" aria-label="Atalhos">${atalhos.map(a => `<a class="qcard${a.destaque ? " dest" : ""}" href="${a.ext ? url(a.href) : esc(a.href)}"${a.ext ? ` target="_blank" rel="noopener noreferrer" data-ext="${esc(a.titulo)}"` : ""}>
       <span class="q-ico">${a.ico}</span>
       <span class="q-txt"><b>${esc(a.titulo)}</b><small>${esc(a.sub)}</small></span>
     </a>`).join("")}</nav>` : ""}
     ${blocoGruposWhatsApp(gruposWa)}
     ${ps.length ? `<section class="blk">
-      <div class="blk-h"><h3>Últimos looks</h3>${dest ? `<a href="#${esc(dest.id)}">Ver todos (${ps.length}) →</a>` : ""}</div>
+      <div class="blk-h"><h2>Últimos looks</h2>${dest ? `<a href="#${esc(dest.id)}">Ver todos (${ps.length}) →</a>` : ""}</div>
       <div class="looks-strip">${ps.slice(0, 8).map(({ v, t }, idx) => { const cp = capaDe(v); return `<a class="look-card" href="#${esc(v.id)}">${cp ? `<img src="${url(cp)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" referrerpolicy="no-referrer">` : `<span class="s-ph">${ICO.peca}</span>`}${idx === 0 ? '<span class="look-novo">Novo</span>' : ""}<span class="look-info"><span class="look-t">${esc(v.titulo)}</span><span class="look-m">${t ? `${esc(diaMes(t))} · ` : ""}${pecasTxt(v.produtos.length)}</span></span></a>`; }).join("")}</div>
     </section>` : ""}
     ${CUPONS.length ? `<section class="blk" id="secao-cupons">
-      <div class="blk-h"><h3>Cupons${daDona()}</h3><a href="#cupons">Ver todos →</a></div>
+      <div class="blk-h"><h2>Cupons${daDona()}</h2><a href="#cupons">Ver todos →</a></div>
       <p class="blk-sub">Toque em <strong>Copiar</strong> e abra a loja pelo link para garantir o desconto.</p>
       <div class="cupons-grid" id="faixa-cupons">${CUPONS.map(bilhete).join("")}</div>
     </section>` : ""}
     ${outrasSecoes ? `<section class="blk">
-      <div class="blk-h"><h3>${GRUPOS.length ? "Lives, provadores e mais" : "Mais" + daDona()}</h3></div>
+      <div class="blk-h"><h2>${GRUPOS.length ? "Lives, provadores e mais" : "Mais" + daDona()}</h2></div>
       <nav class="sections" aria-label="Mais seções">${outrasSecoes}</nav>
     </section>` : ""}
     ${rodape()}`;
@@ -838,7 +839,7 @@
 
   /* ---------- animações ---------- */
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const obs = !calmo && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); obs.unobserve(e.target); } }), { rootMargin: "160px 0px 160px 0px", threshold: 0 }) : null;
+  const obs = !calmo && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); obs.unobserve(e.target); } }), { rootMargin: "360px 0px 360px 0px", threshold: 0 }) : null;
   function animar(semEspera) {
     app.querySelectorAll("img:not([data-a])").forEach(img => {
       img.dataset.a = 1;
@@ -847,10 +848,10 @@
       if (img.complete && img.naturalWidth) ok(); else { if (caixa) caixa.classList.add("carrega"); img.addEventListener("load", ok, { once: true }); img.addEventListener("error", ok, { once: true }); }
     });
     if (!obs) return;
-    app.querySelectorAll(".section,.tk,.card,.vcard,.post,.coupon,.g-h,.sim,footer").forEach(el => {
+    app.querySelectorAll(".section,.tk,.card,.vcard,.post,.coupon,.g-h,.sim").forEach(el => {
       if (el.dataset.r) return; el.dataset.r = 1;
-      const i = semEspera ? 0 : Math.max(0, [...el.parentElement.children].indexOf(el)) % 6;
-      el.style.setProperty("--d", (i * 0.05).toFixed(2) + "s"); el.classList.add("rev"); obs.observe(el);
+      const i = semEspera ? 0 : Math.max(0, [...el.parentElement.children].indexOf(el)) % 4;
+      el.style.setProperty("--d", (i * 0.03).toFixed(2) + "s"); el.classList.add("rev"); obs.observe(el);
     });
   }
 
@@ -859,6 +860,11 @@
     tabbar(); animar();
     if (novaPagina && !calmo) { app.classList.remove("entra"); void app.offsetWidth; app.classList.add("entra"); }
   }
+  function atualizarMeta(titulo, desc) {
+    document.title = titulo;
+    const m = document.querySelector('meta[name="description"]');
+    if (m && desc) m.setAttribute("content", desc);
+  }
   function route() {
     const id = hashAtual();
     const sec = SECOES.find(x => x.id === id), g = GRUPOS.find(x => x.id === id), v = VITRINES.find(x => x.id === id);
@@ -866,15 +872,37 @@
     if (id.startsWith("loja-")) { const c = [...new Set(todosProdutos().map(p => p.loja))].find(l => slug(l) === id.slice(5)); location.replace("#busca" + (c ? "=" + encodeURIComponent(c) : "")); return; }
     /* Seção que aponta para outro site: quem chega pelo endereço direto é levado para lá */
     if (sec && linkExterno(sec)) { location.replace(linkExterno(sec)); return; }
-    if (sec && ehLoja(sec)) loja(sec);
-    else if (sec) secao(sec);
-    else if (g && SECOES.some(s => s.grupo === g.id)) grupo(g);
-    else if (v) vitrine(v);
-    else if (id.startsWith("busca")) busca(id.includes("=") ? id.slice(id.indexOf("=") + 1) : "");
-    else if (id === "cupons") cupons();
-    else if (id.startsWith("comprar-")) comprar(id.slice(8));
-    else if (["compra-ok", "compra-pendente", "compra-erro"].includes(id)) retorno(id);
-    else { if (id) history.replaceState(null, "", location.pathname + location.search); home(); }
+    const base = PERFIL.nome || "Fran Calheira";
+    if (sec && ehLoja(sec)) {
+      atualizarMeta(`${sec.titulo} · ${base}`, sec.descricao || `Peças disponíveis no ${sec.titulo} da ${base}.`);
+      loja(sec);
+    } else if (sec) {
+      atualizarMeta(`${sec.titulo} · ${base}`, sec.descricao || `Looks e peças selecionadas em ${sec.titulo} na Vitrine da ${base}.`);
+      secao(sec);
+    } else if (g && SECOES.some(s => s.grupo === g.id)) {
+      atualizarMeta(`${g.titulo} · ${base}`, g.descricao || `Coleção ${g.titulo} na Vitrine da ${base}.`);
+      grupo(g);
+    } else if (v) {
+      atualizarMeta(`${v.titulo} · Vitrine ${base}`, `Confira as ${pecasTxt(v.produtos.length)} do look "${v.titulo}" provadas pela ${base}.`);
+      vitrine(v);
+    } else if (id.startsWith("busca")) {
+      const q = id.includes("=") ? id.slice(id.indexOf("=") + 1) : "";
+      atualizarMeta(q ? `Busca: ${q} · ${base}` : `Buscar peças · ${base}`, `Pesquise looks, roupas e links provados pela ${base}.`);
+      busca(q);
+    } else if (id === "cupons") {
+      atualizarMeta(`Cupons de desconto · ${base}`, `Todos os cupons e códigos oficiais de vendedora da ${base} com cópia rápida.`);
+      cupons();
+    } else if (id.startsWith("comprar-")) {
+      atualizarMeta(`Finalizar compra · ${base}`, `Finalize sua compra com segurança na Vitrine da ${base}.`);
+      comprar(id.slice(8));
+    } else if (["compra-ok", "compra-pendente", "compra-erro"].includes(id)) {
+      atualizarMeta(`Status do pedido · ${base}`, `Acompanhe o status do seu pedido na Vitrine da ${base}.`);
+      retorno(id);
+    } else {
+      if (id) history.replaceState(null, "", location.pathname + location.search);
+      atualizarMeta(`${base} · Vitrine de Looks, Achadinhos, Desapego e Cupons`, `Vitrine oficial da ${base} (${PERFIL.arroba || "@fran.calheira"}): looks provados em corpo real, achadinhos, Desapego, grupos de ofertas e cupons.`);
+      home();
+    }
     pronto();
     window.scrollTo(0, 0);
     registrarVisita(hashAtual());

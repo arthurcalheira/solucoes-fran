@@ -2,14 +2,18 @@
 import '../styles/global.css';
 import '../styles/brands.css';
 import AboutStore from '../components/AboutStore.astro';
+import RelatedStores from '../components/RelatedStores.astro';
 import montserratUrl from '../assets/fonts/montserrat-latin.woff2?url';
 import instrumentUrl from '../assets/fonts/instrument-serif-latin.woff2?url';
 import { brandFonts } from '../data/brands.mjs';
-import { HUB_ROUTE, hubCards } from '../data/hub.mjs';
+import { HUB_ROUTE, hubCards, hubMoreCards } from '../data/hub.mjs';
 import {
   SITE_NAME,
   INSTAGRAM_URL,
   SOCIAL_URLS,
+  VITRINE_URL,
+  DESAPEGOS_URL,
+  BRAND_THEME_COLORS,
   metaTitle,
   metaDescription as buildDescription,
   buildAbout,
@@ -26,6 +30,7 @@ const metaDescription = buildDescription(page);
 const about = buildAbout(slug, page);
 const fonts = brandFonts[brand];
 const afterLoad = page.kind === 'grupos';
+const isStore = page.kind !== 'hub' && page.kind !== 'grupos';
 // Montserrat é variável: um arquivo cobre os quatro pesos que o hub pede.
 const gruposFontFaces =
   `@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(${montserratUrl}) format('woff2')}` +
@@ -39,10 +44,75 @@ const canonicalHref = new URL(canonicalPath, Astro.site).href;
 const siteUrl = new URL('/', Astro.site).href;
 // Geradas por scripts/gen-og.mjs e commitadas em public/og/.
 const ogImage = new URL(`/og/${page.ogSlug ?? slug}.jpg`, Astro.site).href;
+const ogImageAlt =
+  page.kind === 'hub' || page.kind === 'grupos'
+    ? SITE_NAME
+    : page.linkOnly
+      ? `Desconto ${page.store} da Fran pelo link de consultora`
+      : `Cupom ${page.store} da Fran: código ${page.code}`;
+const themeColor = page.kind === 'grupos' ? '#103529' : (BRAND_THEME_COLORS[brand] ?? '#ffffff');
+const robotsContent = page.noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-const website = { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: siteUrl, name: SITE_NAME, inLanguage: 'pt-BR', publisher: { '@id': `${siteUrl}#fran` } };
-const person = { '@type': 'Person', '@id': `${siteUrl}#fran`, name: 'Fran Calheira', alternateName: '@fran.calheira', url: INSTAGRAM_URL, sameAs: SOCIAL_URLS };
-const webpage = { '@type': 'WebPage', '@id': `${canonicalHref}#webpage`, url: canonicalHref, name: title, description: metaDescription, inLanguage: 'pt-BR', dateModified: UPDATED.iso, isPartOf: { '@id': `${siteUrl}#website` } };
+const website = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}#website`,
+  url: siteUrl,
+  name: SITE_NAME,
+  alternateName: 'Cupons da Fran Calheira',
+  description: 'Códigos oficiais de vendedora, cupons de desconto, vouchers e links de consultora da criadora de moda Fran Calheira (@fran.calheira).',
+  inLanguage: 'pt-BR',
+  publisher: { '@id': `${siteUrl}#fran` },
+  relatedLink: [VITRINE_URL, DESAPEGOS_URL],
+};
+const person = {
+  '@type': 'Person',
+  '@id': `${siteUrl}#fran`,
+  name: 'Fran Calheira',
+  alternateName: '@fran.calheira',
+  jobTitle: 'Criadora de conteúdo de moda e curadora de ofertas',
+  description:
+    'Criadora de conteúdo de moda feminina há mais de 6 anos, com mais de 160 mil seguidores. Prova tendências em corpos reais e reúne códigos oficiais de vendedora e cupons verificados.',
+  url: INSTAGRAM_URL,
+  image: new URL('/og/cupons.jpg', Astro.site).href,
+  sameAs: SOCIAL_URLS,
+  knowsAbout: [
+    'Moda feminina',
+    'Cupons de desconto',
+    'Códigos de vendedora',
+    'Farm Rio',
+    'Dress To',
+    'Live!',
+    'Riachuelo',
+    'C&A',
+    'Renner',
+  ],
+};
+const webpage = {
+  '@type': 'WebPage',
+  '@id': `${canonicalHref}#webpage`,
+  url: canonicalHref,
+  name: title,
+  description: metaDescription,
+  inLanguage: 'pt-BR',
+  dateModified: UPDATED.iso,
+  isPartOf: { '@id': `${siteUrl}#website` },
+  author: { '@id': `${siteUrl}#fran` },
+  about: { '@id': `${siteUrl}#fran` },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: ogImage,
+    width: 1200,
+    height: 630,
+  },
+};
+if (!page.noindex) {
+  webpage.speakable = {
+    '@type': 'SpeakableSpecification',
+    cssSelector: ['h1', '.about__lead', '.about__q', '.about__a'],
+  };
+}
 const graph = [website, person, webpage];
 if (canonicalPath !== '/') {
   webpage.breadcrumb = { '@id': `${canonicalHref}#breadcrumb` };
@@ -60,20 +130,85 @@ if (canonicalPath !== '/') {
     ],
   });
 }
-// O hub é a única página que fala de todas as lojas: declara a lista em
-// schema para que busca e resposta de IA consigam ler "quais são os códigos
-// da Fran" de uma vez, em vez de juntar 13 páginas soltas.
+// Cada página de loja declara a oferta estruturada (sem inventar preços) para
+// que buscadores e respostas de IA identifiquem loja, benefício e código oficial.
+if (isStore) {
+  const offer = {
+    '@type': 'Offer',
+    '@id': `${canonicalHref}#oferta`,
+    name: page.code
+      ? `${page.eyebrow} ${page.store}: ${page.code} (${page.highlight})`
+      : `${page.eyebrow} ${page.store}: ${page.highlight}`,
+    description: about?.lead ?? metaDescription,
+    category: page.eyebrow,
+    url: canonicalHref,
+    availability: 'https://schema.org/InStock',
+    eligibleRegion: { '@type': 'Country', name: 'BR' },
+    offeredBy: { '@id': `${siteUrl}#fran` },
+    seller: { '@type': 'Organization', name: page.store },
+    ...(page.code ? { identifier: page.code } : {}),
+  };
+  webpage.mainEntity = { '@id': offer['@id'] };
+  graph.push(offer);
+}
+// O hub é a única página que fala de todas as lojas: declara as duas prateleiras
+// em schema (#lojas para as 6 em destaque e #mais-lojas para as outras 5) para
+// que busca e resposta de IA consigam ler todos os códigos da Fran de uma vez.
 if (page.kind === 'hub') {
+  const toListItem = (card, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: card.store,
+    url: new URL(card.href, Astro.site).href,
+    description: card.code
+      ? `${card.codeWord} ${card.code} — ${card.highlight}`
+      : `Sem cupom (link de consultora) — ${card.highlight}`,
+  });
+  webpage.mainEntity = { '@id': `${canonicalHref}#lojas` };
   graph.push({
     '@type': 'ItemList',
     '@id': `${canonicalHref}#lojas`,
     name: `Lojas parceiras de ${SITE_NAME}`,
     numberOfItems: hubCards.length,
-    itemListElement: hubCards.map((card, i) => ({
-      '@type': 'ListItem',
+    itemListElement: hubCards.map(toListItem),
+  });
+  graph.push({
+    '@type': 'ItemList',
+    '@id': `${canonicalHref}#mais-lojas`,
+    name: `Mais lojas parceiras de ${SITE_NAME}`,
+    numberOfItems: hubMoreCards.length,
+    itemListElement: hubMoreCards.map(toListItem),
+  });
+}
+// FAQPage e HowTo espelham exatamente o conteúdo visível de AboutStore.astro —
+// o que mais pesa para Google AI Overviews, ChatGPT Search e Perplexity citarem
+// o código certo sem alucinar.
+if (about?.faq?.length) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${canonicalHref}#faq`,
+    inLanguage: 'pt-BR',
+    mainEntity: about.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  });
+}
+if (about?.steps?.length) {
+  graph.push({
+    '@type': 'HowTo',
+    '@id': `${canonicalHref}#howto`,
+    name: about.heading,
+    description: about.lead,
+    inLanguage: 'pt-BR',
+    step: about.steps.map((text, i) => ({
+      '@type': 'HowToStep',
       position: i + 1,
-      name: card.store,
-      url: new URL(card.href, Astro.site).href,
+      text,
     })),
   });
 }
@@ -81,16 +216,17 @@ if (page.kind === 'hub') {
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={metaDescription} />
+    <meta name="author" content="Fran Calheira (@fran.calheira)" />
+    <meta name="robots" content={robotsContent} />
     <link rel="canonical" href={canonicalHref} />
-    {/* Página só de anúncio (/grupos): o AdsBot ignora o noindex e continua lendo. */}
-    {page.noindex && <meta name="robots" content="noindex, follow" />}
-    {/* barras do navegador no verde-escuro da página (ver GruposHero) */}
-    {page.kind === 'grupos' && <meta name="theme-color" content="#103529" />}
+    {!page.noindex && <link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumo para IA (llms.txt)" />}
+    {/* barras do navegador coerentes com cada marca (em /grupos mantém o verde-escuro #103529) */}
+    <meta name="theme-color" content={themeColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
@@ -103,11 +239,15 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonicalHref} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={page.kind === 'hub' || page.kind === 'grupos' ? SITE_NAME : `Cupom ${page.store} da Fran`} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <script type="application/ld+json" set:html={jsonLd} />
     {/* Landings de anúncio: quem chega está em 4G, no navegador do Instagram, e
         sai se a tela demora. As duas fontes vêm do próprio domínio (os mesmos
@@ -203,9 +343,18 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         width="0"
         style="display:none;visibility:hidden"></iframe>
     </noscript>
-    <slot />
-
-    {about && <AboutStore about={about} updated={UPDATED} />}
+    {page.kind === 'grupos' ? (
+      <slot />
+    ) : (
+      <>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <main id="conteudo">
+          <slot />
+          {about && <AboutStore about={about} updated={UPDATED} />}
+          {isStore && <RelatedStores currentSlug={canonicalPath === '/' ? 'home' : slug} />}
+        </main>
+      </>
+    )}
 
     {/* As landings de /grupos são uma tela só, sem rolagem: sem rodapé. */}
     {page.kind !== 'grupos' && <footer class="footer">
@@ -215,7 +364,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
             numa loja não descobria as demais, e buscador/IA via 13 páginas
             soltas em vez de um site. O hub é o índice dessa lista. */}
         {canonicalPath !== HUB_ROUTE && <a class="footer__index" href={HUB_ROUTE}>Ver todos os cupons</a>}
-        <a href={INSTAGRAM_URL}>@fran.calheira</a>
+        <a href={VITRINE_URL} target="_blank" rel="noopener noreferrer">Vitrine da Fran</a>
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">@fran.calheira</a>
       </span>
     </footer>}
   </body>

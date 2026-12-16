@@ -1,0 +1,174 @@
+---
+// Navegação interna entre lojas no rodapé de cada página de loja: espalha
+// autoridade de linkagem (PageRank) entre as vitrines, aumenta páginas por
+// sessão e ajuda visitantes que chegam de um anúncio a descobrir os outros
+// cupons da Fran (e a Vitrine de looks). Não lista o código das outras lojas
+// aqui para não confundir quem está copiando o código da página atual.
+import Icon from './Icon.astro';
+import { hubCards, HUB_ROUTE } from '../data/hub.mjs';
+import { VITRINE_URL } from '../data/seo.mjs';
+
+const { currentSlug } = Astro.props;
+const others = hubCards.filter((card) => card.slug !== currentSlug).slice(0, 5);
+---
+<section class="section related" aria-labelledby="outros-cupons-titulo">
+  <div class="related__head">
+    <h2 class="section__title" id="outros-cupons-titulo">Outros cupons da Fran</h2>
+    <a class="related__all" href={HUB_ROUTE}>
+      Ver todas as lojas <Icon name="arrow" size={16} />
+    </a>
+  </div>
+
+  <ul class="related__grid">
+    {others.map((card) => (
+      <li>
+        <a class="related__card" href={card.href} data-plate={card.brand}>
+          <span class="related__swatch" aria-hidden="true"></span>
+          <span class="related__body">
+            <strong class="related__store">{card.store}</strong>
+            <span class="related__benefit">
+              {card.highlight.replace(/R\$ /g, 'R$\u00a0').replace(/frete grátis/g, 'frete\u00a0grátis')}
+            </span>
+          </span>
+          <span class="related__arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+        </a>
+      </li>
+    ))}
+    <li>
+      <a
+        class="related__card related__card--vitrine"
+        href={VITRINE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="related__swatch related__swatch--vitrine" aria-hidden="true"></span>
+        <span class="related__body">
+          <strong class="related__store">Vitrine da Fran</strong>
+          <span class="related__benefit">Looks provados, achadinhos e Desapego</span>
+        </span>
+        <span class="related__arrow" aria-hidden="true"><Icon name="external" size={15} /></span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .related__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.15rem;
+  }
+
+  .related__head .section__title {
+    margin: 0;
+  }
+
+  .related__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related__grid li {
+    display: grid;
+  }
+
+  .related__card {
+    display: grid;
+    grid-template-columns: 0.4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 4.5rem;
+    padding: 0.9rem 1rem 0.9rem 0;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+
+  .related__card:active {
+    transform: scale(0.985);
+  }
+
+  .related__swatch {
+    align-self: stretch;
+    background: var(--plate-bg, var(--accent));
+  }
+
+  .related__swatch--vitrine {
+    background: #8c2d45;
+  }
+
+  .related__body {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .related__store {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    text-transform: var(--display-transform);
+    letter-spacing: var(--display-tracking);
+    font-size: 1.15rem;
+    line-height: 1.1;
+  }
+
+  .related__benefit {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  .related__arrow {
+    display: grid;
+    place-items: center;
+    color: var(--ink-soft);
+    transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .related__card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.25);
+      border-color: var(--ink-soft);
+    }
+
+    .related__card:hover .related__arrow {
+      transform: translateX(3px);
+      color: var(--ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .related__card,
+    .related__arrow {
+      transition: none;
+    }
+
+    .related__card:hover {
+      transform: none;
+    }
+  }
+</style>

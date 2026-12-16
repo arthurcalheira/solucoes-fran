@@ -4,13 +4,15 @@ import BenefitTag from './BenefitTag.astro';
 import Icon from './Icon.astro';
 
 const { code, label = 'Seu código', benefit, class: className } = Astro.props;
+const isLong = String(code ?? '').length >= 10;
 ---
-<div class:list={['codebox', className]} data-copy-scope>
-  <span class="codebox__text">
+<div class:list={['codebox', isLong && 'codebox--long', className]} data-copy-scope>
+  <span class="codebox__text" data-copy-trigger>
     <span class="codebox__label">{label}</span>
     <span class="codebox__value">{code}</span>
   </span>
   <button class="codebox__copy" type="button" data-copy={code}>
+    <Icon name="copy" size={15} class="codebox__copy-icon" />
     <Icon name="check" size={15} class="codebox__check" />
     <span data-copy-text>Copiar</span>
   </button>
@@ -32,12 +34,15 @@ const { code, label = 'Seu código', benefit, class: className } = Astro.props;
     color: var(--code-ink, var(--ink));
     border: var(--code-border, 1px solid var(--line));
     border-radius: var(--code-radius, var(--card-radius));
+    box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.28);
     text-align: left;
+    transition: box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
   }
 
   .codebox__text {
     flex: 1;
     min-width: 0;
+    cursor: pointer;
   }
 
   /* sem opacity, mesmo motivo do .groups__note: rebaixar a única tinta do bloco
@@ -61,7 +66,14 @@ const { code, label = 'Seu código', benefit, class: className } = Astro.props;
     letter-spacing: var(--code-tracking, 0.06em);
     line-height: 1.15;
     font-variant-numeric: lining-nums tabular-nums;
-    word-break: break-word;
+    white-space: nowrap;
+  }
+
+  /* Códigos de 10+ caracteres (FRANCALHEIRA, FRANNOCLOSET, ZZCUPOM4452) não
+     podem quebrar no meio da palavra no celular (ex.: FRANCALHEIR / A). */
+  .codebox--long .codebox__value {
+    font-size: clamp(1.22rem, 2.3vw, 1.62rem);
+    letter-spacing: 0.06em;
   }
 
   /* 2.75rem = 44px, o mínimo de alvo de toque: é o botão mais apertado
@@ -102,17 +114,23 @@ const { code, label = 'Seu código', benefit, class: className } = Astro.props;
     color: var(--copied-ink);
   }
 
-  .codebox__check {
+  /* :global porque o <svg> mora dentro do componente filho Icon.astro; sem isso
+     o escopo do Astro impedia a regra de esconder o ✓ antes do clique. */
+  .codebox__copy :global(.codebox__check) {
     display: none;
   }
 
-  .codebox__copy[data-copied='true'] .codebox__check {
+  .codebox__copy[data-copied='true'] :global(.codebox__copy-icon) {
+    display: none;
+  }
+
+  .codebox__copy[data-copied='true'] :global(.codebox__check) {
     display: inline-block;
   }
 
   /* o blur funde os dois rótulos: sem ele a troca lê como dois objetos
      trocando de lugar, não como um estado virando o outro */
-  .codebox__copy[data-copied='true'] .codebox__check,
+  .codebox__copy[data-copied='true'] :global(.codebox__check),
   .codebox__copy[data-copied='true'] [data-copy-text] {
     animation: copy-swap 240ms var(--ease-out);
   }
@@ -128,11 +146,22 @@ const { code, label = 'Seu código', benefit, class: className } = Astro.props;
     }
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .codebox:hover {
+      box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.34);
+    }
+  }
+
   @media (max-width: 30rem) {
     .codebox {
       flex-direction: column;
       align-items: stretch;
       padding: 1rem 1.1rem;
+    }
+
+    .codebox--long .codebox__value {
+      font-size: clamp(1.32rem, 6.4vw, 1.72rem);
+      letter-spacing: 0.06em;
     }
   }
 </style>
