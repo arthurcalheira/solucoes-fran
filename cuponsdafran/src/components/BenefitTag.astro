@@ -1,0 +1,39 @@
+---
+// O benefício do código (`highlight` em pages.mjs), colado embaixo do bloco do
+// código. Vive em componente próprio porque a C&A não tem código para copiar
+// (ver `linkOnly`) e mesmo assim precisa mostrar o benefício no mesmo lugar e
+// com o mesmo peso. A classe continua `codebox__benefit` porque em 12 das 13
+// páginas ela é literalmente a etiqueta do CodeBox.
+import Icon from './Icon.astro';
+
+const { benefit } = Astro.props;
+---
+{benefit && (
+  <p class="codebox__benefit">
+    <Icon name="check" size={14} />
+    <span>{benefit.replace(/R\$ /g, 'R$ ')}</span>
+  </p>
+)}
+
+<style>
+  /* Par --ink/--bg da marca (>= 7.6:1 em todas as marcas), então fica legível
+     sobre foto, gradiente ou cor chapada. */
+  .codebox__benefit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.65rem 0 0;
+    padding: 0.45rem 0.95rem;
+    background: var(--ink);
+    color: var(--bg);
+    /* contorno intermediário: no Riachuelo o painel já é da cor da tinta e a
+       tag sumia no fundo */
+    border: 1px solid color-mix(in srgb, var(--bg) 55%, var(--ink));
+    border-radius: var(--card-radius);
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+</style>

@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import flores from '../../assets/brands/farm-flores.jpg';
+import fran from '../../assets/fran-hero.png';
+import logo from '../../assets/logos/farm.png';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="art" aria-hidden="true">
+    <div class="art__flores">
+      <Image src={flores} alt="" widths={[480, 740]} sizes="(max-width: 56rem) 100vw, 50vw" loading="eager" />
+    </div>
+    <div class="art__fran">
+      <Image src={fran} alt="" widths={[420, 640, 900]} sizes="(max-width: 56rem) 72vw, 34vw" loading="eager" />
+    </div>
+  </div>
+
+  <div class="content" data-reveal>
+    <span class="faixa" aria-hidden="true"></span>
+    <div class="logo">
+      <Image src={logo} alt="FARM Rio" width={405} height={60} />
+    </div>
+    <span class="pill">{page.eyebrow}</span>
+    <h1>Cupom da Fran <em>na Farm</em></h1>
+    <p class="intro">{page.intro}</p>
+    <CodeBox code={page.code} benefit={page.highlight} />
+    <CtaRow page={page} />
+    <Signed />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: min(92vh, 800px);
+    background: #ffffff;
+  }
+
+  .art {
+    position: relative;
+    overflow: hidden;
+    background: #ecfb00;
+  }
+
+  .art__flores {
+    position: absolute;
+    inset: 0 0 34% 0;
+  }
+
+  .art__flores :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .art__fran {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(76%, 32rem);
+    transform: translateX(-46%);
+  }
+
+  .art__fran :global(img) {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(-12px 16px 30px rgba(51, 51, 51, 0.25));
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.4rem;
+    padding: 4rem clamp(1.5rem, 5vw, 5rem);
+    /* a lavagem quente tira a vitrine do branco de catálogo sem chegar perto de
+       ameaçar o texto: o ponto mais escuro do gradiente ainda dá 15.5:1 com #333 */
+    background: linear-gradient(165deg, #ffffff 0%, #fffbe8 52%, #ffeef3 100%);
+    /* o código vira a tarja escura da vitrine e o Copiar herda o amarelo da
+       marca: 12.63:1 no código, 11.05:1 no botão e 11.05 de separação entre os
+       dois. O bege de antes não separava do fundo claro nem carregava a Farm. */
+    --code-bg: #333333;
+    --code-ink: #ffffff;
+    --code-border: none;
+    --code-radius: 18px;
+    --code-font: 'Montserrat', sans-serif;
+    --copy-bg: #ecfb00;
+    --copy-ink: #333333;
+    --copy-border: none;
+    --copy-radius: 999px;
+    /* par claro: a tarja do código passou a ser escura */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
+  }
+
+  .logo {
+    width: 11.5rem;
+  }
+
+  .logo :global(img) {
+    width: 100%;
+    height: auto;
+    filter: brightness(0);
+    opacity: 0.8;
+  }
+
+  /* Quatro cores tiradas da própria foto de flores: é o único ponto da vitrine
+     onde a paleta tropical da Farm aparece inteira, e não carrega texto. */
+  .faixa {
+    width: 9rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      #ecfb00 0 25%,
+      #ff5b7f 25% 50%,
+      #1f7a4d 50% 75%,
+      #ff8a5b 75% 100%
+    );
+  }
+
+  /* amarelo chapado da marca, 11.05:1 com a tinta — o contorno era só mais um
+     detalhe cinza numa vitrine que estava pedindo cor */
+  .pill {
+    padding: 0.35rem 1.1rem;
+    background: #ecfb00;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(2.8rem, 5.6vw, 4.6rem);
+    line-height: 0.92;
+  }
+
+  h1 em {
+    display: inline-block;
+    padding: 0 0.15em;
+    font-style: italic;
+    text-transform: none;
+    background: linear-gradient(transparent 58%, #ecfb00 58%);
+  }
+
+  .intro {
+    margin: 0;
+    max-width: 36ch;
+    font-weight: 300;
+    font-size: 1.05rem;
+  }
+
+  .cta {
+    box-shadow: 4px 4px 0 #f2a7b5;
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+
+  /* a sombra dura tem que afundar junto: com o scale global o botão
+     encolhia e descolava da própria sombra no toque */
+  .cta:active {
+    transform: translate(2px, 2px) scale(0.98);
+    box-shadow: 2px 2px 0 #f2a7b5;
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    /* A arte vira faixa. Em 27rem ela sozinha comia 432px dos 844 da tela e
+       jogava o botão Copiar para 905px — a ação principal nascia invisível. */
+    .art {
+      height: 14.5rem;
+    }
+
+    /* a foto passa a ser medida pela altura da faixa. Com largura de 76% ela
+       renderizava 360px dentro de uma faixa de 272px e, ancorada em bottom,
+       decepava a cabeça da Fran — sobrava do queixo para baixo. */
+    .art__fran {
+      width: auto;
+      height: 94%;
+      transform: translateX(-50%);
+    }
+
+    .art__fran :global(img) {
+      width: auto;
+      height: 100%;
+    }
+
+    .content {
+      gap: 1rem;
+      padding: 2rem 1.5rem 1rem;
+      /* no celular o código é o título: ele cresce e o h1 recua */
+      --code-size: 2.1rem;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+// As outras lojas, numa seção própria abaixo da curadoria.
+//
+// Mesma gramática de cartão, com a placa menor — e com o código na linha,
+// como nas de cima. Fica de fora só a Oh Boy, a pedido da dona.
+// O assistente manda para cá quando alguém digita o nome de uma delas.
+import HubCard from './HubCard.astro';
+import { hubMoreCards } from '../../data/hub.mjs';
+---
+<section class="section more" id="mais">
+  <h2 class="section__title">Mais lojas parceiras</h2>
+  <p class="more__note">
+    Também tenho código nessas. Não entram na lista de cima porque as seis de lá
+    são as que eu uso mais.
+  </p>
+
+  <ul class="more__shelf">
+    {hubMoreCards.map((card) => (
+      <li>
+        <HubCard card={card} compact />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .more__note {
+    margin: -0.5rem 0 1.25rem;
+    max-width: 46ch;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .more__shelf {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .more__shelf li {
+    display: grid;
+  }
+
+  @media (min-width: 56rem) {
+    .more__shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

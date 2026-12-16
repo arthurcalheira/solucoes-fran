@@ -1,0 +1,548 @@
+---
+// A prateleira das seis lojas escolhidas e o assistente que leva até a certa.
+//
+// O assistente responde na hora, no próprio navegador: o vocabulário vem de
+// hub.mjs e casa termo por termo. Não é um modelo de linguagem de propósito —
+// o site é estático, e um chat que gera texto poderia inventar um código de
+// cupom, que é justamente o dado de negócio que não pode sair errado daqui.
+// O que ele faz é o que foi pedido: ler o que a visitante digitou e dizer em
+// qual botão clicar. Sem rede, sem custo por mensagem e sem resposta inventada.
+import Icon from '../Icon.astro';
+import HubCard from './HubCard.astro';
+import { hubCards, hubExamples } from '../../data/hub.mjs';
+---
+<section class="section stores" id="lojas">
+  <h2 class="section__title">As seis lojas e os códigos</h2>
+
+  <!-- A busca mora num painel que abre pela lupa do topo (HubMasthead): no
+       fluxo ela empurrava os códigos para fora da primeira tela e disputava
+       com o bloco dos grupos. A resposta continua aqui, logo acima da
+       prateleira que ela reorganiza. -->
+  <dialog class="finder" aria-labelledby="ask-title" data-finder>
+    <div class="finder__sheet" role="search">
+      <div class="finder__head">
+        <label class="finder__title" id="ask-title" for="ask-input">O que você procura?</label>
+        <button class="finder__close" type="button" data-finder-close>
+          <Icon name="close" size={18} />
+          <span class="visually-hidden">Fechar a busca</span>
+        </button>
+      </div>
+      <p class="finder__hint">Me diz a peça ou a ocasião, que eu te mostro a loja certa.</p>
+
+      <div class="ask__field">
+        <Icon name="search" size={19} class="ask__icon" />
+        <input
+          class="ask__input"
+          id="ask-input"
+          type="search"
+          autocomplete="off"
+          enterkeyhint="search"
+          placeholder="vestido de festa, jeans, academia…"
+          data-ask-input
+        />
+        <button class="ask__clear" type="button" hidden data-ask-clear>
+          <Icon name="close" size={16} />
+          <span class="visually-hidden">Limpar a busca</span>
+        </button>
+      </div>
+
+      <ul class="ask__examples">
+        {hubExamples.map((example) => (
+          <li>
+            <button class="ask__chip" type="button" data-ask-chip={example}>{example}</button>
+          </li>
+        ))}
+      </ul>
+
+      <button class="finder__go" type="button" data-finder-go>
+        Ver as lojas <Icon name="arrow" size={18} />
+      </button>
+    </div>
+  </dialog>
+
+  <p class="ask__answer" role="status" aria-live="polite" data-ask-answer></p>
+
+  <ul class="shelf" data-shelf>
+    {hubCards.map((card) => (
+      <li class="shelf__item" data-slug={card.slug}>
+        <HubCard card={card} />
+      </li>
+    ))}
+    <li class="shelf__rest" hidden data-shelf-rest><span>Outras da lista</span></li>
+  </ul>
+</section>
+
+<script>
+  import { matchHub, hubOrder } from '../../data/hub.mjs';
+
+  const shelf = document.querySelector<HTMLUListElement>('[data-shelf]');
+  const input = document.querySelector<HTMLInputElement>('[data-ask-input]');
+  const clear = document.querySelector<HTMLButtonElement>('[data-ask-clear]');
+  const answer = document.querySelector<HTMLParagraphElement>('[data-ask-answer]');
+  const rest = document.querySelector<HTMLLIElement>('[data-shelf-rest]');
+  const finder = document.querySelector<HTMLDialogElement>('[data-finder]');
+
+  if (shelf && input && clear && answer && rest) {
+    const items = new Map<string, HTMLLIElement>(
+      [...shelf.querySelectorAll<HTMLLIElement>('.shelf__item')].map((li) => [li.dataset.slug ?? '', li]),
+    );
+
+    // Reordena no DOM, e não por `order` no CSS: com `order` a ordem que se lê
+    // na tela deixa de ser a ordem do teclado e do leitor de tela. São seis
+    // itens — mover de verdade é barato e continua certo.
+    //
+    // O corredor tem que se reorganizar à vista: sem isto os cartões trocavam
+    // de lugar num corte e a visitante não via que a resposta mexeu na
+    // prateleira. FLIP: mede antes, move no DOM, anima do lugar antigo para o
+    // novo. É o único movimento autoral da página, e sai inteiro com
+    // reduced-motion — nem a medição roda.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function place(order: string[], marked: Set<string>) {
+      const before = calm.matches
+        ? null
+        : new Map([...items].map(([slug, li]) => [slug, li.getBoundingClientRect()]));
+
+      let divided = false;
+      for (const slug of order) {
+        const item = items.get(slug);
+        if (!item) continue;
+        const hit = marked.has(slug);
+        if (hit) item.dataset.match = 'hit';
+        else delete item.dataset.match;
+        if (!hit && !divided && marked.size > 0) {
+          shelf!.append(rest!);
+          divided = true;
+        }
+        shelf!.append(item);
+      }
+      if (!divided) shelf!.append(rest!);
+      rest!.hidden = !divided;
+
+      if (!before) return;
+      for (const [slug, li] of items) {
+        const from = before.get(slug);
+        const to = li.getBoundingClientRect();
+        if (!from) continue;
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+        li.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+          { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+        );
+      }
+    }
+
+    function reset() {
+      place(hubOrder, new Set());
+      answer!.textContent = '';
+      delete answer!.dataset.state;
+    }
+
+    function say(text: string, target?: string) {
+      answer!.textContent = text;
+      answer!.dataset.state = 'on';
+      if (!target) return;
+      const jump = document.createElement('a');
+      jump.href = target;
+      jump.className = 'ask__jump';
+      jump.textContent = 'Ver agora';
+      answer!.append(' ', jump);
+    }
+
+    function run(raw: string) {
+      clear!.hidden = raw.trim().length === 0;
+      const result = matchHub(raw);
+
+      if (!result) return reset();
+
+      if (result.kind === 'shortcut') {
+        place(hubOrder, new Set());
+        return say(result.answer, result.target);
+      }
+
+      if (result.kind === 'miss') {
+        place(hubOrder, new Set());
+        answer!.textContent =
+          'Essa eu não sei responder por aqui. Dá uma olhada nas lojas abaixo, ou me chama no Direct: @fran.calheira.';
+        answer!.dataset.state = 'off';
+        return;
+      }
+
+      place(result.order, new Set(result.picked));
+      say(result.answer);
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => run(input.value), 140);
+    });
+
+    // Enter não envia nada (a resposta já é ao vivo): fecha o teclado e o painel.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      input.blur();
+      finish();
+    });
+
+    clear.addEventListener('click', () => {
+      input.value = '';
+      clear.hidden = true;
+      reset();
+      input.focus();
+    });
+
+    // Fecha o painel e leva a visitante até a resposta e a prateleira já
+    // reorganizada — é lá que ela escolhe a loja.
+    function finish() {
+      clearTimeout(timer);
+      run(input!.value);
+      if (finder?.open) finder.close();
+      const to = answer!.dataset.state ? answer! : shelf!;
+      to.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+
+    for (const chip of document.querySelectorAll<HTMLButtonElement>('[data-ask-chip]')) {
+      chip.addEventListener('click', () => {
+        input.value = chip.dataset.askChip ?? '';
+        finish();
+      });
+    }
+
+    for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-ask-open]')) {
+      trigger.addEventListener('click', () => {
+        finder?.showModal();
+        input.focus();
+      });
+    }
+
+    document.querySelector('[data-finder-close]')?.addEventListener('click', () => finder?.close());
+    document.querySelector('[data-finder-go]')?.addEventListener('click', finish);
+
+    // Toque fora da folha (no fundo escurecido) fecha, como qualquer folha de celular.
+    finder?.addEventListener('click', (event) => {
+      if (event.target === finder) finder.close();
+    });
+  }
+</script>
+
+<style>
+  /* Espaço de cima enxuto no celular: os códigos precisam nascer dentro da
+     primeira tela (pedido da dona). A barra de busca em si não mudou. */
+  .stores {
+    padding-top: 1.5rem;
+  }
+
+  .stores .section__title {
+    margin-bottom: 0.85rem;
+  }
+
+  /* ---------- Assistente: folha que desce do topo ---------- */
+
+  .finder {
+    width: 100%;
+    max-width: 40rem;
+    max-height: 100dvh;
+    margin: 0 auto auto;
+    padding: 0;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    overflow: visible;
+  }
+
+  .finder::backdrop {
+    background: rgb(29 29 29 / 0.45);
+  }
+
+  .finder__sheet {
+    padding: 1.25rem 1.25rem 1.4rem;
+    background: var(--bg);
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
+    box-shadow: 0 18px 40px -12px rgb(29 29 29 / 0.35);
+  }
+
+  .finder__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .finder__title {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    text-transform: var(--display-transform);
+    letter-spacing: var(--display-tracking);
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    line-height: 1.05;
+  }
+
+  .finder__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  /* --ink-soft: 5.98:1 no branco */
+  .finder__hint {
+    margin: 0.35rem 0 0.9rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  .finder__go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 1.1rem;
+    padding: 0 1.25rem;
+    color: var(--btn-ink);
+    background: var(--btn-bg);
+    border: 0;
+    border-radius: var(--btn-radius);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: var(--btn-weight);
+    cursor: pointer;
+  }
+
+  .finder__go:active,
+  .finder__close:active {
+    transform: scale(0.97);
+  }
+
+  /* desce do topo, de onde veio o toque na lupa; sai inteiro com reduced-motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .finder[open] .finder__sheet {
+      animation: finder-in 260ms var(--ease-out);
+    }
+
+    .finder[open]::backdrop {
+      animation: finder-fade 260ms var(--ease-out);
+    }
+  }
+
+  @keyframes finder-in {
+    from {
+      transform: translateY(-24px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes finder-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .finder {
+      margin-top: 1rem;
+    }
+
+    .finder__sheet {
+      padding: 1.6rem 1.75rem 1.75rem;
+      border-radius: var(--card-radius);
+    }
+  }
+
+  .ask__field {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.2rem 0.3rem 0.2rem 1.1rem;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+  }
+
+  .ask__field:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .ask__icon {
+    flex: 0 0 auto;
+  }
+
+  .ask__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--ink);
+    /* o cursor também é superfície do navegador: sem isto ele volta ao preto
+       do sistema no meio de uma página que não tem preto puro */
+    caret-color: var(--accent);
+  }
+
+  .ask__input:focus {
+    outline: none;
+  }
+
+  /* 5.98:1 — placeholder segue o mínimo de texto de corpo, não o cinza padrão */
+  .ask__input::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  .ask__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* [hidden] do navegador é regra de elemento e perde para a classe: sem isto
+     o botão de limpar nasce visível com o campo vazio. */
+  .ask__clear[hidden] {
+    display: none;
+  }
+
+  .ask__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    color: var(--btn-ink);
+    background: var(--btn-bg);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .ask__examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ask__chip {
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+
+  .ask__chip:active {
+    transform: scale(0.97);
+  }
+
+  /* A resposta é a voz dela, e é a única coisa da página composta na serifada
+     fora dos títulos — é assim que ela se separa dos cartões, sem precisar de
+     tarja colorida nem de ícone de robô. */
+  .ask__answer {
+    margin: 0;
+  }
+
+  .ask__answer[data-state] {
+    margin-bottom: 1rem;
+    scroll-margin-top: 1rem;
+    padding: 0.9rem 1.15rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+    font-weight: 400;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .ask__answer[data-state='off'] {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .ask__jump {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Prateleira ---------- */
+
+  .shelf {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* o <li> estica na grade de duas colunas; o cartão dentro dele tem
+     height: 100% para que uma linha a mais de oferta não desalinhe a fileira */
+  .shelf__item {
+    display: grid;
+  }
+
+  .shelf__rest {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ask__chip:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ask__chip {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .stores {
+      padding-top: 2.5rem;
+    }
+
+    .stores .section__title {
+      margin-bottom: 1.25rem;
+    }
+
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shelf__rest {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import colagem from '../../assets/brands/renner-colagem.jpg';
+import fran from '../../assets/fran-hero.png';
+import logo from '../../assets/logos/renner.png';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="art" aria-hidden="true">
+    <div class="colagem">
+      <Image src={colagem} alt="" widths={[480, 740]} sizes="(max-width: 56rem) 70vw, 30vw" loading="eager" />
+    </div>
+    <div class="fran">
+      <Image src={fran} alt="" widths={[420, 640, 900]} sizes="(max-width: 56rem) 55vw, 26vw" loading="eager" />
+    </div>
+    <p class="note">
+      meu cupom<br />pra você
+      <svg viewBox="0 0 80 70" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M8 6c30 4 52 20 56 52" />
+        <path d="M52 50l12 10 6-15" />
+      </svg>
+    </p>
+  </div>
+
+  <div class="content" data-reveal>
+    <div class="logo"><Image src={logo} alt="Renner" width={140} height={40} /></div>
+    <h1>cupom da fran</h1>
+    <p class="sub">confira seu desconto exclusivo na renner</p>
+    <CodeBox code={page.code} benefit={page.highlight} label={page.codeLabel} class="band" />
+    <CtaRow page={page} />
+    <Signed />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    min-height: min(90vh, 780px);
+    padding: 2rem clamp(1rem, 3vw, 3rem);
+    background: #efeeec;
+    overflow: hidden;
+  }
+
+  .art {
+    position: relative;
+    height: min(78vh, 40rem);
+  }
+
+  .colagem {
+    position: absolute;
+    top: 6%;
+    left: 0;
+    width: 64%;
+    box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.45);
+  }
+
+  .colagem :global(img),
+  .fran :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Recorte com contorno branco, como as figuras das vitrines Renner */
+  .fran {
+    position: absolute;
+    right: 2%;
+    bottom: 0;
+    width: 50%;
+  }
+
+  .fran :global(img) {
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff)
+      drop-shadow(0 -4px 0 #fff) drop-shadow(0 22px 26px rgba(0, 0, 0, 0.2));
+  }
+
+  .note {
+    position: absolute;
+    top: 4%;
+    right: 3%;
+    margin: 0;
+    font-family: 'Caveat', cursive;
+    font-size: 1.7rem;
+    line-height: 1;
+    text-align: right;
+    color: #2a2a2a;
+    transform: rotate(-4deg);
+  }
+
+  .note svg {
+    display: block;
+    width: 3.4rem;
+    margin: 0.4rem 0 0 auto;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding: 2rem clamp(0.5rem, 3vw, 3rem);
+    /* Sólido escuro, o mesmo tom da faixa do cupom logo acima. O branco de antes
+       dava 1.07 contra a vitrine #efeeec: com o botão do grupo vazado ao lado,
+       os dois viravam a mesma caixa de contorno escuro e o primário sumia.
+       Assim o par fica 12.31 contra a vitrine e 14.17 de tinta no botão. */
+    --btn-bg: #2b2b2b;
+    --btn-ink: #ffffff;
+    --btn-border: none;
+  }
+
+  .logo {
+    width: 9.5rem;
+  }
+
+  .logo :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  h1 {
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+    font-size: clamp(3.4rem, 7vw, 5.6rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    color: #2a2a2a;
+  }
+
+  .sub {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #4a4a4a;
+  }
+
+  /* Faixa escura de cupom das vitrines Renner */
+  .content :global(.band) {
+    --code-bg: #2b2b2b;
+    --code-ink: #ffffff;
+    --code-border: none;
+    --code-radius: 0;
+    --code-tracking: 0.12em;
+    --copy-bg: #ffffff;
+    --copy-ink: #2b2b2b;
+    --copy-border: none;
+    --copy-radius: 2px;
+    /* par claro: a faixa do cupom é escura (#2b2b2b) */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 1.5rem 1rem 0;
+    }
+
+    .art {
+      height: 12.5rem;
+    }
+
+    .content {
+      gap: 1rem;
+      --code-size: 2.1rem;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+    }
+
+    .note {
+      font-size: 1.35rem;
+    }
+  }
+</style>

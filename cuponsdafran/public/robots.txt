@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Crawlers de IA liberados de propósito: busca/citação (OAI-SearchBot,
+# Claude-SearchBot, PerplexityBot) e treinamento (GPTBot, ClaudeBot, Google-Extended).
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://cuponsdafran.com.br/sitemap.xml

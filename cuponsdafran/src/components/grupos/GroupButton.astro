@@ -1,0 +1,139 @@
+---
+// Botão de um grupo de ofertas. É um <a href> comum de propósito: o gatilho
+// de clique do GTM (URL contém "chat.whatsapp") só enxerga link de verdade, e é
+// ele que manda a conversão para o Google Ads. Nada de preventDefault +
+// window.location, mesmo que a referência da dona faça assim.
+import Icon from '../Icon.astro';
+
+const { group } = Astro.props;
+const kind = group.marketplaces?.length ? 'achadinhos' : 'ofertas';
+const label = `Entrar no grupo de ${kind} de ${group.storeText}`;
+---
+<a class="gbtn" href={group.url} aria-label={label}>
+  <span class="gbtn__icon"><Icon name="whatsapp" size={20} /></span>
+  <span class="gbtn__label">Entrar no grupo</span>
+</a>
+
+<style>
+  /* Verde do app com o grafite do WhatsApp por cima (9.38:1 no #25d366,
+     7.17:1 no #1fb864 da ponta do degradê). Branco no verde daria 1.98:1, por
+     isso a referência não é seguida na cor do texto. O degrau de baixo é a
+     sombra dura: o botão parece uma tecla, e afunda quando tocado. */
+  .gbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    position: relative;
+    overflow: hidden;
+    min-height: 4rem;
+    padding: 0.6rem 1.25rem;
+    background: linear-gradient(90deg, var(--wa) 0%, #1fb864 100%);
+    color: var(--wa-ink);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow:
+      0 5px 0 #0b806b,
+      0 14px 28px -6px rgba(37, 211, 102, 0.45);
+    transition:
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out);
+  }
+
+  .gbtn:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 1px 0 #0b806b,
+      0 6px 14px -6px rgba(37, 211, 102, 0.45);
+  }
+
+  /* No cartão branco o foco é o verde-escuro do campo (13.43:1 no branco). */
+  .gbtn:focus-visible {
+    outline: 3px solid var(--wa-deep);
+    outline-offset: 4px;
+  }
+
+  .gbtn__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 2.1rem;
+    background: var(--wa-ink);
+    color: var(--wa);
+    border-radius: 50%;
+  }
+
+  /* uma linha só até 360px: o tamanho acompanha a largura */
+  .gbtn__label {
+    font-size: clamp(1rem, 4.6vw, 1.2rem);
+    line-height: 1.1;
+    white-space: nowrap;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  @media (max-height: 680px) {
+    .gbtn {
+      min-height: 3.5rem;
+      padding-block: 0.45rem;
+    }
+  }
+
+  /* O brilho que atravessa o botão. */
+  .gbtn::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-18deg);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Pulso e brilho sem parar, como a referência, a pedido da dona
+     (2026-09-25), sabendo que isso passa do WCAG 2.2.2 (movimento automático
+     por mais de 5s sem botão de pausa). Com movimento reduzido, nada se mexe. */
+  @media (prefers-reduced-motion: no-preference) {
+    .gbtn {
+      animation: gbtn-pulse 1.4s ease-in-out 0.4s infinite;
+    }
+
+    .gbtn::before {
+      animation: gbtn-shine 2.4s ease-in-out 0.4s infinite;
+    }
+  }
+
+  @keyframes gbtn-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes gbtn-shine {
+    /* o mesmo percurso de antes (de -60% a 130% do botão = 422% da própria
+       largura), por transform: não refaz o layout a cada quadro */
+    0% {
+      transform: translateX(0) skewX(-18deg);
+      opacity: 1;
+    }
+    70%,
+    100% {
+      transform: translateX(422.2%) skewX(-18deg);
+      opacity: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gbtn:hover {
+      filter: brightness(1.05);
+    }
+  }
+</style>

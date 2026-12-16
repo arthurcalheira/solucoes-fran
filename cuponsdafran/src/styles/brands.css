@@ -1,0 +1,403 @@
+/* Tokens por marca — derivados dos sites oficiais (cores medidas, fontes equivalentes).
+   A arte do topo de cada página fica no componente da marca em components/brands/. */
+
+body[data-brand='farm'] {
+  --bg: #ffffff;
+  --surface: #f5f3ee;
+  --ink: #333333;
+  --ink-soft: #6b6b6b;
+  --line: rgba(51, 51, 51, 0.14);
+  --accent: #ecfb00;
+  --accent-ink: #333333;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.01em;
+  --btn-bg: #333333;
+  --btn-ink: #ffffff;
+  --btn-radius: 999px;
+  --btn-weight: 500;
+  --btn-tracking: 0;
+  --card-radius: 18px;
+}
+
+body[data-brand='live'] {
+  --bg: #1d1d1d;
+  --surface: #262626;
+  --ink: #f1ece6;
+  --ink-soft: #b3aca4;
+  --line: rgba(241, 236, 230, 0.16);
+  --accent: #ff3b5c;
+  --accent-ink: #1d1d1d;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --display-weight: 700;
+  --display-transform: uppercase;
+  --display-tracking: 0;
+  --btn-bg: #f1ece6;
+  --btn-ink: #1d1d1d;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.08em;
+  --btn-weight: 700;
+  --card-radius: 4px;
+  --perk-title: #ff4a68; /* #ff3b5c dava 4.35:1 sobre a superfície; este dá 4.63 */
+}
+
+body[data-brand='riachuelo'] {
+  --bg: #ece3d7;
+  --surface: #f6f0e7;
+  --ink: #1f3a33;
+  --ink-soft: #52665f;
+  --line: rgba(31, 58, 51, 0.16);
+  --accent: #1f3a33;
+  --accent-ink: #ece3d7;
+  --font-display: 'Marcellus', Georgia, serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: none;
+  --display-tracking: 0.02em;
+  --btn-radius: 999px;
+  --btn-weight: 600;
+  --card-radius: 24px;
+}
+
+body[data-brand='renner'] {
+  --bg: #efeeec;
+  --surface: #ffffff;
+  --ink: #2a2a2a;
+  --ink-soft: #5c5c5c;
+  --line: rgba(42, 42, 42, 0.12);
+  --accent: #2b2b2b;
+  --accent-ink: #ffffff;
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --display-weight: 600;
+  --display-transform: lowercase;
+  --display-tracking: -0.02em;
+  --btn-radius: 4px;
+  --btn-weight: 600;
+  --card-radius: 6px;
+  --perk-title: #e30613;
+}
+
+body[data-brand='zzmall'] {
+  --bg: #ffffff;
+  --surface: #f2f2f2;
+  --ink: #000000;
+  --ink-soft: #484848;
+  --line: rgba(0, 0, 0, 0.12);
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --font-display: 'Prata', Georgia, serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.04em;
+  --btn-radius: 999px;
+  --btn-weight: 500;
+  --card-radius: 2px;
+  --perk-title: #b2012d;
+}
+
+body[data-brand='ohboy'] {
+  --bg: #f4efe4;
+  --surface: #ebe3d0;
+  --ink: #3f3f40;
+  --ink-soft: #646363;
+  --line: rgba(63, 63, 64, 0.14);
+  --accent: #ffffff;
+  --accent-ink: #3f3f40;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: none;
+  --display-tracking: 0;
+  --btn-bg: #222222;
+  --btn-ink: #ffffff;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.28em;
+  --btn-weight: 500;
+  --card-radius: 0;
+  /* mesmo caso da Maria Filó: accent branco não separa do creme (1.15).
+     O tan amostrado do site dá 4.68 com a tinta da marca no texto e 1.96 de
+     separação contra a página — sem virar mais uma tarja preta como o CTA. */
+  --group-bg: #c9a876;
+  --group-ink: #3f3f40;
+}
+
+body[data-brand='mariafilo'] {
+  --bg: #fbf5ec;
+  --surface: #f6ead6;
+  --ink: #2b282b;
+  --ink-soft: #6e6259;
+  --line: rgba(43, 40, 43, 0.12);
+  --accent: #ffffff;
+  --accent-ink: #2b282b;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lato', system-ui, sans-serif;
+  --display-weight: 300;
+  --display-transform: none;
+  --display-tracking: 0;
+  --btn-bg: #2b282b;
+  --btn-ink: #ffffff;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.3em;
+  --btn-weight: 400;
+  --card-radius: 0;
+  --perk-title: #a0532d;
+  /* o accent desta marca é branco: painel branco em página creme dá 1.08 e
+     simplesmente some. O terracota amostrado do site da loja dá 5.99 com
+     branco no texto e 5.53 de separação contra a página. */
+  --group-bg: #a84416;
+  --group-ink: #ffffff;
+}
+
+body[data-brand='animale'] {
+  --bg: #000000;
+  --surface: #111111;
+  --ink: #ffffff;
+  --ink-soft: #a6a6a6;
+  --line: rgba(255, 255, 255, 0.16);
+  --accent: #e0533d;
+  --accent-ink: #ffffff;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.04em;
+  /* Chapado: com o botão do grupo vazado ao lado, um primário também vazado
+     virava o gêmeo dele — e o vazado é que é a ação secundária. Branco sobre
+     a vitrine preta dá 21 de separação e 21 de tinta preta dentro do botão. */
+  --btn-bg: #ffffff;
+  --btn-ink: #000000;
+  --btn-border: none;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.08em;
+  --btn-weight: 600;
+  --card-radius: 0;
+  --perk-title: #e0533d;
+  /* branco sobre o coral dá 3.84:1 — texto preto sobe para 5.47:1 */
+  --group-ink: #000000;
+}
+
+body[data-brand='fabula'] {
+  --bg: #efe4d2;
+  --surface: #f8f1e6;
+  --ink: #454545;
+  --ink-soft: #6a6470;
+  --line: rgba(141, 125, 182, 0.28);
+  --accent: #5d4a8a;
+  --accent-ink: #efe4d2;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --display-weight: 600;
+  --display-transform: none;
+  --display-tracking: -0.01em;
+  --btn-bg: #efe4d2;
+  --btn-ink: #5d4a8a;
+  --btn-radius: 999px;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.22em;
+  --btn-weight: 600;
+  --card-radius: 28px;
+  --perk-title: #5d4a8a;
+  /* Um único lilás para a marca. O #8d7db6 original dava 2.91:1 com o creme
+     em tudo — herói, botão principal e título de benefício — e nem separava
+     do fundo da página, que também é #efe4d2. Este dá 5.94 com creme,
+     7.47 com branco no painel de grupos e 5.94 de separação da página. */
+  --group-bg: #5d4a8a;
+  --group-ink: #ffffff;
+}
+
+body[data-brand='offpremium'] {
+  --bg: #ffffff;
+  --surface: #f2f2f7;
+  --ink: #000000;
+  --ink-soft: #4d4d4d;
+  --line: rgba(0, 0, 0, 0.14);
+  --accent: #7a1a22;
+  --accent-ink: #ffffff;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --display-weight: 800;
+  --display-transform: uppercase;
+  --display-tracking: -0.01em;
+  --btn-bg: #000000;
+  --btn-ink: #ffffff;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.06em;
+  --btn-weight: 600;
+  --card-radius: 0;
+  --perk-title: #7a1a22;
+}
+
+body[data-brand='cea'] {
+  --bg: #ffffff;
+  --surface: #f4f1ec;
+  --ink: #201e1e;
+  --ink-soft: #616870;
+  --line: rgba(32, 30, 30, 0.12);
+  --accent: #232c6e;
+  --accent-ink: #ffffff;
+  --font-display: 'Urbanist', system-ui, sans-serif;
+  --font-body: 'Urbanist', system-ui, sans-serif;
+  --display-weight: 800;
+  --display-transform: lowercase;
+  --display-tracking: -0.03em;
+  --btn-bg: #201e1e;
+  --btn-ink: #ffffff;
+  --btn-radius: 999px;
+  --btn-weight: 700;
+  --card-radius: 22px;
+  --perk-title: #232c6e;
+}
+
+body[data-brand='dressto'] {
+  --bg: #f7f2ea;
+  --surface: #ffffff;
+  --ink: #1a2548;
+  --ink-soft: #5e5a55;
+  --line: rgba(26, 37, 72, 0.14);
+  --accent: #9e5330;
+  --accent-ink: #ffffff;
+  --font-display: 'Jost', system-ui, sans-serif;
+  --font-body: 'Jost', system-ui, sans-serif;
+  --display-weight: 700;
+  --display-transform: lowercase;
+  --display-tracking: 0.01em;
+  /* era um botão fantasma: a ação principal da página ficava mais fraca que
+     o resto da vitrine. Sólido, 14.98:1, mantendo a pílula e o tracking. */
+  --btn-bg: #1a2548;
+  --btn-ink: #ffffff;
+  --btn-border: 1px solid #1a2548;
+  --btn-radius: 999px;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.16em;
+  --btn-weight: 500;
+  --card-radius: 20px;
+  --perk-title: #9e5330;
+}
+
+/* O hub (/cupons) é a única página que não veste uma loja parceira: é a da
+   própria Fran. Herda a gramática da vitrine da Farm — a referência que a dona
+   pediu — mas a cor de assinatura aqui é o vermelho do site (#d91e36, o mesmo
+   que o favicon já usa), porque o amarelo é da Farm e esta página lista seis
+   lojas. O amarelo sobrevive só na marcação do título, como lembrança de onde
+   a marca começou. Medidos: tinta 13.97 no fundo, secundária 5.98, branco
+   sobre o vermelho 5.01. */
+body[data-brand='hub'] {
+  --bg: #ffffff;
+  --surface: #faf8f3;
+  --ink: #2c2c2c;
+  --ink-soft: #66635e;
+  --line: rgba(44, 44, 44, 0.14);
+  --accent: #d91e36;
+  --accent-ink: #ffffff;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.01em;
+  --btn-bg: #2c2c2c;
+  --btn-ink: #ffffff;
+  --btn-radius: 999px;
+  --btn-weight: 600;
+  --btn-tracking: 0;
+  --card-radius: 18px;
+  --hub-mark: #ecfb00;
+}
+
+/* Placas de marca dos cartões do hub: só o par de cor de cada loja, sem a fonte
+   nem a forma — o cartão é do hub, a cor é da loja.
+   A regra é uma só: a placa usa o par --group-bg/--group-ink da marca, que
+   cai em --accent/--accent-ink quando não há override. (O painel de grupos
+   usava esse par até 2026-09-22; hoje é verde WhatsApp, e o par ficou só para
+   as placas.) Não é coincidência: o painel de grupos resolvia exatamente o
+   mesmo problema da placa — um bloco chapado numa página clara —, então onde o
+   accent já falhava lá (Oh Boy branco no creme, Fábula lilás claro, Animale
+   branco sobre coral) a correção medida já existe e vale aqui.
+   Repetido de propósito em vez de herdado: herdar o bloco inteiro traria a
+   tipografia da marca junto e o hub viraria doze páginas empilhadas.
+   `tests/build-hub.test.mjs` compara os dois lados, então uma cor que mude ali
+   sem mudar aqui quebra o build. Todos os doze pares medidos em >= 4.5:1. */
+
+[data-plate='farm'] {
+  --plate-bg: #ecfb00;
+  --plate-ink: #333333;
+}
+
+[data-plate='dressto'] {
+  --plate-bg: #9e5330;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='live'] {
+  --plate-bg: #ff3b5c;
+  --plate-ink: #1d1d1d;
+}
+
+[data-plate='riachuelo'] {
+  --plate-bg: #1f3a33;
+  --plate-ink: #ece3d7;
+}
+
+[data-plate='cea'] {
+  --plate-bg: #232c6e;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='renner'] {
+  --plate-bg: #2b2b2b;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='animale'] {
+  --plate-bg: #e0533d;
+  --plate-ink: #000000;
+}
+
+[data-plate='fabula'] {
+  --plate-bg: #5d4a8a;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='offpremium'] {
+  --plate-bg: #7a1a22;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='lelis'] {
+  --plate-bg: #000000;
+  --plate-ink: #ffffff;
+}
+
+[data-plate='zzmall'] {
+  --plate-bg: #000000;
+  --plate-ink: #ffffff;
+}
+
+body[data-brand='lelis'] {
+  --bg: #ffffff;
+  --surface: #f5f1ea;
+  --ink: #000000;
+  --ink-soft: #555555;
+  --line: rgba(0, 0, 0, 0.12);
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Lato', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-transform: uppercase;
+  --display-tracking: 0.02em;
+  --btn-radius: 0;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.12em;
+  --btn-weight: 700;
+  --card-radius: 0;
+}

@@ -1,0 +1,101 @@
+{
+  "title": "Escolha o mundo visual das páginas de cupom",
+  "question": "O sorteio indicou Raspadinha Premiada. Mantém, escolhe uma alternativa, ou pede outra rodada?",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Raspadinha Premiada",
+      "kicker": "THE ROLL",
+      "lineage": "raspadinhas promocionais de varejo brasileiro",
+      "thesis": "Cada página é um bilhete premiado que a visitante já ganhou, não um formulário de cupom.",
+      "palette": ["#F5EFE0", "#C0C0C8", "#1A1A1A", "#E8195B"],
+      "materials": ["papel offset com textura de raspadinha", "friso serrilhado de talão"],
+      "viewport": "Bilhete vertical de largura cheia: cabeçalho com a loja, painel raspado revelando o código em números gigantes, canhoto de resgate como botão de ação.",
+      "risk": "Pode soar como jogo de azar se o tom não deixar claro que é desconto real, não sorteio.",
+      "raised": [
+        { "from": "challenger-noturno", "raise": "Holofote suave atrás do bilhete no carregamento, dando peso dramático ao momento da revelação do código." },
+        { "from": "challenger-origami", "raise": "Friso/vinco permanente nas bordas dos cards, mostrando a costura física do bilhete em vez de uma superfície perfeita demais." },
+        { "from": "challenger-manga", "raise": "Linhas de velocidade finas convergindo para o botão de ação, guiando o olhar sem virar quadrinho." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Encarte de Loja",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "encartes promocionais de shopping/varejo de moda",
+      "thesis": "Cada página é a página de ofertas da revista que ela já folheia toda semana.",
+      "palette": ["#FFFFFF", "#D91E36", "#1C1C1C", "#F2C300"],
+      "materials": ["papel couché brilhante", "foto de produto recortada"],
+      "viewport": "Grade editorial com número de desconto gigante em vermelho, foto da peça, selo de cupom no canto.",
+      "risk": "É a escolha mais óbvia da categoria — pode não destacar a Fran como pessoa por trás do código."
+    },
+    {
+      "id": "challenger-carne",
+      "label": "Talão de Carnê",
+      "verdict": "competitive",
+      "lineage": "carnê de crediário de loja de departamento + talonário de passagem aérea vintage",
+      "thesis": "O catálogo de lojas como um talão de cupons: cada perna se destaca, e o que resta sempre aparece.",
+      "palette": ["#1B2A52", "#C41E3A", "#F3EAD8"],
+      "materials": ["papel-carbono", "carimbo de validação"],
+      "case": "Funde bem: estados de válido/usado/expirado dão clareza extra ao produto; perde um pouco em identificação — carnê de crediário é mais familiar no Brasil que talonário aéreo.",
+      "risk": "Pode ficar burocrático demais se o carimbo dominar sobre o convite.",
+      "kept": "Nada desaparece, só é cancelado — carimba como inválido em vez de esconder."
+    },
+    {
+      "id": "challenger-perfil",
+      "label": "Quarto de Perfil",
+      "verdict": "competitive",
+      "lineage": "minihompy/Orkut — perfil pessoal decorável com contador de visitas e recadinhos",
+      "thesis": "A página é o perfil pessoal da Fran, não uma prateleira de cupons anônima.",
+      "palette": ["#FFD6E8", "#8FD6C7", "#3A2E39"],
+      "materials": ["ícones isométricos fofos", "contador de visitas"],
+      "case": "Funde bem na identificação — nostalgia de Orkut é forte no público 25-50 no Brasil; perde em clareza, o formato de 'quarto pra visitar' não empurra pra ação rápida.",
+      "risk": "Pode parecer datado/nostálgico demais em vez de confiável.",
+      "kept": "Contador social discreto (quantas pessoas já usaram hoje) como prova de confiança."
+    },
+    {
+      "id": "challenger-noturno",
+      "label": "Cidade Noturna",
+      "verdict": "declined",
+      "lineage": "skyline sob chuva entre luz azul e neon",
+      "case": "Não conecta com o público de moda; o clima escuro esconderia o cupom em vez de destacá-lo.",
+      "kept": "Luz de destaque tipo holofote no momento da revelação."
+    },
+    {
+      "id": "challenger-origami",
+      "label": "Grou de Origami",
+      "verdict": "declined",
+      "lineage": "dobra de papel washi em 32 passos",
+      "case": "Ritual lento e contemplativo de dobra é o oposto da decisão rápida que a página pede.",
+      "kept": "Vinco/friso visível como assinatura de autenticidade."
+    },
+    {
+      "id": "challenger-manga",
+      "label": "Página de Mangá",
+      "verdict": "declined",
+      "lineage": "página semanal de mangá em screentone",
+      "case": "Estética jovem/pop não fala com mulheres 25-50 buscando uma vendedora de confiança.",
+      "kept": "Linhas de velocidade discretas guiando o olhar até o botão."
+    },
+    {
+      "id": "challenger-camara-escura",
+      "label": "Câmara Escura",
+      "verdict": "declined",
+      "lineage": "revelação fotográfica sob luz âmbar",
+      "case": "Revelação lenta e química contraria a urgência de pegar o cupom agora.",
+      "kept": "Banho de cor único envolvendo toda a cena."
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "label": "O agregador de cupom genérico",
+    "thesis": "Cards arredondados, contador regressivo, selo laranja de desconto, foto de banco de imagens — o que qualquer site de cupom entrega.",
+    "palette": ["#FFFFFF", "#FF6B00", "#222222"],
+    "materials": ["gradiente", "ícone de tag genérico"],
+    "viewport": "Grade de cards de oferta indistintos.",
+    "risk": "Indistinguível de qualquer agregador de cupom — perde exatamente a curadoria pessoal que é o diferencial da Fran."
+  },
+  "steer": true
+}

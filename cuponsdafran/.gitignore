@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.superpowers/
+.astro/
+_scratch/
+
+
+.vercel
+
+# Impeccable design-pass evidence (screenshots, comps) — regenerated per session,
+# not meant to live in git history. The durable record is .impeccable/surfaces/
+# and .impeccable/config.json, which stay tracked.
+.impeccable/review/
+.impeccable/mocks/

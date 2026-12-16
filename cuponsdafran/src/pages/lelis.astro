@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LelisHero from '../components/brands/LelisHero.astro';
+import GroupsList from '../components/GroupsList.astro';
+import { lelis } from '../data/pages.mjs';
+---
+<Layout slug="lelis" page={lelis} brand="lelis">
+  <LelisHero page={lelis} />
+
+  <div class="strip">
+    <p class="strip__tagline">{lelis.tagline}</p>
+  </div>
+
+  <GroupsList groups={lelis.groups} />
+</Layout>

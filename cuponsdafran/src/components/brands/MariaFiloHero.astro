@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import Logo from '../Logo.astro';
+import photo from '../../assets/brands/mariafilo.jpg';
+import logo from '../../assets/logos/mariafilo.svg?raw';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="art" aria-hidden="true">
+    <Image src={photo} alt="" widths={[560, 1100]} sizes="(max-width: 56rem) 100vw, 48vw" loading="eager" />
+  </div>
+
+  <div class="content" data-reveal>
+    <Logo svg={logo} label="Maria Filó" recolor class="brand-logo" />
+    <h1>
+      <span class="h1-main">Código</span>
+      <span class="h1-rule" aria-hidden="true"></span>
+      <span class="h1-sub">da Fran</span>
+    </h1>
+    <p class="intro">{page.intro}</p>
+    <CodeBox code={page.code} />
+    <CtaRow page={page} />
+    <Signed />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    min-height: min(92vh, 820px);
+    color: #ffffff;
+    /* A rampa dourada original não sustentava texto branco em ponto nenhum:
+       #f4d58b dava 1.42 e #e9a760 2.07, e o herói inteiro (h1, intro, rótulo,
+       código e assinatura) reprovava entre 1.82 e 3.32. Esta rampa parte do
+       terracota da própria marca — o ponto mais claro, #b55a30, já dá 4.70 com
+       branco, e o resto sobe até 13.23. */
+    background: linear-gradient(112deg, #b55a30 0%, #a84416 26%, #8f3d20 58%, #4e2416 100%);
+  }
+
+  /* O dourado não sumiu: virou a luz que cai sobre a foto, que é de onde ele
+     fazia sentido. Fora da arte ele só clareava o fundo do texto. */
+  .art {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(58% 62% at 32% 22%, rgba(255, 247, 214, 0.9), transparent 74%);
+  }
+
+  .art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 40% 15%;
+    mask-image: linear-gradient(to right, #000 62%, transparent 100%);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.35rem;
+    padding: 4rem clamp(1.5rem, 5vw, 5rem);
+    text-align: center;
+    --code-bg: rgba(255, 255, 255, 0.12);
+    --code-ink: #ffffff;
+    --code-border: 1px solid rgba(255, 255, 255, 0.6);
+    --code-radius: 0;
+    --code-tracking: 0.26em;
+    --code-weight: 400;
+    --copy-bg: #ffffff;
+    --copy-ink: #2b282b;
+    --copy-border: none;
+    --copy-radius: 0;
+    --copy-tracking: 0.24em;
+    /* o hero é um gradiente terracota: nenhum verde chapado separa das quatro
+       paradas. Mantém o botão branco e marca o sucesso na tinta (6.06:1). */
+    --copied-bg: #ffffff;
+    --copied-ink: #14713f;
+    --btn-bg: #ffffff;
+    --btn-ink: #2b282b;
+  }
+
+  .content :global(.brand-logo) {
+    width: 8.5rem;
+    color: #ffffff;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+    font-weight: 300;
+    text-shadow: 0 1px 24px rgba(120, 50, 20, 0.25);
+  }
+
+  .h1-main {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(3rem, 6vw, 4.8rem);
+    line-height: 1;
+  }
+
+  .h1-rule {
+    width: 1px;
+    height: 3.5rem;
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .h1-sub {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    letter-spacing: 0.02em;
+  }
+
+  .intro {
+    margin: 0;
+    max-width: 34ch;
+    font-weight: 300;
+    font-size: 1.15rem;
+    line-height: 1.55;
+  }
+
+  .cta {
+    font-size: 0.76rem;
+    padding: 1.1rem 2.4rem;
+  }
+
+  .content :global(.signed) {
+    color: #ffffff;
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .art {
+      height: 16rem;
+    }
+
+    .art :global(img) {
+      mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    }
+
+    .content {
+      gap: 1rem;
+      padding: 1rem 1.5rem 2rem;
+      --code-size: 2.1rem;
+    }
+
+    h1 {
+      gap: 0.9rem;
+      font-size: 2.1rem;
+    }
+  }
+</style>

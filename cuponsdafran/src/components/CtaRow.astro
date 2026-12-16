@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+
+const { page } = Astro.props;
+
+// Os grupos vêm todos de `groups` (offerGroups em pages.mjs). Onde há dois não
+// dá para eleger um sem inventar regra de negócio — o botão manda para o
+// painel lá embaixo, que é onde a escolha existe.
+const groups = page.groups ?? [];
+const unico = groups.length === 1 ? groups[0] : null;
+
+const href = unico ? unico.url : '#grupos';
+const label = unico ? unico.label : 'Entrar nos grupos de ofertas';
+
+// Mesmo critério do GroupsList: o glifo do WhatsApp só aparece quando o destino
+// é mesmo WhatsApp — parte dos links é agregador (Linktree). A âncora para o
+// painel conta quando todos os grupos de lá são WhatsApp.
+const waUrl = (url) => /chat\.whatsapp\.com|wa\.link|wa\.me/.test(url);
+const isWhatsapp = unico ? waUrl(href) : groups.length > 0 && groups.every((group) => waUrl(group.url));
+---
+<div class="cta-row">
+  <a class="cta" href={page.storeUrl}>{page.ctaLabel} <Icon name="arrow" /></a>
+  <a class="cta cta--groups" href={href}>
+    {isWhatsapp && <Icon name="whatsapp" size={20} />}
+    {label}
+  </a>
+</div>

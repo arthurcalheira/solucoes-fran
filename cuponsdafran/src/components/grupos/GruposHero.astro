@@ -1,0 +1,312 @@
+---
+// A landing inteira dos grupos: um cartão só, que cabe na tela sem rolar
+// (medido em 360x640, 390x664 e 390x844). Inspirada na página que a dona
+// mandou (frannocloset.grupoviip.com): selo, rosto no círculo, título curto,
+// prova e um botão grande que chama o olho.
+//
+// Quem chega clicou num anúncio e não conhece a Fran: rosto e @ primeiro,
+// depois o que chega, a prova e o botão. A linha de baixo diz quem é ela e
+// como ela ganha — o conteúdo próprio que tira a página de "bridge page".
+//
+// O grupo de achadinhos (2026-09-26) usa o mesmo cartão: marketplaces em
+// pílulas neutras no lugar das placas das lojas, e sem a caixa de prova, porque
+// a dona não confirmou um número para ele.
+import { Image } from 'astro:assets';
+import avatar from '../../assets/fran/avatar.jpg';
+import GroupButton from './GroupButton.astro';
+import Icon from '../Icon.astro';
+import { badge } from '../../data/grupos.mjs';
+
+const { page } = Astro.props;
+const [grupo] = page.grupos;
+const { stores, marketplaces, proof, trust } = grupo;
+const sep = (i, list) => (i === 0 ? '' : i === list.length - 1 ? ' e ' : ', ');
+---
+<main class="gpage">
+  <div class="gcard">
+    <p class="gcard__badge"><span aria-hidden="true">🔥</span> {badge}</p>
+
+    <div class="gcard__avatar">
+      <Image src={avatar} alt="Fran Calheira" width={320} height={320} loading="eager" fetchpriority="high" />
+    </div>
+
+    <p class="gcard__who"><strong>@fran.calheira</strong> · mais de 160 mil seguidores</p>
+
+    <h1>{page.heading}</h1>
+
+    {marketplaces.length ? (
+      <p class="gcard__pitch">
+        <mark>Achadinhos</mark> e produtos variados de{' '}
+        {marketplaces.map((name, i) => [sep(i, marketplaces), <span class="gcard__chip gcard__chip--plain">{name}</span>])}, num grupo só.
+      </p>
+    ) : (
+      <p class="gcard__pitch">
+        <mark>Cupom</mark>, <mark>promoção relâmpago</mark> e as melhores ofertas de{' '}
+        {stores.map((store, i) => [sep(i, stores), <span class="gcard__chip" data-plate={store.plate}>{store.name}</span>])}, escolhidas pela Fran.
+      </p>
+    )}
+
+    {proof && (
+      <p class="gcard__members">
+        <span>{proof}</span>
+        <strong>nos grupos</strong>
+      </p>
+    )}
+
+    <ul class="gcard__buttons">
+      {page.grupos.map((group) => (
+        <li>
+          <GroupButton group={group} />
+        </li>
+      ))}
+    </ul>
+
+    <p class="gcard__trust">
+      {trust.map((item) => (
+        <span>
+          <Icon name="check" size={13} />
+          {item}
+        </span>
+      ))}
+    </p>
+
+    {/* Achadinhos sem a frase da comissão: a dona pediu para tirar (2026-09-26). */}
+    <p class="gcard__note">
+      {marketplaces.length
+        ? 'Fran Calheira cria conteúdo de moda há mais de 6 anos.'
+        : 'Fran Calheira cria conteúdo de moda há mais de 6 anos e recebe comissão das lojas, sem custo a mais para você.'}
+    </p>
+  </div>
+</main>
+
+<style is:global>
+  /* A página inteira é do verde-escuro, não só o bloco do cartão: o Safari do
+     iPhone pinta atrás da barra de status e da barra de baixo com o fundo de
+     html/body, que no hub é branco — eram as duas faixas brancas. :has() só pega
+     as páginas que têm o cartão; o theme-color vem do Layout. */
+  html:has(.gpage),
+  html:has(.gpage) body {
+    background: var(--wa-deep);
+  }
+</style>
+
+<style>
+  /* O campo é o verde-escuro dos grupos; o cartão branco salta dele e o botão
+     verde salta do cartão. Uma tela: altura mínima do viewport dinâmico, para a
+     barra do navegador do celular não empurrar o botão para fora. */
+  .gpage {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1rem;
+    background: var(--wa-deep);
+  }
+
+  .gcard {
+    --gap: clamp(0.45rem, 1.6dvh, 0.9rem);
+    width: 100%;
+    max-width: 25rem;
+    padding: clamp(1rem, 2.6dvh, 1.5rem) clamp(1rem, 5vw, 1.5rem);
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 28px;
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+
+  .gcard > * {
+    margin-block: 0;
+  }
+
+  .gcard > * + * {
+    margin-top: var(--gap);
+  }
+
+  /* #0b141a no verde a 22% sobre branco (#cff5dd): 15.73:1 */
+  .gcard__badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    background: color-mix(in srgb, var(--wa) 22%, #ffffff);
+    color: var(--wa-ink);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Rosto no círculo com o anel tracejado no verde do app, parado: o que se
+     mexe na página é só o botão. */
+  .gcard__avatar {
+    --size: clamp(4.5rem, 14dvh, 8.5rem);
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    margin-inline: auto;
+  }
+
+  .gcard__avatar::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 2px dashed var(--wa);
+    border-radius: 50%;
+  }
+
+  .gcard__avatar :global(img) {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+
+  /* ink-soft no branco: 5.98:1 */
+  .gcard__who {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  .gcard__who strong {
+    color: var(--ink);
+  }
+
+  /* Título no verde-escuro do campo (13.43:1 no branco). */
+  h1 {
+    color: var(--wa-deep);
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(1.6rem, 3.9dvh, 2.15rem);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  .gcard__pitch {
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* marca-texto no verde do app, clarinho: grafite por cima dá 15.73:1 */
+  .gcard__pitch mark {
+    padding: 0.05rem 0.2rem;
+    background: color-mix(in srgb, var(--wa) 22%, #ffffff);
+    color: var(--wa-ink);
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  /* placas das lojas, os mesmos pares do hub (todos >= 4.5:1) */
+  .gcard__chip {
+    display: inline-block;
+    padding: 0 0.45rem;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* marketplace não é parceira: sem placa de cor, grafite no cinza da
+     superfície com o fio da borda */
+  .gcard__chip--plain {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .gcard__members {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    font-weight: 800;
+  }
+
+  .gcard__members span {
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  /* pílula no verde de cabeçalho do app: branco nela, 4.89:1 */
+  .gcard__members strong {
+    flex: 0 0 auto;
+    padding: 0.25rem 0.7rem;
+    background: var(--wa-edge);
+    color: #ffffff;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .gcard__buttons {
+    display: grid;
+    gap: 0.8rem;
+    padding: 0.2rem 0 0.3rem;
+    list-style: none;
+  }
+
+  .gcard__trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .gcard__trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* check no verde de cabeçalho (4.89:1 no branco; ícone só precisa de 3:1) */
+  .gcard__trust :global(.icon) {
+    color: var(--wa-edge);
+  }
+
+  .gcard__note {
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+
+  /* Tela baixa (navegador do Instagram, celular pequeno): o pitch e a nota
+     encolhem para o botão continuar dentro. */
+  @media (max-height: 680px) {
+    .gcard {
+      --gap: 0.4rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    .gcard__pitch {
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .gcard__members {
+      padding: 0.5rem 0.8rem;
+    }
+
+    .gcard__note {
+      font-size: 0.66rem;
+    }
+  }
+</style>

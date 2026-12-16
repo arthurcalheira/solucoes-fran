@@ -1,0 +1,320 @@
+---
+// Um cartão de loja do hub: placa da marca + oferta, e o toque inteiro leva
+// para a página da loja (é lá que mora o botão de copiar e o GTM).
+//
+// Algumas marcas só existem em bitmap ou não têm arquivo de logo nenhum. Em
+// vez de deixar a placa vazia, quem não tem logo recebe o nome composto na
+// serifada do próprio hub: é assinatura de vitrine, não uma imitação do
+// logotipo da loja.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import farmLogo from '../../assets/logos/farm.png';
+import rennerLogo from '../../assets/logos/renner.png';
+import dresstoLogo from '../../assets/logos/dressto.svg?raw';
+import liveLogo from '../../assets/logos/live.svg?raw';
+import riachueloLogo from '../../assets/logos/riachuelo.svg?raw';
+import ceaLogo from '../../assets/logos/cea.svg?raw';
+import animaleLogo from '../../assets/logos/animale.svg?raw';
+import fabulaLogo from '../../assets/logos/fabula.svg?raw';
+import zzmallLogo from '../../assets/logos/zzmall.svg?raw';
+
+// `mark` é a tinta da placa: o filtro vira o bitmap em silhueta escura ou clara.
+const raster = {
+  farm: { src: farmLogo, mark: 'dark' },
+  renner: { src: rennerLogo, mark: 'light' },
+};
+const vector = {
+  dressto: dresstoLogo,
+  live: liveLogo,
+  riachuelo: riachueloLogo,
+  cea: ceaLogo,
+  animale: animaleLogo,
+  fabula: fabulaLogo,
+  zzmall: zzmallLogo,
+};
+
+// O SVG da C&A é 24x24 e o glifo ocupa só y 3.87–19.9 (x 1.39–22.61), com 56x56
+// fixos nos atributos: dentro da caixa de 2rem da placa ele transbordava para
+// baixo e a marca ficava 12px abaixo do meio. O viewBox recortado no glifo (com
+// meia unidade de respiro) faz o encaixe centralizar a marca, e não o vazio
+// em volta dela.
+const tight = { cea: '0.89 3.37 22.22 17.03' };
+const svgOf = (brand) =>
+  tight[brand]
+    ? vector[brand]
+        .replace(/viewBox="[^"]*"/, `viewBox="${tight[brand]}"`)
+        .replace(/\swidth="[^"]*"\sheight="[^"]*"/, '')
+    : vector[brand];
+
+const { card, compact = false } = Astro.props;
+---
+<a class:list={['card', compact && 'card--compact']} href={card.href} data-plate={card.brand}>
+  <span class="card__plate">
+    <span class="card__mark">
+      {vector[card.brand] ? (
+        <Logo svg={svgOf(card.brand)} label={card.store} recolor />
+      ) : raster[card.brand] ? (
+        <Image
+          src={raster[card.brand].src}
+          alt={card.store}
+          class="card__raster"
+          data-mark={raster[card.brand].mark}
+          widths={[180, 360]}
+          sizes="110px"
+        />
+      ) : (
+        <span class="card__word">{card.store}</span>
+      )}
+    </span>
+  </span>
+
+  <span class="card__body">
+    <span class="card__store">{card.store}</span>
+    <span class="card__benefit">
+      {card.highlight.replace(/R\$ /g, 'R$\u00a0').replace(/frete grátis/g, 'frete\u00a0grátis')}
+    </span>
+    <span class="card__code">
+      {card.code ? `${card.codeWord} ${card.code}` : 'sem cupom — é pelo meu link'}
+    </span>
+    <span class="card__pick">para você</span>
+  </span>
+
+  <span class="card__arrow"><Icon name="arrow" size={20} /></span>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    /* 5rem, e não 6: a coluna de texto ficava com ~166px e "10% OFF a partir de
+       R$ 399" precisa de ~185px, então a oferta — a única coisa que o cartão
+       existe para dizer — quebrava com órfã */
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: stretch;
+    min-height: 5.75rem;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+
+  .card:active {
+    transform: scale(0.99);
+  }
+
+  .card__plate {
+    display: grid;
+    place-items: center;
+    padding: 0.75rem 0.6rem;
+    background: var(--plate-bg);
+    color: var(--plate-ink);
+    /* o amarelo da Farm separa só 1.08:1 do cartão claro: sem esta linha a
+       placa dela não tem borda interna nenhuma */
+    border-right: 1px solid color-mix(in srgb, var(--plate-ink) 22%, transparent);
+  }
+
+  /* A caixa é fixa e a trilha do grid também (minmax(0, 1fr)): sem isso a
+     trilha crescia até o tamanho intrínseco do SVG e o logo, ao transbordar,
+     descia em vez de ficar no meio. */
+  .card__mark {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    width: 3.6rem;
+    height: 2rem;
+  }
+
+  /* O <span> do Logo preenche a caixa e o SVG preenche o <span>: o viewBox se
+     ajusta por dentro (meet, centrado) e nenhum logo passa da caixa. */
+  .card__mark :global(.logo) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .card__mark :global(.logo svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* os logos têm proporções muito diferentes (de 1:1 a 6.8:1): a caixa é fixa
+     e cada marca se encaixa nela pelo lado que primeiro encosta */
+  .card__mark :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .card__raster[data-mark='dark'] {
+    filter: brightness(0);
+  }
+
+  .card__raster[data-mark='light'] {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Off Premium e Le Lis não têm arquivo de logo: o nome na serifada do hub */
+  .card__word {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  .card__body {
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.9rem 0.35rem 0.9rem 0.85rem;
+  }
+
+  .card__store {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .card__benefit {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* 5.63:1 sobre a superfície do cartão */
+  .card__code {
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .card__arrow {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    margin: 0 0.85rem 0 0.25rem;
+    transition: transform 180ms var(--ease-out);
+  }
+
+  /* Recomendado pelo assistente. O anel vive num pseudo-elemento porque a placa
+     colorida é filha e pintaria por cima de uma sombra interna do cartão; e vem
+     com etiqueta junto, porque estado sinalizado só por cor não serve para quem
+     não distingue o vermelho. */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  :global(.shelf__item[data-match='hit']) .card::after {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .card__pick {
+    display: none;
+    justify-self: start;
+    margin-top: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  :global(.shelf__item[data-match='hit']) .card__pick {
+    display: block;
+  }
+
+  /* A segunda prateleira é secundária por desenho: mesma gramática, menos peso
+     (placa e título menores). A linha do código fica igual à de cima — a dona
+     pediu o código nas duas prateleiras. */
+  .card--compact {
+    min-height: 4.5rem;
+  }
+
+  .card--compact .card__store {
+    font-size: 1.15rem;
+  }
+
+  .card--compact .card__benefit {
+    font-size: 0.78rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(44, 44, 44, 0.12);
+    }
+
+    .card:hover .card__arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card__arrow {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .card {
+      grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+      min-height: 6.5rem;
+    }
+
+    .card__mark {
+      width: 6rem;
+      height: 2.6rem;
+    }
+
+    .card__word {
+      font-size: 1.3rem;
+    }
+
+    .card__store {
+      font-size: 1.7rem;
+    }
+
+    .card__benefit {
+      font-size: 0.92rem;
+    }
+
+    .card--compact {
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+      min-height: 5rem;
+    }
+
+    .card--compact .card__mark {
+      width: 4.5rem;
+      height: 2.2rem;
+    }
+
+    .card--compact .card__store {
+      font-size: 1.3rem;
+    }
+
+    .card--compact .card__word {
+      font-size: 1rem;
+    }
+  }
+</style>

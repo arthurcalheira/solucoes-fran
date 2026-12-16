@@ -1,0 +1,25 @@
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const scope = button.closest('[data-copy-scope]');
+    const label = button.querySelector('[data-copy-text]');
+    const status = scope?.querySelector('[data-copy-status]');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+      } catch {
+        return;
+      }
+      if (label) label.textContent = 'Copiado!';
+      if (status) status.textContent = 'Código copiado';
+      button.dataset.copied = 'true';
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (label) label.textContent = 'Copiar';
+        if (status) status.textContent = '';
+        delete button.dataset.copied;
+      }, 2000);
+    });
+  }
+</script>

@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DressToHero from '../components/brands/DressToHero.astro';
+import GroupsList from '../components/GroupsList.astro';
+import Icon from '../components/Icon.astro';
+import { dressto } from '../data/pages.mjs';
+---
+<Layout slug="dressto" page={dressto} brand="dressto">
+  <DressToHero page={dressto} />
+
+  <section class="section">
+    <h2 class="section__title">Promoção do momento</h2>
+    <div class="promo">
+      <p class="promo__title">{dressto.currentPromo.title}</p>
+      <p class="promo__desc">{dressto.currentPromo.description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section__title">Descontos especiais</h2>
+    <ul class="perks">
+      {dressto.specialDiscounts.map((item) => (
+        <li class="perks__item">
+          <span class="perks__title">{item.title}</span>
+          <p class="perks__desc">{item.description}</p>
+        </li>
+      ))}
+      <li class="perks__item">
+        <span class="perks__title">Cashback</span>
+        <p class="perks__desc">
+          {dressto.cashback.title}. {dressto.cashback.description}
+        </p>
+        <a class="perks__link" href={dressto.cashback.rulesUrl}>
+          Ver todas as regras <Icon name="external" size={13} />
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <GroupsList groups={dressto.groups} heading="Entre nos grupos VIP" />
+</Layout>
+
+<style>
+  .promo {
+    padding: 1.75rem;
+    background: #fff4c8;
+    border-radius: var(--card-radius);
+  }
+
+  .promo__title {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    line-height: 1;
+    color: #1a2548;
+  }
+
+  .promo__desc {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+</style>

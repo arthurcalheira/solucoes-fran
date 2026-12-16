@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import Logo from '../Logo.astro';
+import fran from '../../assets/fran/verde-telefone.jpg';
+import loja from '../../assets/brands/riachuelo-loja.jpg';
+import logo from '../../assets/logos/riachuelo.svg?raw';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="panel">
+    <div class="content" data-reveal>
+      <Logo svg={logo} label="Riachuelo" class="brand-logo" />
+      <p class="eyebrow">{page.eyebrow}</p>
+      <h1>Moda brasileira <em>com o cupom da Fran</em></h1>
+      <CodeBox code={page.code} benefit={page.highlight} label={page.codeLabel} />
+      <CtaRow page={page} />
+      <Signed />
+    </div>
+
+    <div class="art" aria-hidden="true">
+      <div class="arch">
+        <Image src={fran} alt="" widths={[400, 640]} sizes="(max-width: 56rem) 80vw, 24rem" loading="eager" />
+      </div>
+      <div class="store">
+        <Image src={loja} alt="" widths={[430, 860]} sizes="(max-width: 56rem) 55vw, 18rem" />
+      </div>
+    </div>
+
+    <div class="weave" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 1.25rem;
+    background: #ece3d7;
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 3rem;
+    max-width: 78rem;
+    min-height: min(86vh, 760px);
+    margin: 0 auto;
+    padding: 4rem clamp(1.5rem, 5vw, 5rem) 5rem;
+    background: #1f3a33;
+    color: #ece3d7;
+    border-radius: 32px;
+    overflow: hidden;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.3rem;
+    --code-bg: rgba(236, 227, 215, 0.07);
+    --code-border: 1px solid rgba(236, 227, 215, 0.35);
+    --code-radius: 20px;
+    --code-ink: #ece3d7;
+    --copy-bg: #ece3d7;
+    --copy-ink: #1f3a33;
+    --copy-border: none;
+    --copy-radius: 999px;
+    /* par claro: o --code-bg de alfa 0.07 sobre o verde do hero compõe #2d453e.
+       A vitrine é escura apesar da cor clara do token; com o verde padrão o
+       botão copiado caía para 1.70 contra ela. */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
+    --btn-bg: #ece3d7;
+    --btn-ink: #1f3a33;
+  }
+
+  .content :global(.brand-logo) {
+    width: 14rem;
+  }
+
+  .eyebrow {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #d7d0bb;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.6vw, 3.7rem);
+    line-height: 1.02;
+  }
+
+  h1 em {
+    display: block;
+    font-style: normal;
+    color: #d7d0bb;
+  }
+
+  .art {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 25rem);
+    padding-bottom: 3rem;
+  }
+
+  .arch {
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    border-radius: 999px 999px 28px 28px;
+  }
+
+  .arch :global(img),
+  .store :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .store {
+    position: absolute;
+    left: -3.5rem;
+    bottom: 0;
+    width: 62%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 6px solid #ece3d7;
+    border-radius: 18px;
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Trançado artesanal da loja-conceito */
+  .weave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    background:
+      repeating-linear-gradient(45deg, rgba(236, 227, 215, 0.3) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(236, 227, 215, 0.3) 0 2px, transparent 2px 9px);
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      padding: 0.75rem;
+    }
+
+    .panel {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      padding: 2rem 1.5rem 2.5rem;
+      border-radius: 24px;
+    }
+
+    .content {
+      gap: 1rem;
+      --code-size: 2.1rem;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+    }
+
+    /* o arco encolhe para caber junto com o código na primeira tela */
+    .art {
+      order: -1;
+      justify-self: center;
+      width: min(48%, 10.5rem);
+    }
+
+    .store {
+      left: -1.5rem;
+    }
+  }
+</style>

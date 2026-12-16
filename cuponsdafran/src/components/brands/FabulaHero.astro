@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import CtaRow from '../CtaRow.astro';
+import CodeBox from '../CodeBox.astro';
+import Signed from '../Signed.astro';
+import Logo from '../Logo.astro';
+import photo from '../../assets/brands/fabula.jpg';
+import logo from '../../assets/logos/fabula.svg?raw';
+
+const { page } = Astro.props;
+---
+<section class="hero">
+  <div class="art" aria-hidden="true">
+    <Image src={photo} alt="" widths={[620, 1240]} sizes="(max-width: 56rem) 100vw, 55vw" loading="eager" />
+  </div>
+
+  <div class="content" data-reveal>
+    <span class="logo-wrap"><Logo svg={logo} label="Fábula" class="brand-logo" /></span>
+    <p class="eyebrow">{page.eyebrow}</p>
+    <h1>desconto<br />de fábula</h1>
+    <p class="intro">{page.intro}</p>
+
+    <CodeBox code={page.code} benefit={page.highlight} />
+
+    <CtaRow page={page} />
+    <Signed />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    min-height: min(92vh, 820px);
+    background: #5d4a8a;
+    color: #efe4d2;
+  }
+
+  .art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 20%;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding: 4rem clamp(1.5rem, 4vw, 4rem);
+    --code-bg: transparent;
+    --code-ink: #efe4d2;
+    --code-border: 2px solid rgba(239, 228, 210, 0.6);
+    --code-size: clamp(1.8rem, 3.4vw, 2.3rem);
+    --code-tracking: 0.12em;
+    --copy-bg: transparent;
+    --copy-ink: #efe4d2;
+    --copy-border: 1.5px solid #efe4d2;
+    --copy-tracking: 0.2em;
+    /* par claro: o hero é roxo chapado, o verde escuro padrão não separaria */
+    --copied-bg: #a7f3c6;
+    --copied-ink: #0b3d22;
+  }
+
+  .logo-wrap {
+    padding: 0.7rem 1.2rem;
+    background: #efe4d2;
+    border-radius: 999px;
+  }
+
+  .logo-wrap :global(.brand-logo) {
+    width: 9rem;
+  }
+
+  .eyebrow {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(3.2rem, 6.4vw, 5.4rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+
+  .intro {
+    margin: 0;
+    max-width: 30ch;
+    font-size: 1.05rem;
+  }
+
+  .content :global(.signed) {
+    color: #efe4d2;
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .art {
+      height: 12.5rem;
+    }
+
+    .content {
+      gap: 1rem;
+      padding: 2rem 1.5rem 2rem;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+    }
+  }
+</style>
