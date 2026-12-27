@@ -8,14 +8,18 @@ import { lerEmGrupos, type NaoLido } from '@/lib/envio'
 import { PRINTS_POR_REQUISICAO } from '@/lib/limites'
 import { mesPorExtenso } from '@/lib/mes'
 import {
+  carregarFechamentoAction,
   gravar,
   lerGrupoDePrints,
   montarConferencia,
+  sincronizarCadastrosAction,
   type Conferencia,
   type LinhaConferencia,
   type LinhaLida,
+  type RespostaSincronizacao,
 } from './acoes'
 import { sair } from './entrar/acoes'
+import type { FechamentoMes } from '@/lib/fechamento'
 import type { ResultadoLinha } from '@/lib/gravacao'
 import {
   IconeAtencao,
@@ -27,13 +31,15 @@ import {
 } from './icones'
 
 /**
- * A tela inteira, em três passos: mandar os prints, conferir, gravar.
+ * A tela inteira, em três passos: mandar os prints, conferir, gravar — mais a visão
+ * de fechamento mensal e sincronização manual de cadastros.
  *
  * Tudo num componente só e o estado na memória da página, de propósito: a
  * funcionária não navega, não perde o que já conferiu, e não precisa entender
  * nada além de "manda, confere, grava".
  */
 
+type Modo = 'lancar' | 'fechamento'
 type Passo = 'enviar' | 'lendo' | 'parciais' | 'montando' | 'conferir' | 'gravando' | 'pronto'
 
 const PASSOS: { id: Passo[]; rotulo: string }[] = [
@@ -50,6 +56,7 @@ export default function Comissoes({
   /** Calculado no servidor, no fuso do Brasil: o mês que acabou. */
   mesInicial: string
 }) {
+  const [modo, setModo] = useState<Modo>('lancar')
   const [passo, setPasso] = useState<Passo>('enviar')
   const [mes, setMes] = useState(mesInicial)
   const [arquivos, setArquivos] = useState<File[]>([])
@@ -62,6 +69,8 @@ export default function Comissoes({
   const [resultados, setResultados] = useState<ResultadoLinha[]>([])
   const [erroGeral, setErroGeral] = useState('')
   const [ampliado, setAmpliado] = useState<{ url: string; nome: string } | null>(null)
+  const [sincronizando, setSincronizando] = useState(false)
+  const [syncMsg, setSyncMsg] = useState<RespostaSincronizacao | null>(null)
 
   // Miniatura do print sem ir ao servidor: o arquivo ainda está aqui no navegador.
   const miniaturas = useMemo(() => {
@@ -185,16 +194,51 @@ export default function Comissoes({
     }
   }
 
+  async function buscarCadastrosNovos() {
+    if (sincronizando) return
+    setSincronizando(true)
+    setSyncMsg(null)
+    try {
+      setSyncMsg(await sincronizarCadastrosAction())
+    } catch (erro) {
+      setSyncMsg({ ok: false, erro: (erro as Error).message })
+    } finally {
+      setSincronizando(false)
+    }
+  }
+
   const marcadas = conferencia?.linhas.filter((l) => l.aprovar) ?? []
 
   return (
     <div className="min-h-full">
       <header className="border-b border-areia-300 bg-areia-100">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-4 gap-y-1 px-6 py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-4 gap-y-2 px-6 py-5">
           <h1 className="text-xl font-semibold tracking-tight text-areia-900">
             Comissões das vendedoras
           </h1>
           <p className="text-sm text-areia-700">{mesPorExtenso(mes)}</p>
+          <nav aria-label="Telas" className="flex items-center gap-1 rounded-[--raio] border border-areia-300 bg-papel p-1 text-sm">
+            <button
+              type="button"
+              onClick={() => setModo('lancar')}
+              aria-current={modo === 'lancar' ? 'page' : undefined}
+              className={`rounded px-3 py-1 font-medium transition-colors ${
+                modo === 'lancar' ? 'bg-acento text-white' : 'text-areia-700 hover:text-areia-900'
+              }`}
+            >
+              Lançar prints
+            </button>
+            <button
+              type="button"
+              onClick={() => setModo('fechamento')}
+              aria-current={modo === 'fechamento' ? 'page' : undefined}
+              className={`rounded px-3 py-1 font-medium transition-colors ${
+                modo === 'fechamento' ? 'bg-acento text-white' : 'text-areia-700 hover:text-areia-900'
+              }`}
+            >
+              Fechamento do mês
+            </button>
+          </nav>
           <form action={sair} className="ml-auto flex items-baseline gap-3 text-sm">
             <span className="text-areia-700">{quemEstaUsando}</span>
             <button
@@ -208,74 +252,83 @@ export default function Comissoes({
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-6 py-8">
-        <Trilha passo={passo} />
+        {modo === 'fechamento' ? (
+          <TelaFechamento mes={mes} aoMudarMes={setMes} />
+        ) : (
+          <>
+            <Trilha passo={passo} />
 
-        {erroGeral && (
-          <p
-            role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-[--raio] border border-atencao-borda bg-atencao-fundo px-4 py-3 text-atencao"
-          >
-            <IconeAtencao className="mt-0.5 size-5 shrink-0" />
-            <span>{erroGeral}</span>
-          </p>
+            {erroGeral && (
+              <p
+                role="alert"
+                className="mt-6 flex items-start gap-2.5 rounded-[--raio] border border-atencao-borda bg-atencao-fundo px-4 py-3 text-atencao"
+              >
+                <IconeAtencao className="mt-0.5 size-5 shrink-0" />
+                <span>{erroGeral}</span>
+              </p>
+            )}
+
+            {(passo === 'enviar' || passo === 'lendo') && (
+              <PassoEnviar
+                mes={mes}
+                aoMudarMes={setMes}
+                arquivos={arquivos}
+                aoEscolher={setArquivos}
+                lendo={passo === 'lendo'}
+                progresso={progresso}
+                aoEnviar={enviar}
+                sincronizando={sincronizando}
+                syncMsg={syncMsg}
+                aoSincronizar={buscarCadastrosNovos}
+              />
+            )}
+
+            {passo === 'parciais' && (
+              <PassoParciais
+                naoLidos={naoLidos}
+                lidos={arquivos.length - naoLidos.length}
+                total={arquivos.length}
+                linhasLidas={lidas.length}
+                cotaAcabou={cotaAcabou}
+                aoTentarDeNovo={tentarDeNovo}
+                aoSeguir={seguirSemOsQueFaltam}
+              />
+            )}
+
+            {passo === 'montando' && (
+              <section className="mt-8 max-w-2xl rounded-[--raio] border border-areia-300 bg-papel p-5 shadow-[--sombra]">
+                <p className="flex items-center gap-2.5 font-medium text-areia-900">
+                  <IconeGirando className="size-5 text-areia-700" />
+                  Conferindo com o cadastro das vendedoras…
+                </p>
+              </section>
+            )}
+
+            {conferencia && (passo === 'conferir' || passo === 'gravando') && (
+              <PassoConferir
+                conferencia={conferencia}
+                marcadas={marcadas.length}
+                gravando={passo === 'gravando'}
+                miniaturas={miniaturas}
+                aoMudarLinha={mudarLinha}
+                aoAmpliar={setAmpliado}
+                aoGravar={confirmarGravacao}
+                aoVoltar={() => setPasso('enviar')}
+                aoTrocarMes={trocarMes}
+              />
+            )}
+
+            {passo === 'pronto' && (
+              <PassoPronto
+                resultados={resultados}
+                mes={mes}
+                aoRecomecar={() => window.location.reload()}
+              />
+            )}
+
+            {problemas.length > 0 && passo !== 'pronto' && <Avisos problemas={problemas} />}
+          </>
         )}
-
-        {(passo === 'enviar' || passo === 'lendo') && (
-          <PassoEnviar
-            mes={mes}
-            aoMudarMes={setMes}
-            arquivos={arquivos}
-            aoEscolher={setArquivos}
-            lendo={passo === 'lendo'}
-            progresso={progresso}
-            aoEnviar={enviar}
-          />
-        )}
-
-        {passo === 'parciais' && (
-          <PassoParciais
-            naoLidos={naoLidos}
-            lidos={arquivos.length - naoLidos.length}
-            total={arquivos.length}
-            linhasLidas={lidas.length}
-            cotaAcabou={cotaAcabou}
-            aoTentarDeNovo={tentarDeNovo}
-            aoSeguir={seguirSemOsQueFaltam}
-          />
-        )}
-
-        {passo === 'montando' && (
-          <section className="mt-8 max-w-2xl rounded-[--raio] border border-areia-300 bg-papel p-5 shadow-[--sombra]">
-            <p className="flex items-center gap-2.5 font-medium text-areia-900">
-              <IconeGirando className="size-5 text-areia-700" />
-              Conferindo com o cadastro das vendedoras…
-            </p>
-          </section>
-        )}
-
-        {conferencia && (passo === 'conferir' || passo === 'gravando') && (
-          <PassoConferir
-            conferencia={conferencia}
-            marcadas={marcadas.length}
-            gravando={passo === 'gravando'}
-            miniaturas={miniaturas}
-            aoMudarLinha={mudarLinha}
-            aoAmpliar={setAmpliado}
-            aoGravar={confirmarGravacao}
-            aoVoltar={() => setPasso('enviar')}
-            aoTrocarMes={trocarMes}
-          />
-        )}
-
-        {passo === 'pronto' && (
-          <PassoPronto
-            resultados={resultados}
-            mes={mes}
-            aoRecomecar={() => window.location.reload()}
-          />
-        )}
-
-        {problemas.length > 0 && passo !== 'pronto' && <Avisos problemas={problemas} />}
       </main>
 
       {ampliado && <PrintAmpliado {...ampliado} aoFechar={() => setAmpliado(null)} />}
@@ -402,6 +455,9 @@ function PassoEnviar({
   lendo,
   progresso,
   aoEnviar,
+  sincronizando,
+  syncMsg,
+  aoSincronizar,
 }: {
   mes: string
   aoMudarMes: (m: string) => void
@@ -410,6 +466,9 @@ function PassoEnviar({
   lendo: boolean
   progresso: { feitos: number; total: number }
   aoEnviar: () => void
+  sincronizando: boolean
+  syncMsg: RespostaSincronizacao | null
+  aoSincronizar: () => void
 }) {
   const [arrastando, setArrastando] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
@@ -422,16 +481,64 @@ function PassoEnviar({
         de qualquer coisa ir para a planilha.
       </p>
 
-      <label className="mt-7 block">
-        <span className="block text-sm font-medium text-areia-900">Mês de referência</span>
-        <input
-          type="month"
-          value={mes}
-          disabled={lendo}
-          onChange={(e) => aoMudarMes(e.target.value)}
-          className="numeros mt-1.5 rounded-[--raio] border border-areia-300 bg-papel px-3 py-2 text-areia-900 transition-colors hover:border-areia-500 disabled:bg-areia-100 disabled:text-areia-500"
-        />
-      </label>
+      <div className="mt-7 flex flex-wrap items-end gap-4">
+        <label className="block">
+          <span className="block text-sm font-medium text-areia-900">Mês de referência</span>
+          <input
+            type="month"
+            value={mes}
+            disabled={lendo}
+            onChange={(e) => aoMudarMes(e.target.value)}
+            className="numeros mt-1.5 rounded-[--raio] border border-areia-300 bg-papel px-3 py-2 text-areia-900 transition-colors hover:border-areia-500 disabled:bg-areia-100 disabled:text-areia-500"
+          />
+        </label>
+
+        <button
+          type="button"
+          disabled={lendo || sincronizando}
+          onClick={aoSincronizar}
+          className="inline-flex items-center gap-2 rounded-[--raio] border border-areia-300 bg-papel px-4 py-2 text-sm font-medium text-areia-900 transition-colors hover:border-areia-500 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {sincronizando && <IconeGirando className="size-4 text-areia-700" />}
+          {sincronizando ? 'Buscando cadastros…' : 'Buscar cadastros novos'}
+        </button>
+      </div>
+
+      {syncMsg && (
+        <div
+          role={syncMsg.ok ? 'status' : 'alert'}
+          className={`mt-4 rounded-[--raio] border px-4 py-3 text-sm ${
+            syncMsg.ok
+              ? 'border-ok-borda bg-ok-fundo text-areia-900'
+              : 'border-atencao-borda bg-atencao-fundo text-atencao'
+          }`}
+        >
+          {syncMsg.ok ? (
+            <>
+              <p className="flex items-center gap-2 font-medium text-ok">
+                <IconeConfere className="size-4 shrink-0" />
+                {syncMsg.novos === 0
+                  ? 'Nenhum cadastro novo no formulário.'
+                  : syncMsg.novos === 1
+                    ? '1 cadastro novo copiado para a planilha.'
+                    : `${syncMsg.novos} cadastros novos copiados para a planilha.`}
+              </p>
+              {syncMsg.resumo.length > 0 && (
+                <ul className="mt-1.5 space-y-0.5 text-areia-700">
+                  {syncMsg.resumo.map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p className="flex items-center gap-2">
+              <IconeAtencao className="size-4 shrink-0" />
+              {syncMsg.erro}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="mt-6">
         <span className="block text-sm font-medium text-areia-900">Prints do painel</span>
@@ -946,3 +1053,275 @@ function PrintAmpliado({
     </dialog>
   )
 }
+
+function TelaFechamento({
+  mes,
+  aoMudarMes,
+}: {
+  mes: string
+  aoMudarMes: (m: string) => void
+}) {
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  const [fechamento, setFechamento] = useState<FechamentoMes | null>(null)
+  const [copiado, setCopiado] = useState<string | null>(null)
+
+  async function carregar(mesAlvo = mes) {
+    setCarregando(true)
+    setErro('')
+    try {
+      const r = await carregarFechamentoAction(mesAlvo)
+      if (!r.ok) setErro(r.erro)
+      else setFechamento(r.fechamento)
+    } catch (e) {
+      setErro((e as Error).message)
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
+    let ativo = true
+    ;(async () => {
+      try {
+        const r = await carregarFechamentoAction(mes)
+        if (!ativo) return
+        if (!r.ok) setErro(r.erro)
+        else setFechamento(r.fechamento)
+      } catch (e) {
+        if (ativo) setErro((e as Error).message)
+      } finally {
+        if (ativo) setCarregando(false)
+      }
+    })()
+    return () => {
+      ativo = false
+    }
+    // Executa apenas na abertura da aba usando o mês selecionado no momento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function copiarTexto(chave: string, texto: string) {
+    navigator.clipboard?.writeText(texto).then(() => {
+      setCopiado(chave)
+      window.setTimeout(() => setCopiado((atual) => (atual === chave ? null : atual)), 1800)
+    })
+  }
+
+  function copiarResumo() {
+    if (!fechamento) return
+    const linhas = [
+      `Fechamento ${mesPorExtenso(fechamento.mes)}`,
+      `Total vendido: ${formatarBRL(fechamento.totalVendasCentavos)}`,
+      `Francyne (${fechamento.francynePct}% sobre vendas): ${formatarBRL(fechamento.francyneCentavos)}`,
+      `Vendedoras (${fechamento.itens.length}): ${formatarBRL(fechamento.totalVendedorasCentavos)}`,
+      `Total geral: ${formatarBRL(fechamento.totalGeralCentavos)}`,
+      '',
+      ...fechamento.itens.map(
+        (i) => `${i.codigo}\t${i.nome || 'Sem cadastro'}\t${formatarBRL(i.comissaoCentavos)}\tPIX: ${i.pix || '—'}`
+      ),
+    ]
+    copiarTexto('resumo', linhas.join('\n'))
+  }
+
+  return (
+    <section className="space-y-6">
+      <div>
+        <h2 className="text-lg font-medium tracking-tight text-areia-900">Fechamento do mês</h2>
+        <p className="mt-1 text-sm text-areia-700">
+          Consolida o que já está gravado na aba vendas, soma cada vendedora com a chave PIX e
+          calcula a comissão da Francyne sobre o total vendido no mês.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="block">
+          <span className="block text-sm font-medium text-areia-900">Mês de referência</span>
+          <input
+            type="month"
+            value={mes}
+            disabled={carregando}
+            onChange={(e) => {
+              const novo = e.target.value
+              aoMudarMes(novo)
+              if (/^\d{4}-\d{2}$/.test(novo)) void carregar(novo)
+            }}
+            className="numeros mt-1.5 rounded-[--raio] border border-areia-300 bg-papel px-3 py-2 text-areia-900 transition-colors hover:border-areia-500 disabled:bg-areia-100"
+          />
+        </label>
+
+        <button
+          type="button"
+          disabled={carregando}
+          onClick={() => void carregar(mes)}
+          className="inline-flex items-center gap-2 rounded-[--raio] bg-acento px-5 py-2.5 text-sm font-medium text-white shadow-[--sombra] transition-colors hover:bg-[--acento-claro] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {carregando && <IconeGirando className="size-4" />}
+          {carregando ? 'Calculando…' : 'Atualizar fechamento'}
+        </button>
+
+        {fechamento && fechamento.itens.length > 0 && (
+          <button
+            type="button"
+            onClick={copiarResumo}
+            className="ml-auto rounded-[--raio] border border-areia-300 bg-papel px-4 py-2 text-sm font-medium text-areia-900 transition-colors hover:border-areia-500"
+          >
+            {copiado === 'resumo' ? '✓ Resumo copiado!' : 'Copiar lista para pagamento'}
+          </button>
+        )}
+      </div>
+
+      {erro && (
+        <p
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[--raio] border border-atencao-borda bg-atencao-fundo px-4 py-3 text-sm text-atencao"
+        >
+          <IconeAtencao className="mt-0.5 size-5 shrink-0" />
+          <span>{erro}</span>
+        </p>
+      )}
+
+      {fechamento && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-[--raio] border border-areia-300 bg-papel p-4 shadow-[--sombra]">
+              <p className="text-xs font-medium uppercase tracking-wide text-areia-700">Total vendido</p>
+              <p className="numeros mt-1 text-xl font-semibold text-areia-900">
+                {formatarBRL(fechamento.totalVendasCentavos)}
+              </p>
+              <p className="mt-0.5 text-xs text-areia-700">{fechamento.itens.length} vendedoras no mês</p>
+            </div>
+
+            <div className="rounded-[--raio] border border-areia-300 bg-papel p-4 shadow-[--sombra]">
+              <p className="text-xs font-medium uppercase tracking-wide text-areia-700">Vendedoras</p>
+              <p className="numeros mt-1 text-xl font-semibold text-areia-900">
+                {formatarBRL(fechamento.totalVendedorasCentavos)}
+              </p>
+              <p className="mt-0.5 text-xs text-areia-700">Soma das comissões individuais</p>
+            </div>
+
+            <div className="rounded-[--raio] border border-acento bg-areia-100 p-4 shadow-[--sombra]">
+              <p className="text-xs font-medium uppercase tracking-wide text-acento">
+                Francyne ({fechamento.francynePct}%)
+              </p>
+              <p className="numeros mt-1 text-xl font-semibold text-areia-900">
+                {formatarBRL(fechamento.francyneCentavos)}
+              </p>
+              <p className="mt-0.5 text-xs text-areia-700">Sobre o total vendido no mês</p>
+            </div>
+
+            <div className="rounded-[--raio] border border-areia-300 bg-papel p-4 shadow-[--sombra]">
+              <p className="text-xs font-medium uppercase tracking-wide text-areia-700">Total a pagar</p>
+              <p className="numeros mt-1 text-xl font-semibold text-areia-900">
+                {formatarBRL(fechamento.totalGeralCentavos)}
+              </p>
+              <p className="mt-0.5 text-xs text-areia-700">Vendedoras + Francyne</p>
+            </div>
+          </div>
+
+          {(fechamento.semCadastroCount > 0 || fechamento.duplicadasCount > 0) && (
+            <div className="space-y-1.5 rounded-[--raio] border border-aviso-borda bg-aviso-fundo px-4 py-3 text-sm text-aviso">
+              {fechamento.semCadastroCount > 0 && (
+                <p>
+                  {fechamento.semCadastroCount} vendedora(s) sem PIX ou sem percentual definido no
+                  cadastro.
+                </p>
+              )}
+              {fechamento.duplicadasCount > 0 && (
+                <p>
+                  {fechamento.duplicadasCount} código(s) apareceram em mais de uma linha no mês
+                  (somados abaixo — confira na planilha).
+                </p>
+              )}
+            </div>
+          )}
+
+          {fechamento.itens.length === 0 ? (
+            <p className="rounded-[--raio] border border-areia-300 bg-papel px-5 py-6 text-sm text-areia-700">
+              Nenhuma venda gravada para {mesPorExtenso(fechamento.mes)}.
+            </p>
+          ) : (
+            <div className="overflow-hidden rounded-[--raio] border border-areia-300 bg-papel shadow-[--sombra]">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-areia-300 bg-areia-100 text-left text-xs font-medium uppercase tracking-wide text-areia-700">
+                      <th scope="col" className="py-2.5 pl-4 pr-2">Código</th>
+                      <th scope="col" className="px-2 py-2.5">Vendedora</th>
+                      <th scope="col" className="px-2 py-2.5">Chave PIX</th>
+                      <th scope="col" className="px-2 py-2.5 text-right">Vendas</th>
+                      <th scope="col" className="px-2 py-2.5 text-right">%</th>
+                      <th scope="col" className="py-2.5 pl-2 pr-4 text-right">Comissão</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b border-areia-300 bg-areia-100/70 font-medium">
+                      <td className="py-3 pl-4 pr-2 font-mono text-xs text-acento">FRANCYNE</td>
+                      <td className="px-2 py-3 text-areia-900">Francyne (fechamento)</td>
+                      <td className="px-2 py-3 text-areia-700">—</td>
+                      <td className="numeros px-2 py-3 text-right text-areia-700">
+                        {formatarBRL(fechamento.totalVendasCentavos)}
+                      </td>
+                      <td className="numeros px-2 py-3 text-right text-areia-700">
+                        {fechamento.francynePct}%
+                      </td>
+                      <td className="numeros py-3 pl-2 pr-4 text-right text-areia-900">
+                        {formatarBRL(fechamento.francyneCentavos)}
+                      </td>
+                    </tr>
+                    {fechamento.itens.map((item) => (
+                      <tr
+                        key={item.codigo}
+                        className={`border-b border-areia-200 last:border-0 ${
+                          item.duplicada || item.semComissaoDefinida ? 'bg-atencao-fundo/60' : 'hover:bg-areia-50'
+                        }`}
+                      >
+                        <td className="numeros py-3 pl-4 pr-2 font-mono text-xs text-areia-900">
+                          {item.codigo}
+                        </td>
+                        <td className="px-2 py-3 text-areia-900">
+                          {item.nome || <span className="text-atencao">Sem cadastro</span>}
+                          {item.duplicada && (
+                            <span className="ml-2 rounded bg-aviso-fundo px-1.5 py-0.5 text-xs text-aviso">
+                              {item.linhas} linhas
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2 py-3">
+                          {item.pix ? (
+                            <div className="flex items-center gap-2">
+                              <span className="numeros font-mono text-xs text-areia-800">{item.pix}</span>
+                              <button
+                                type="button"
+                                onClick={() => copiarTexto(item.codigo, item.pix)}
+                                className="rounded border border-areia-300 px-2 py-0.5 text-xs font-medium text-areia-700 transition-colors hover:border-areia-500 hover:text-areia-900"
+                              >
+                                {copiado === item.codigo ? 'Copiado!' : 'Copiar'}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-atencao">Sem PIX</span>
+                          )}
+                        </td>
+                        <td className="numeros px-2 py-3 text-right text-areia-700">
+                          {formatarBRL(item.vendasCentavos)}
+                        </td>
+                        <td className="numeros px-2 py-3 text-right text-areia-700">
+                          {item.percentual != null ? `${item.percentual}%` : '—'}
+                        </td>
+                        <td className="numeros py-3 pl-2 pr-4 text-right font-medium text-areia-900">
+                          {formatarBRL(item.comissaoCentavos)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+

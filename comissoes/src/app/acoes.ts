@@ -281,3 +281,70 @@ export async function gravar(mes: string, linhas: LinhaConferencia[]): Promise<R
 
   return [...recusadas, ...(await gravarAprovadas(aprovadas, quemAprovou))]
 }
+
+export type RespostaSincronizacao =
+  | { ok: true; novos: number; resumo: string[] }
+  | { ok: false; erro: string }
+
+/** Copia vendedoras novas do formulário (`Página1`) para `dados` manualmente. */
+export async function sincronizarCadastrosAction(): Promise<RespostaSincronizacao> {
+  await exigirLogin()
+  try {
+    const { sincronizarCadastro } = await import('@/lib/sincronizacao')
+    const novas = await sincronizarCadastro()
+    return {
+      ok: true,
+      novos: novas.length,
+      resumo: novas.slice(0, 10).map((n) => `${n.codigo} — ${n.valores[1] || 'sem nome'}`),
+    }
+  } catch (erro) {
+    console.error('[cadastro] sincronização manual falhou:', erro instanceof Error ? erro.message : String(erro))
+    return { ok: false, erro: erro instanceof Error ? erro.message : 'Não consegui buscar os cadastros novos agora.' }
+  }
+}
+
+export type RespostaFechamento =
+  | { ok: true; fechamento: import('@/lib/fechamento').FechamentoMes }
+  | { ok: false; erro: string }
+
+/** Lê a aba `vendas` e `config!B1:B2` para fechar o mês (total por vendedora + PIX + Francyne). */
+export async function carregarFechamentoAction(mes: string): Promise<RespostaFechamento> {
+  await exigirLogin()
+  const mesLimpo = mes.trim()
+  if (!/^\d{4}-\d{2}$/.test(mesLimpo)) {
+    return { ok: false, erro: 'Escolha um mês válido no formato AAAA-MM.' }
+  }
+
+  try {
+    const { lerAba } = await import('@/lib/sheets')
+    const { calcularFechamento } = await import('@/lib/fechamento')
+    const id = process.env.SHEET_VENDAS_ID
+    if (!id) throw new Error('Falta a variável de ambiente SHEET_VENDAS_ID.')
+    const abaVendas = process.env.SHEET_VENDAS_ABA || 'vendas'
+
+    const [matrizVendas, config, cadastro] = await Promise.all([
+      lerAba(id, abaVendas, 'A1:L6001', 'FORMATTED_VALUE'),
+      lerAba(id, 'config', 'B1:B2', 'FORMATTED_VALUE'),
+      carregarCadastro().catch(() => null),
+    ])
+
+    const pctPadrao = parsePercentual(config[0]?.[0]) ?? Number(process.env.COMISSAO_PADRAO_PCT || '4')
+    const pctFrancyne = parsePercentual(config[1]?.[0]) ?? 2
+
+    const pixPorCodigo = new Map<string, { nome: string; pix: string }>()
+    if (cadastro) {
+      for (const [cod, lista] of cadastro.porCodigo.entries()) {
+        const v = lista[0]
+        if (v) pixPorCodigo.set(cod, { nome: v.nome, pix: v.pix })
+      }
+    }
+
+    return {
+      ok: true,
+      fechamento: calcularFechamento(mesLimpo, matrizVendas, pctFrancyne, pctPadrao, pixPorCodigo),
+    }
+  } catch (erro) {
+    console.error('[fechamento] falhou:', erro instanceof Error ? erro.message : String(erro))
+    return { ok: false, erro: erro instanceof Error ? erro.message : 'Não consegui carregar o fechamento agora.' }
+  }
+}

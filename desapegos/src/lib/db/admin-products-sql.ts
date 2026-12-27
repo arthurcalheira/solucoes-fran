@@ -39,12 +39,17 @@ export async function setProductPhotos(sql: Sql, productId: string, paths: strin
 
 export async function setProductVideos(sql: Sql, productId: string, paths: string[]): Promise<void> {
   const list = paths.slice(0, 2);
-  await sql.begin(async (tx) => {
-    await tx`delete from product_videos where product_id = ${productId}`;
-    for (const [position, storage_path] of list.entries()) {
-      await tx`insert into product_videos (product_id, storage_path, position) values (${productId}, ${storage_path}, ${position})`;
-    }
-  });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`delete from product_videos where product_id = ${productId}`;
+      for (const [position, storage_path] of list.entries()) {
+        await tx`insert into product_videos (product_id, storage_path, position) values (${productId}, ${storage_path}, ${position})`;
+      }
+    });
+  } catch (err: unknown) {
+    if (list.length === 0 && (err as { code?: string })?.code === '42P01') return;
+    throw err;
+  }
 }
 
 export async function setProductStatus(
@@ -101,7 +106,12 @@ export async function getAdminProduct(sql: Sql, id: string): Promise<AdminProduc
   const [r] = await sql`select * from products where id = ${id}`;
   if (!r) return null;
   const photos = await sql`select storage_path from product_photos where product_id = ${id} order by position`;
-  const videos = await sql`select storage_path from product_videos where product_id = ${id} order by position`;
+  let videos: { storage_path: string }[] = [];
+  try {
+    videos = await sql`select storage_path from product_videos where product_id = ${id} order by position`;
+  } catch (err: unknown) {
+    if ((err as { code?: string })?.code !== '42P01') throw err;
+  }
   return {
     id: r.id as string, slug: r.slug as string, status: r.status as ProductStatus,
     reservedUntil: (r.reserved_until as Date | null) ?? null,
