@@ -124,11 +124,13 @@ export async function getStorefrontProduct(sql: Sql, slug: string) {
   const [r] = await sql`select ${COLUMNS(sql)}, description, measurements from storefront_products where slug = ${slug}`;
   if (!r) return null;
   const photos = await sql`select storage_path from product_photos where product_id = ${r.id} order by position`;
+  const videos = await sql`select storage_path from product_videos where product_id = ${r.id} order by position`;
   return {
     ...toItem(r),
     description: r.description as string,
     measurements: r.measurements as Measurements,
     photos: photos.map((p) => p.storage_path as string),
+    videos: videos.map((v) => v.storage_path as string),
   };
 }
 

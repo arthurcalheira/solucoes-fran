@@ -2,9 +2,9 @@ import { parseBRLToCents } from '@/lib/money';
 import type { ProductCore } from '@/lib/types';
 import { productInputSchema } from './schema';
 
-/** Campos do formulário de peça (os `name` dos inputs), mais `photos` para avisos sobre as fotos. */
+/** Campos do formulário de peça (os `name` dos inputs), mais `photos` e `videos` para avisos de mídia. */
 export type ProductField =
-  | 'photos' | 'title' | 'brand' | 'category' | 'size' | 'condition' | 'price' | 'originalPrice'
+  | 'photos' | 'videos' | 'title' | 'brand' | 'category' | 'size' | 'condition' | 'price' | 'originalPrice'
   | 'description' | 'busto' | 'cintura' | 'comprimento' | 'weightG' | 'heightCm' | 'widthCm' | 'lengthCm';
 
 export type ProductFieldErrors = Partial<Record<ProductField, string>>;
@@ -14,11 +14,37 @@ export type ParsedProductForm = { ok: true; data: ProductCore } | { ok: false; f
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Caminho de foto como o painel gera: `products/<uuid>/<uuid>.webp` (a miniatura é derivada, nunca gravada). */
 const PHOTO_PATH = /^products\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+/** Caminho de vídeo como o painel gera: `products/<uuid>/<uuid>.(mp4|mov|webm)`. */
+const VIDEO_PATH = /^products\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|mov|webm)$/;
+
+export const VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'] as const;
+export type VideoExtension = (typeof VIDEO_EXTENSIONS)[number];
+
+export const VIDEO_MIME_BY_EXT: Record<VideoExtension, string> = {
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+  webm: 'video/webm',
+};
+
+export function videoExtensionFromMimeOrName(mime: string, name = ''): VideoExtension | null {
+  const m = mime.toLowerCase().split(';')[0].trim();
+  if (m === 'video/mp4' || m === 'video/x-m4v') return 'mp4';
+  if (m === 'video/quicktime') return 'mov';
+  if (m === 'video/webm') return 'webm';
+  const ext = name.toLowerCase().split('.').pop();
+  if (ext === 'mp4' || ext === 'm4v') return 'mp4';
+  if (ext === 'mov') return 'mov';
+  if (ext === 'webm') return 'webm';
+  return null;
+}
 
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
 export const isPhotoPath = (v: unknown): v is string => typeof v === 'string' && PHOTO_PATH.test(v);
+export const isVideoPath = (v: unknown): v is string => typeof v === 'string' && VIDEO_PATH.test(v);
 
 export const MAX_PHOTOS = 6;
+export const MAX_VIDEOS = 2;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_PRICE_CENTS = 10_000_000; // R$ 100.000: acima disso é erro de digitação
 
 const PRICE_FORMAT = 'Confira o preço. Use só números, como 129,90.';

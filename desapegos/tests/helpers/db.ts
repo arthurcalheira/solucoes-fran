@@ -37,7 +37,7 @@ export async function createTestDb(): Promise<TestDb> {
   return {
     sql,
     reset: async () => {
-      await sql`truncate order_items, orders, product_photos, products cascade`;
+      await sql`truncate order_items, orders, product_videos, product_photos, products cascade`;
       await sql`update settings set origin = '{}'::jsonb, me_access_token = null, me_refresh_token = null, me_token_expires_at = null`;
     },
     close: async () => {

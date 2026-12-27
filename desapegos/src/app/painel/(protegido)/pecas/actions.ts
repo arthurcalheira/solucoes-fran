@@ -5,16 +5,20 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/admin';
 import {
-  createProduct, duplicateProduct, getAdminProduct, setProductPhotos, setProductStatus, updateProduct,
+  createProduct, duplicateProduct, getAdminProduct, setProductPhotos, setProductStatus, setProductVideos, updateProduct,
 } from '@/lib/db/admin-products-sql';
 import { db } from '@/lib/db/client';
 import { expireStaleOrders, markSoldOffline } from '@/lib/db/orders-sql';
-import { isPhotoPath, isUuid, MAX_PHOTOS, parseProductForm, type ProductFieldErrors } from '@/lib/products/form';
+import {
+  isPhotoPath, isUuid, isVideoPath, MAX_PHOTOS, MAX_VIDEOS, parseProductForm, VIDEO_EXTENSIONS,
+  type ProductFieldErrors, type VideoExtension,
+} from '@/lib/products/form';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export type SaveState = { fieldErrors?: ProductFieldErrors; message?: string };
 export type ActionResult = { ok: true } | { ok: false; message: string };
 export type PhotoUpload = { path: string; token: string; thumbPath: string; thumbToken: string };
+export type VideoUpload = { path: string; token: string };
 
 const GONE = 'Esta peça não existe mais. Volte para a lista de peças.';
 const FAILED = 'Não conseguimos salvar agora. Confira a internet e tente de novo.';
@@ -39,6 +43,7 @@ export async function saveProductAction(_prev: SaveState, formData: FormData): P
   const parsed = parseProductForm(formData);
   const fieldErrors: ProductFieldErrors = parsed.ok ? {} : parsed.fieldErrors;
   const photos = [...new Set(formData.getAll('photo').filter((p): p is string => typeof p === 'string' && p !== ''))];
+  const videos = [...new Set(formData.getAll('video').filter((v): v is string => typeof v === 'string' && v !== ''))];
 
   const sql = db();
   let current: Awaited<ReturnType<typeof getAdminProduct>> = null;
@@ -60,6 +65,12 @@ export async function saveProductAction(_prev: SaveState, formData: FormData): P
   } else if (photos.length === 0 && publish) fieldErrors.photos = NO_PHOTO;
   else if (photos.length === 0 && (current?.status === 'available' || current?.status === 'reserved')) {
     fieldErrors.photos = 'Uma peça que está na loja precisa de pelo menos uma foto.';
+  }
+
+  const ownVideos = new Set(current?.videos ?? []);
+  if (videos.length > MAX_VIDEOS) fieldErrors.videos = `São no máximo ${MAX_VIDEOS} vídeos.`;
+  else if (videos.some((v) => !isVideoPath(v) && !ownVideos.has(v))) {
+    fieldErrors.videos = 'Não reconhecemos um dos vídeos. Remova e envie de novo.';
   }
 
   const count = Object.keys(fieldErrors).length;
@@ -85,6 +96,7 @@ export async function saveProductAction(_prev: SaveState, formData: FormData): P
   const query = new URLSearchParams();
   try {
     await setProductPhotos(sql, saved.id, photos);
+    await setProductVideos(sql, saved.id, videos);
     query.set('salvo', '1');
     if (publish) {
       const result = await setProductStatus(sql, saved.id, 'available');
@@ -125,6 +137,30 @@ export async function createPhotoUploadsAction(productId: string, count: number)
       const thumbPath = `${base}_thumb.webp`;
       const [token, thumbToken] = await Promise.all([sign(path), sign(thumbPath)]);
       return { path, token, thumbPath, thumbToken };
+    }),
+  );
+}
+
+/** Autoriza o envio de vídeos direto do navegador para o Storage (`products/<pasta>/<uuid>.(mp4|mov|webm)`). */
+export async function createVideoUploadsAction(productId: string, extensions: VideoExtension[]): Promise<VideoUpload[]> {
+  await requireAdmin();
+  if (productId !== 'nova' && !isUuid(productId)) throw new Error('Peça inválida.');
+  if (!Array.isArray(extensions) || extensions.length < 1 || extensions.length > MAX_VIDEOS) {
+    throw new Error('Quantidade de vídeos inválida.');
+  }
+  if (extensions.some((ext) => !(VIDEO_EXTENSIONS as readonly string[]).includes(ext))) {
+    throw new Error('Formato de vídeo inválido.');
+  }
+
+  const folder = productId === 'nova' ? randomUUID() : productId.toLowerCase();
+  const bucket = createSupabaseAdminClient().storage.from('fotos');
+
+  return Promise.all(
+    extensions.map(async (ext) => {
+      const path = `products/${folder}/${randomUUID()}.${ext}`;
+      const { data, error } = await bucket.createSignedUploadUrl(path);
+      if (error || !data?.token) throw new Error('Não foi possível preparar o envio do vídeo.');
+      return { path, token: data.token };
     }),
   );
 }

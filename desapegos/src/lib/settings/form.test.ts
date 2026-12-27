@@ -58,12 +58,13 @@ describe('parseDefaultsForm', () => {
     return v;
   };
 
-  it('lê as 8 categorias', () => {
+  it('lê as 9 categorias', () => {
     const r = parseDefaultsForm(fd(all()));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(Object.keys(r.data)).toHaveLength(8);
+    expect(Object.keys(r.data)).toHaveLength(9);
     expect(r.data.vestidos).toEqual({ weightG: 400, heightCm: 20, widthCm: 20, lengthCm: 20 });
+    expect(r.data.conjuntos).toEqual({ weightG: 400, heightCm: 20, widthCm: 20, lengthCm: 20 });
   });
 
   it('aceita espaços, mas não decimais, negativos, zero, texto ou valor acima do limite', () => {

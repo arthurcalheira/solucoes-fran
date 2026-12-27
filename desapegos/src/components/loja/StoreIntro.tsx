@@ -21,7 +21,7 @@ export function AboutFran() {
       <div className="max-w-[34rem]">
         {/* TEXTO PARA REVISÃO DO ARTHUR */}
         <p>
-          Sou criadora de conteúdo de moda e, com o tempo, meu closet ganhou muitas peças da Farm, Renner, Riachuelo e C&amp;A.
+          Sou criadora de conteúdo de moda e, com o tempo, meu closet ganhou muitas peças da Farm, Renner, Riachuelo, C&amp;A e Shein.
           Aqui eu passo adiante as que já cumpriram seu papel nos meus looks. São peças do meu closet, cada uma única.
         </p>
         <p className="mt-3">

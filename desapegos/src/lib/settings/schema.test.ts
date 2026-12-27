@@ -18,8 +18,8 @@ describe('originSchema', () => {
 
 describe('categoryDefaultsSchema', () => {
   const one = { weightG: 400, heightCm: 10, widthCm: 20, lengthCm: 30 };
-  const all = Object.fromEntries(['vestidos', 'blusas', 'saias', 'calcas', 'shorts', 'macacoes', 'casacos', 'acessorios'].map((c) => [c, one]));
-  it('exige as 8 categorias com valores positivos', () => {
+  const all = Object.fromEntries(['vestidos', 'conjuntos', 'blusas', 'saias', 'calcas', 'shorts', 'macacoes', 'casacos', 'acessorios'].map((c) => [c, one]));
+  it('exige as 9 categorias com valores positivos', () => {
     expect(categoryDefaultsSchema.safeParse(all).success).toBe(true);
     const { vestidos: _v, ...missing } = all;
     expect(categoryDefaultsSchema.safeParse(missing).success).toBe(false);

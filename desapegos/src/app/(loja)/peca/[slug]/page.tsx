@@ -104,7 +104,7 @@ export default async function PecaPage({ params }: Props) {
 
       <article className="mt-1 flex flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-12">
         <div className="lg:sticky lg:top-24 lg:row-span-3">
-          <Gallery photos={p.photos} title={p.title} badge={<StatusBadge status={p.displayStatus} />} />
+          <Gallery photos={p.photos} videos={p.videos} title={p.title} badge={<StatusBadge status={p.displayStatus} />} />
         </div>
 
         <header className="mt-4 lg:mt-1">

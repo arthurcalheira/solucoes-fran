@@ -25,7 +25,7 @@ const pkg = z.object({
 });
 
 export const categoryDefaultsSchema = z.object({
-  vestidos: pkg, blusas: pkg, saias: pkg, calcas: pkg, shorts: pkg, macacoes: pkg, casacos: pkg, acessorios: pkg,
+  vestidos: pkg, conjuntos: pkg, blusas: pkg, saias: pkg, calcas: pkg, shorts: pkg, macacoes: pkg, casacos: pkg, acessorios: pkg,
 });
 
 export const ME_REDIRECT_PATH = '/api/melhor-envio/callback';

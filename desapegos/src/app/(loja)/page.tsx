@@ -19,7 +19,7 @@ const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
 const DESCRIPTION =
-  'Peças únicas do closet da Fran: Farm, Dress To, Renner, Riachuelo e C&A. Compre pelo site e receba pelos Correios.';
+  'Peças únicas do closet da Fran: Farm, Dress To, Renner, Riachuelo, C&A e Shein. Compre pelo site e receba pelos Correios.';
 
 const HOME_METADATA: Metadata = {
   description: DESCRIPTION,

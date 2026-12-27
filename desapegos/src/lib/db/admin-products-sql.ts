@@ -37,6 +37,16 @@ export async function setProductPhotos(sql: Sql, productId: string, paths: strin
   });
 }
 
+export async function setProductVideos(sql: Sql, productId: string, paths: string[]): Promise<void> {
+  const list = paths.slice(0, 2);
+  await sql.begin(async (tx) => {
+    await tx`delete from product_videos where product_id = ${productId}`;
+    for (const [position, storage_path] of list.entries()) {
+      await tx`insert into product_videos (product_id, storage_path, position) values (${productId}, ${storage_path}, ${position})`;
+    }
+  });
+}
+
 export async function setProductStatus(
   sql: Sql, id: string, status: 'draft' | 'available' | 'hidden',
 ): Promise<{ ok: true } | { ok: false; reason: 'sem_foto' | 'bloqueada' }> {
@@ -59,6 +69,7 @@ export async function duplicateProduct(sql: Sql, id: string): Promise<{ id: stri
   if (!original) return null;
   const { id: newId } = await createProduct(sql, original);
   await setProductPhotos(sql, newId, original.photos);
+  await setProductVideos(sql, newId, original.videos);
   return { id: newId };
 }
 
@@ -83,13 +94,14 @@ export async function listAdminProducts(sql: Sql, f: { status?: ProductStatus; q
 }
 
 export type AdminProduct = ProductCore & {
-  id: string; slug: string; status: ProductStatus; reservedUntil: Date | null; photos: string[];
+  id: string; slug: string; status: ProductStatus; reservedUntil: Date | null; photos: string[]; videos: string[];
 };
 
 export async function getAdminProduct(sql: Sql, id: string): Promise<AdminProduct | null> {
   const [r] = await sql`select * from products where id = ${id}`;
   if (!r) return null;
   const photos = await sql`select storage_path from product_photos where product_id = ${id} order by position`;
+  const videos = await sql`select storage_path from product_videos where product_id = ${id} order by position`;
   return {
     id: r.id as string, slug: r.slug as string, status: r.status as ProductStatus,
     reservedUntil: (r.reserved_until as Date | null) ?? null,
@@ -97,5 +109,6 @@ export async function getAdminProduct(sql: Sql, id: string): Promise<AdminProduc
     priceCents: r.price_cents, originalPriceCents: r.original_price_cents, description: r.description,
     measurements: r.measurements, weightG: r.weight_g, heightCm: r.height_cm, widthCm: r.width_cm, lengthCm: r.length_cm,
     photos: photos.map((p) => p.storage_path as string),
+    videos: videos.map((v) => v.storage_path as string),
   };
 }

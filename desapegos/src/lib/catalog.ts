@@ -4,11 +4,13 @@ export const BRANDS = {
   renner: 'Renner',
   riachuelo: 'Riachuelo',
   cea: 'C&A',
+  shein: 'Shein',
   outras: 'Outras',
 } as const;
 
 export const CATEGORIES = {
   vestidos: 'Vestidos',
+  conjuntos: 'Conjuntos',
   blusas: 'Blusas',
   saias: 'Saias',
   calcas: 'Calças',

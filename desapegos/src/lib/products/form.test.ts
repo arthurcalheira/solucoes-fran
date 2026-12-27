@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPhotoPath, isUuid, parseProductForm } from './form';
+import { isPhotoPath, isUuid, isVideoPath, parseProductForm, videoExtensionFromMimeOrName } from './form';
 
 const filled: Record<string, string> = {
   title: '  Vestido midi floral ', brand: 'farm', category: 'vestidos', size: 'M', condition: 'seminova',
@@ -26,6 +26,11 @@ describe('parseProductForm', () => {
         weightG: null, heightCm: null, widthCm: null, lengthCm: null,
       },
     });
+  });
+
+  it('aceita marca Shein e categoria Conjuntos', () => {
+    const r = parseProductForm(form({ ...filled, title: 'Conjunto tricot', brand: 'shein', category: 'conjuntos' }));
+    expect(r.ok && r.data).toMatchObject({ brand: 'shein', category: 'conjuntos' });
   });
 
   it('lê peso e caixa quando preenchidos', () => {
@@ -62,7 +67,7 @@ describe('parseProductForm', () => {
   });
 });
 
-describe('isUuid / isPhotoPath', () => {
+describe('isUuid / isPhotoPath / isVideoPath', () => {
   it('aceita só uuid e só caminhos gerados pelo painel', () => {
     const id = '3f2b6c1e-8a4d-4f5b-9c7e-1a2b3c4d5e6f';
     expect(isUuid(id)).toBe(true);
@@ -73,5 +78,16 @@ describe('isUuid / isPhotoPath', () => {
     expect(isPhotoPath(`products/${id}/../x.webp`)).toBe(false);
     expect(isPhotoPath(`//evil.example/${id}.webp`)).toBe(false);
     expect(isPhotoPath(`products/${id}/${id}.webp?x=1`)).toBe(false);
+
+    expect(isVideoPath(`products/${id}/${id}.mp4`)).toBe(true);
+    expect(isVideoPath(`products/${id}/${id}.mov`)).toBe(true);
+    expect(isVideoPath(`products/${id}/${id}.webm`)).toBe(true);
+    expect(isVideoPath(`products/${id}/${id}.webp`)).toBe(false);
+    expect(isVideoPath(`products/${id}/../x.mp4`)).toBe(false);
+
+    expect(videoExtensionFromMimeOrName('video/mp4', 'look.mp4')).toBe('mp4');
+    expect(videoExtensionFromMimeOrName('video/quicktime', 'IMG_1234.MOV')).toBe('mov');
+    expect(videoExtensionFromMimeOrName('', 'demo.webm')).toBe('webm');
+    expect(videoExtensionFromMimeOrName('image/jpeg', 'foto.jpg')).toBeNull();
   });
 });

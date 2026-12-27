@@ -119,12 +119,13 @@ describe('saveDefaultsAction', () => {
     expect((await getSettings(t.sql)).categoryDefaults).toEqual(before);
   });
 
-  it('grava os pesos e as caixas das 8 categorias', async () => {
+  it('grava os pesos e as caixas das 9 categorias', async () => {
     expect(await saveDefaultsAction({}, defaultsForm({ 'casacos.weightG': '900', 'casacos.heightCm': '15' }))).toEqual({ saved: true });
     const saved = (await getSettings(t.sql)).categoryDefaults;
-    expect(Object.keys(saved)).toHaveLength(8);
+    expect(Object.keys(saved)).toHaveLength(9);
     expect(saved.casacos).toEqual({ weightG: 900, heightCm: 15, widthCm: 20, lengthCm: 30 });
     expect(saved.vestidos).toEqual({ weightG: 350, heightCm: 10, widthCm: 20, lengthCm: 30 });
+    expect(saved.conjuntos).toEqual({ weightG: 350, heightCm: 10, widthCm: 20, lengthCm: 30 });
   });
 
   it('valor inválido volta com o aviso no campo certo e não grava nenhuma categoria', async () => {

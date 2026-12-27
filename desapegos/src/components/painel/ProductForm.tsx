@@ -11,13 +11,14 @@ import { parseProductForm, type ProductField, type ProductFieldErrors } from '@/
 import type { CategoryDefaults } from '@/lib/types';
 import { ErrorText, Field, Optional } from './FormField';
 import { PhotoPicker, type PhotoPickerStatus, type PhotoTransport } from './PhotoPicker';
+import { VideoPicker, type VideoPickerStatus, type VideoTransport } from './VideoPicker';
 
-type TextField = Exclude<ProductField, 'photos'>;
+type TextField = Exclude<ProductField, 'photos' | 'videos'>;
 type Values = Record<TextField, string>;
 
 /** Ordem dos campos na tela: o foco vai para o primeiro com erro. */
 const ORDER: ProductField[] = [
-  'photos', 'title', 'brand', 'category', 'size', 'condition', 'price', 'originalPrice',
+  'photos', 'videos', 'title', 'brand', 'category', 'size', 'condition', 'price', 'originalPrice',
   'description', 'busto', 'cintura', 'comprimento', 'weightG', 'heightCm', 'widthCm', 'lengthCm',
 ];
 const BOX_FIELDS: ProductField[] = ['weightG', 'heightCm', 'widthCm', 'lengthCm'];
@@ -109,7 +110,7 @@ const entries = <T extends string>(o: Record<T, string>) => Object.entries(o) as
 function focusField(field: ProductField) {
   const el = document.getElementById(`pf-${field}`);
   const target = el?.matches('fieldset') ? el.querySelector<HTMLElement>('input:checked, input') : el;
-  (target ?? document.getElementById('pf-fotos'))?.focus();
+  (target ?? document.getElementById(field === 'videos' ? 'pf-videos-wrap' : 'pf-fotos'))?.focus();
 }
 
 type Props = {
@@ -120,14 +121,16 @@ type Props = {
   saved?: { text: string; storeHref?: string } | null;
   action?: (prev: SaveState, formData: FormData) => Promise<SaveState>;
   transport?: PhotoTransport;
+  videoTransport?: VideoTransport;
 };
 
-export function ProductForm({ product, categoryDefaults, saved = null, action = saveProductAction, transport }: Props) {
+export function ProductForm({ product, categoryDefaults, saved = null, action = saveProductAction, transport, videoTransport }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const [values, setValues] = useState<Values>(() => initialValues(product));
   const [errors, setErrors] = useState<ProductFieldErrors>({});
   const [message, setMessage] = useState('');
   const [photos, setPhotos] = useState<PhotoPickerStatus>({ ready: product?.photos.length ?? 0, pending: 0, failed: 0 });
+  const [videos, setVideos] = useState<VideoPickerStatus>({ ready: product?.videos?.length ?? 0, pending: 0, failed: 0 });
   const [dirty, setDirty] = useState(false);
   const [intent, setIntent] = useState<'rascunho' | 'publicar'>('rascunho');
   const [boxOpen, setBoxOpen] = useState(() => BOX_FIELDS.some((f) => initialValues(product)[f as TextField] !== ''));
@@ -191,9 +194,12 @@ export function ProductForm({ product, categoryDefaults, saved = null, action = 
       found.photos = 'Uma peça que está na loja precisa de pelo menos uma foto.';
     }
 
+    if (videos.pending > 0) found.videos = 'Espere os vídeos terminarem de enviar.';
+    else if (videos.failed > 0) found.videos = 'Um vídeo não foi enviado. Tente de novo ou remova antes de salvar.';
+
     if (Object.keys(found).length > 0) {
       e.preventDefault();
-      showErrors(found, Object.keys(found).length === 1 && found.photos ? found.photos : undefined);
+      showErrors(found, Object.keys(found).length === 1 && (found.photos || found.videos) ? (found.photos ?? found.videos) : undefined);
       return;
     }
     setErrors({});
@@ -241,6 +247,25 @@ export function ProductForm({ product, categoryDefaults, saved = null, action = 
               transport={transport}
             />
             {errors.photos && <ErrorText id="pf-photos-erro">{errors.photos}</ErrorText>}
+          </div>
+        </section>
+
+        <section aria-labelledby="pf-videos-titulo" className="mt-8 border-t border-line pt-6">
+          <h2 id="pf-videos-titulo" className="display text-heading">
+            Vídeos <Optional />
+          </h2>
+          <div id="pf-videos-wrap" tabIndex={-1} className="mt-4 rounded-card outline-none">
+            <VideoPicker
+              folder={product?.id ?? 'nova'}
+              initial={product?.videos ?? []}
+              inputId="pf-videos"
+              errorId="pf-videos-erro"
+              error={errors.videos}
+              onStatus={setVideos}
+              onChange={touch}
+              transport={videoTransport}
+            />
+            {errors.videos && <ErrorText id="pf-videos-erro">{errors.videos}</ErrorText>}
           </div>
         </section>
       </div>

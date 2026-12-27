@@ -61,11 +61,12 @@ describe('listStorefront', () => {
     expect(pct.items).toHaveLength(1);
   });
 
-  it('aceita e filtra a marca Dress To', async () => {
+  it('aceita e filtra a marca Dress To, Shein e categoria Conjuntos', async () => {
     const p = await insertProduct(t.sql, { brand: 'dressto' });
+    const s = await insertProduct(t.sql, { brand: 'shein', category: 'conjuntos' });
     await insertProduct(t.sql, { brand: 'farm' });
-    const r = await listStorefront(t.sql, parseFilters({ marca: 'dressto' }));
-    expect(r.items.map((i) => i.id)).toEqual([p.id]);
+    expect((await listStorefront(t.sql, parseFilters({ marca: 'dressto' }))).items.map((i) => i.id)).toEqual([p.id]);
+    expect((await listStorefront(t.sql, parseFilters({ marca: 'shein', categoria: 'conjuntos' }))).items.map((i) => i.id)).toEqual([s.id]);
   });
 
   it('busca entende marca e combina os termos', async () => {
@@ -93,12 +94,16 @@ describe('listStorefront', () => {
 });
 
 describe('getStorefrontProduct / getBrandCounts', () => {
-  it('peça publicada vem com fotos em ordem; rascunho não aparece', async () => {
+  it('peça publicada vem com fotos e vídeos em ordem; rascunho não aparece', async () => {
     const p = await insertProduct(t.sql, { description: 'Linda', measurements: { busto: 90 } });
     await t.sql`insert into product_photos (product_id, storage_path, position) values (${p.id}, 'b.webp', 1), (${p.id}, 'a.webp', 0)`;
+    await t.sql`insert into product_videos (product_id, storage_path, position) values (${p.id}, 'v2.mp4', 1), (${p.id}, 'v1.mov', 0)`;
     const d = await insertProduct(t.sql, { status: 'draft', published_at: null });
     const got = await getStorefrontProduct(t.sql, p.slug);
-    expect(got).toMatchObject({ id: p.id, description: 'Linda', measurements: { busto: 90 }, photos: ['a.webp', 'b.webp'], coverPath: 'a.webp' });
+    expect(got).toMatchObject({
+      id: p.id, description: 'Linda', measurements: { busto: 90 },
+      photos: ['a.webp', 'b.webp'], videos: ['v1.mov', 'v2.mp4'], coverPath: 'a.webp',
+    });
     expect(await getStorefrontProduct(t.sql, d.slug)).toBeNull();
   });
 

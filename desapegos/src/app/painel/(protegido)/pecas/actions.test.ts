@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestDb, type TestDb } from '../../../../../tests/helpers/db';
 import { customer, insertProduct, shipping } from '../../../../../tests/helpers/factories';
-import { getAdminProduct, setProductPhotos } from '@/lib/db/admin-products-sql';
+import { getAdminProduct, setProductPhotos, setProductVideos } from '@/lib/db/admin-products-sql';
 import { placeOrder } from '@/lib/db/orders-sql';
 
 const h = vi.hoisted(() => ({
@@ -45,7 +45,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 import {
-  createPhotoUploadsAction, duplicateAction, markSoldOfflineAction, saveProductAction, setStatusAction,
+  createPhotoUploadsAction, createVideoUploadsAction, duplicateAction, markSoldOfflineAction, saveProductAction, setStatusAction,
 } from './actions';
 
 let t: TestDb;
@@ -65,6 +65,8 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const FOLDER = '3f2b6c1e-8a4d-4f5b-9c7e-1a2b3c4d5e6f';
 const PHOTO_A = `products/${FOLDER}/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp`;
 const PHOTO_B = `products/${FOLDER}/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.webp`;
+const VIDEO_A = `products/${FOLDER}/cccccccc-cccc-4ccc-8ccc-cccccccccccc.mp4`;
+const VIDEO_B = `products/${FOLDER}/dddddddd-dddd-4ddd-8ddd-dddddddddddd.mov`;
 
 function form(patch: Record<string, string | string[]> = {}): FormData {
   const values: Record<string, string | string[]> = {
@@ -222,14 +224,43 @@ describe('ações da peça', () => {
     expect(await markSoldOfflineAction(p.id)).toEqual({ ok: false, message: 'Esta peça já está marcada como vendida.' });
   });
 
-  it('duplica e abre a cópia', async () => {
+  it('duplica e abre a cópia com fotos e vídeos', async () => {
     const p = await insertProduct(t.sql);
     await setProductPhotos(t.sql, p.id, ['seed/1.webp']);
+    await setProductVideos(t.sql, p.id, [VIDEO_A]);
     const error = await duplicateAction(p.id).catch((e) => e);
     expect(error).toBeInstanceOf(Redirect);
     const url = new URL((error as Redirect).url, 'http://x');
     expect(url.searchParams.get('duplicada')).toBe('1');
-    expect(await getAdminProduct(t.sql, url.pathname.split('/').pop()!)).toMatchObject({ status: 'draft', photos: ['seed/1.webp'] });
+    expect(await getAdminProduct(t.sql, url.pathname.split('/').pop()!)).toMatchObject({
+      status: 'draft', photos: ['seed/1.webp'], videos: [VIDEO_A],
+    });
+  });
+
+  it('salva vídeos válidos na ordem e recusa caminhos estranhos ou mais que 2', async () => {
+    const { url } = await save(form({ photo: PHOTO_A, video: [VIDEO_B, VIDEO_A] }));
+    const saved = await getAdminProduct(t.sql, url!.pathname.split('/').pop()!);
+    expect(saved?.videos).toEqual([VIDEO_B, VIDEO_A]);
+
+    const bad = await save(form({ photo: PHOTO_A, video: 'https://evil.example/v.mp4' }));
+    expect(bad.state!.fieldErrors).toHaveProperty('videos');
+
+    const extra = await save(form({
+      photo: PHOTO_A,
+      video: [VIDEO_A, VIDEO_B, `products/${FOLDER}/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.webm`],
+    }));
+    expect(extra.state!.fieldErrors).toHaveProperty('videos');
+  });
+
+  it('createVideoUploadsAction assina apenas extensões válidas e exige admin', async () => {
+    const slots = await createVideoUploadsAction(FOLDER, ['mp4', 'mov']);
+    expect(slots).toHaveLength(2);
+    expect(slots[0].path).toMatch(new RegExp(`^products/${FOLDER}/${UUID}\\.mp4$`));
+    expect(slots[1].path).toMatch(new RegExp(`^products/${FOLDER}/${UUID}\\.mov$`));
+    await expect(createVideoUploadsAction(FOLDER, ['avi' as never])).rejects.toThrow();
+    await expect(createVideoUploadsAction(FOLDER, [])).rejects.toThrow();
+    h.admin = false;
+    await expect(createVideoUploadsAction(FOLDER, ['mp4'])).rejects.toThrow('redirect:/painel/login');
   });
 
   it('nenhuma ação roda sem admin nem com id que não é uuid', async () => {

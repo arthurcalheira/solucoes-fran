@@ -6,9 +6,13 @@ export type MeTokens = { accessToken: string; refreshToken: string; expiresAt: D
 export async function getSettings(sql: Sql) {
   const [s] = await sql`select origin, category_defaults, me_access_token, me_token_expires_at from settings where id = 1`;
   const origin = s.origin as Partial<Origin>;
+  const rawDefaults = (s.category_defaults ?? {}) as Partial<CategoryDefaults>;
   return {
     origin: origin?.address?.cep ? (origin as Origin) : null,
-    categoryDefaults: s.category_defaults as CategoryDefaults,
+    categoryDefaults: {
+      conjuntos: { weightG: 450, heightCm: 10, widthCm: 20, lengthCm: 30 },
+      ...rawDefaults,
+    } as CategoryDefaults,
     meConnected: Boolean(s.me_access_token),
     meTokenExpiresAt: (s.me_token_expires_at as Date | null) ?? null,
   };
