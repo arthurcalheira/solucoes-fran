@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import bisect
 import json
+import os
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 from urllib.parse import quote, urlsplit
 
@@ -56,11 +58,12 @@ def link_limpo(url: str) -> str:
 
 @dataclass
 class Catalogo:
-    """O arquivo `<loja>-feminino.json` do scraper, lido de um endereço ou de um arquivo e guardado em memória."""
+    """O arquivo `<loja>-feminino.json` do scraper, lido de um endereço ou de um arquivo e guardado em memória (com cache opcional em disco)."""
 
     origem: str | None
     validade_seg: int = 20 * 60
     baixar: Callable[[str], dict] | None = None
+    arquivo_cache: str | None = None
     _lido_em: float = 0.0
     _dados: dict | None = None
     _trava: threading.Lock = field(default_factory=threading.Lock)
@@ -76,19 +79,50 @@ class Catalogo:
         with open(self.origem, encoding="utf-8") as arquivo:
             return json.load(arquivo)
 
+    def _ler_cache_disco(self) -> dict | None:
+        if not self.arquivo_cache:
+            return None
+        try:
+            with open(self.arquivo_cache, encoding="utf-8") as arquivo:
+                novo = json.load(arquivo)
+            if isinstance(novo, dict) and novo.get("products"):
+                return self._indexar(novo)
+        except (OSError, ValueError):
+            pass
+        return None
+
+    def _gravar_cache_disco(self, feed: dict) -> None:
+        if not self.arquivo_cache:
+            return
+        try:
+            alvo = Path(self.arquivo_cache)
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            tmp = alvo.with_suffix(".tmp")
+            tmp.write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, alvo)
+        except OSError:
+            pass
+
     def dados(self) -> dict | None:
-        """O catálogo, relido quando passa da validade. Se a releitura falhar, fica o anterior."""
-        if not self.origem:
-            return self._dados
+        """O catálogo, relido quando passa da validade. Se a releitura falhar, fica o anterior (ou o cache em disco) e tenta de novo em 60s."""
         with self._trava:
+            if self._dados is None:
+                cache = self._ler_cache_disco()
+                if cache is not None:
+                    self._dados = cache
+            if not self.origem:
+                return self._dados
             if self._dados is None or time.time() - self._lido_em > self.validade_seg:
                 try:
                     novo = self._ler()
                     if isinstance(novo, dict) and novo.get("products"):
                         self._dados = self._indexar(novo)
+                        self._gravar_cache_disco(novo)
+                        self._lido_em = time.time()
+                    else:
+                        self._lido_em = time.time() - self.validade_seg + 60
                 except (OSError, ValueError, requests.RequestException):
-                    pass
-                self._lido_em = time.time()
+                    self._lido_em = time.time() - self.validade_seg + 60
             return self._dados
 
     def trocar(self, novo: dict) -> int:
@@ -98,6 +132,7 @@ class Catalogo:
         with self._trava:
             self._dados = self._indexar(novo)
             self._lido_em = time.time()
+            self._gravar_cache_disco(novo)
         return len(novo["products"])
 
     @staticmethod

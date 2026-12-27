@@ -211,7 +211,7 @@
       ${redes.length ? `<nav class="socials" aria-label="Redes sociais">${redes.map(r => `<a class="soc soc-${r.k}" href="${url(r.href)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(r.nome)}">${r.ico}<span>${esc(r.nome)}</span></a>`).join("")}</nav>` : ""}
     </section>`;
   }
-  const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t} · <a href="https://cuponsdafran.com.br/cupons" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px">Guia completo de cupons ↗</a></footer>`;
+  const rodape = (t = "Todos os links são de afiliados.") => `<footer>${t} · <a href="https://cuponsdafran.com.br/cupons" target="_blank" rel="noopener noreferrer" data-ext="Cupons da Fran" style="text-decoration:underline;text-underline-offset:3px">Guia completo de cupons ↗</a></footer>`;
   const voltar = (href, texto) => `<a class="back" href="${href}">${ICO.voltar}${esc(texto)}</a>`;
   const iniciaisLoja = n => String(n || "").replace(/\(.*?\)/g, "").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
   function logoLoja(c) {
@@ -508,7 +508,6 @@
 
     const b = document.getElementById("copyLink");
     if (b) b.addEventListener("click", () => copiarTexto(location.href.split(/[?#]/)[0], () => { b.classList.add("ok"); b.title = "Link copiado"; setTimeout(() => b.classList.remove("ok"), 1600); }, () => {}));
-    app.querySelectorAll("a[data-ext]").forEach(a => a.addEventListener("click", () => registrarClique("", "loja", a.dataset.ext, a.dataset.ext)));
     ligarCupons(app);
   }
 
@@ -909,6 +908,10 @@
   }
   /* Só troca de tela depois que o conteúdo chegou; antes disso, abrir() cuida da primeira tela */
   let carregado = false;
+  app.addEventListener("click", e => {
+    const a = e.target.closest("a[data-ext]");
+    if (a) registrarClique("", "loja", a.dataset.ext, a.dataset.ext);
+  });
   addEventListener("hashchange", () => { if (carregado) route(); });
   addEventListener("scroll", () => document.body.classList.toggle("rolou", scrollY > 8), { passive: true });
 

@@ -7,7 +7,8 @@ Roda no Easypanel (Dockerfile.fotos), ao lado do serviço scraper-renner. Config
   DRIVE_WEBHOOK_URL       endereço do Apps Script (fotos/drive.gs) que grava na pasta do Drive
   DRIVE_TOKEN             a mesma chave escrita no Apps Script
   ANTHROPIC_API_KEY       opcional: liga a leitura da foto da etiqueta
-  MODELO_IA               modelo que lê a etiqueta (padrão claude-opus-5-5)
+  MODELO_IA               modelo que lê a etiqueta (padrão claude-sonnet-4-6)
+  CACHE_DIR               pasta para cache em disco dos catálogos (padrão /tmp/fotos-cache)
   RENNER_CATALOGO         endereço ou arquivo do renner-feminino.json (padrão: o serviço scraper-renner)
   RIACHUELO_CATALOGO      endereço ou arquivo do riachuelo-feminino.json (opcional)
   CATALOGO_TOKEN          opcional: chave para o VPS principal mandar o catálogo da Riachuelo (PUT /api/catalogo/...)
@@ -43,7 +44,8 @@ SENHA = os.environ.get("SENHA", "")
 DRIVE_WEBHOOK_URL = os.environ.get("DRIVE_WEBHOOK_URL", "")
 DRIVE_TOKEN = os.environ.get("DRIVE_TOKEN", "")
 CATALOGO_TOKEN = os.environ.get("CATALOGO_TOKEN", "")
-MODELO_IA = os.environ.get("MODELO_IA", "claude-opus-5-5")
+MODELO_IA = os.environ.get("MODELO_IA", "claude-sonnet-4-6")
+CACHE_DIR = os.environ.get("CACHE_DIR", "/tmp/fotos-cache")
 RENNER_CATALOGO = os.environ.get("RENNER_CATALOGO", "https://bot-scraper-renner.vlusgm.easypanel.host/renner-feminino.json")
 RIACHUELO_CATALOGO = os.environ.get("RIACHUELO_CATALOGO", "")
 
@@ -53,6 +55,24 @@ CATALOGO_MAX = 60 * 1024 * 1024
 COOKIE = "fotos"
 SESSAO_DIAS = 90
 TIPOS_DE_FOTO = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
+
+
+def detectar_tipo_imagem(cabecalho: str, dados: bytes) -> str:
+    """Usa Content-Type quando válido, ou detecta pelo cabeçalho binário (Android/WebView às vezes omite MIME)."""
+    tipo = (cabecalho or "").split(";")[0].strip().lower()
+    if tipo == "image/jpg":
+        tipo = "image/jpeg"
+    if tipo in TIPOS_DE_FOTO:
+        return tipo
+    if dados.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if dados.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(dados) >= 12 and dados[:4] == b"RIFF" and dados[8:12] == b"WEBP":
+        return "image/webp"
+    if len(dados) >= 12 and dados[4:8] == b"ftyp" and dados[8:12] in {b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"}:
+        return "image/heic"
+    return tipo
 
 
 def log(msg: str) -> None:
@@ -128,12 +148,15 @@ def ler_etiqueta(foto: bytes, tipo: str, loja: str) -> dict:
 
     cliente = anthropic.Anthropic()
     try:
-        resposta = cliente.beta.messages.create(
+        resposta = cliente.messages.create(
             model=MODELO_IA,
-            max_tokens=2000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": ESQUEMA_ETIQUETA}},
+            max_tokens=1024,
+            tools=[{
+                "name": "registrar_etiqueta",
+                "description": "Registra os números e o tamanho lidos na etiqueta da peça.",
+                "input_schema": ESQUEMA_ETIQUETA,
+            }],
+            tool_choice={"type": "tool", "name": "registrar_etiqueta"},
             messages=[{
                 "role": "user",
                 "content": [
@@ -152,11 +175,13 @@ def ler_etiqueta(foto: bytes, tipo: str, loja: str) -> dict:
         raise busca.ErroBusca("não consegui falar com a IA. Digite o número da etiqueta.") from exc
     if resposta.stop_reason == "refusal":
         raise busca.ErroBusca("a IA não leu essa foto. Digite o número da etiqueta.")
-    texto = next((bloco.text for bloco in resposta.content if bloco.type == "text"), "")
-    try:
-        dados = json.loads(texto)
-    except ValueError as exc:
-        raise busca.ErroBusca("a IA respondeu em formato inesperado. Digite o número da etiqueta.") from exc
+    dados = next((bloco.input for bloco in resposta.content if getattr(bloco, "type", None) == "tool_use" and isinstance(getattr(bloco, "input", None), dict)), None)
+    if dados is None:
+        texto = next((bloco.text for bloco in resposta.content if getattr(bloco, "type", None) == "text"), "")
+        try:
+            dados = json.loads(texto)
+        except ValueError as exc:
+            raise busca.ErroBusca("a IA respondeu em formato inesperado. Digite o número da etiqueta.") from exc
     numeros = [busca.so_digitos(n) for n in dados.get("numeros") or []]
     return {
         "numeros": [n for n in dict.fromkeys(numeros) if len(n) >= 7][:8],
@@ -189,8 +214,11 @@ def drive(acao: str, **campos) -> dict:
 
 class Site:
     def __init__(self) -> None:
-        self.renner = busca.Renner(busca.Catalogo(RENNER_CATALOGO))
-        self.riachuelo = busca.Riachuelo(busca.Catalogo(RIACHUELO_CATALOGO or None))
+        cache_dir = Path(CACHE_DIR) if CACHE_DIR else None
+        renner_cache = str(cache_dir / "renner-feminino.json") if cache_dir else None
+        riachuelo_cache = str(cache_dir / "riachuelo-feminino.json") if cache_dir else None
+        self.renner = busca.Renner(busca.Catalogo(RENNER_CATALOGO, arquivo_cache=renner_cache))
+        self.riachuelo = busca.Riachuelo(busca.Catalogo(RIACHUELO_CATALOGO or None, arquivo_cache=riachuelo_cache))
         self.cea = busca.Cea()
         self.tentativas = Tentativas()
 
@@ -387,17 +415,17 @@ class Pedido(http.server.BaseHTTPRequestHandler):
 
     def etiqueta(self, query: dict) -> None:
         loja = (query.get("loja") or [""])[0]
-        tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if loja not in busca.LOJAS:
             raise ValueError("escolha a loja")
-        if tipo not in {"image/jpeg", "image/png", "image/webp"}:
-            raise ValueError("mande a foto da etiqueta em JPEG ou PNG")
         if not os.environ.get("ANTHROPIC_API_KEY"):
             self.erro(503, "A leitura da foto não está ligada. Digite o número da etiqueta.")
             return
         foto = self.corpo(ETIQUETA_MAX)
         if foto is None:
             return
+        tipo = detectar_tipo_imagem(self.headers.get("Content-Type") or "", foto)
+        if tipo not in {"image/jpeg", "image/png", "image/webp"}:
+            raise ValueError("mande a foto da etiqueta em JPEG ou PNG")
         lido = ler_etiqueta(foto, tipo, loja)
         if not lido["legivel"] or not lido["numeros"]:
             self.json({"ok": True, "achou": False, "lido": lido, "aviso": "Não consegui ler o número nessa foto. Tente de mais perto ou digite o número."})
@@ -419,16 +447,16 @@ class Pedido(http.server.BaseHTTPRequestHandler):
 
     def enviar(self, query: dict) -> None:
         nome = " ".join((query.get("nome") or [""])[0].split())[:120]
-        tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if not re.fullmatch(r"\d{6,12}[ \w&.\-]*", nome):
             raise ValueError("o nome do arquivo tem de começar pela referência (só números)")
-        if tipo not in TIPOS_DE_FOTO:
-            raise ValueError("mande a foto em JPEG, PNG ou HEIC")
         foto = self.corpo(FOTO_MAX)
         if foto is None:
             return
         if not foto:
             raise ValueError("a foto veio vazia")
+        tipo = detectar_tipo_imagem(self.headers.get("Content-Type") or "", foto)
+        if tipo not in TIPOS_DE_FOTO:
+            raise ValueError("mande a foto em JPEG, PNG ou HEIC")
         salvo = drive("salvar", nome=nome, tipo=tipo, dados=base64.standard_b64encode(foto).decode())
         log(f"salvo no Drive: {nome} ({len(foto) // 1024} KB)")
         self.json({"ok": True, "nome": salvo.get("nome", nome), "url": salvo.get("url", "")})

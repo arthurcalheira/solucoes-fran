@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5c46'/%3E%3Cpath d='M9 12h3l1.5-2h5L20 12h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm7 8.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z' fill='%23fff'/%3E%3C/svg%3E">
 <title>Fotos das peças</title>
 <style>
   :root {
@@ -52,6 +53,10 @@
   .botao.cheio { width: 100%; }
   .ou { text-align: center; color: var(--suave); font-size: 14px; margin: 10px 0; }
   .nota { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+  .candidatos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .candidatos span { font-size: 13px; color: var(--suave); }
+  .candidatos button { min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--borda); background: var(--fundo); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .candidatos button[aria-pressed="true"] { background: var(--acao); border-color: var(--acao); color: var(--sobre-acao); }
   .aviso { background: var(--aviso-fundo); color: var(--aviso-texto); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin-top: 12px; }
   .erro { color: var(--erro); font-size: 15px; margin-top: 10px; }
   .peca { display: grid; grid-template-columns: 84px 1fr; gap: 12px; margin-top: 14px; align-items: start; }
@@ -183,6 +188,7 @@
     </div>
     <div class="aviso aviso-busca" hidden></div>
     <div class="aviso ja-tem" hidden></div>
+    <div class="candidatos" hidden></div>
     <div class="campo campo-ref" hidden>
       <label class="rotulo-ref">Referência</label>
       <input type="text" class="ref-manual" inputmode="numeric" autocomplete="off">
@@ -301,6 +307,28 @@ function ocupado(peca, botao, sim) {
   for (const b of peca.el.querySelectorAll('.buscar, .foto-etiqueta')) b.disabled = sim;
   botao.classList.toggle('girando', sim);
 }
+function mostrarCandidatos(peca, numeros, ativo) {
+  const cx = $('.candidatos', peca.el);
+  cx.replaceChildren();
+  const lista = Array.isArray(numeros) ? numeros : [];
+  if (lista.length < 2) { cx.hidden = true; return; }
+  const lbl = document.createElement('span');
+  lbl.textContent = 'Outros números da etiqueta:';
+  cx.append(lbl);
+  for (const num of lista) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = num;
+    b.setAttribute('aria-pressed', String(num === ativo));
+    b.addEventListener('click', () => {
+      $('.numero', peca.el).value = num;
+      for (const x of cx.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+      buscar(peca);
+    });
+    cx.append(b);
+  }
+  cx.hidden = false;
+}
 function mostrarResultado(peca, r) {
   const el = peca.el;
   mostrar($('.erro-busca', el), '');
@@ -308,9 +336,13 @@ function mostrarResultado(peca, r) {
   $('.resultado', el).hidden = !r.achou;
   if (r.achou) {
     const foto = $('.foto-loja', el);
+    const semFoto = () => { const vazio = document.createElement('div'); vazio.className = 'semfoto'; foto.replaceChildren(vazio); };
     foto.replaceChildren();
-    if (r.imagem) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = r.imagem; foto.append(img); }
-    else { const vazio = document.createElement('div'); vazio.className = 'semfoto'; foto.append(vazio); }
+    if (r.imagem) {
+      const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = r.imagem;
+      img.onerror = semFoto;
+      foto.append(img);
+    } else semFoto();
     $('.nome-peca', el).textContent = r.nome;
     $('.cor-peca', el).textContent = r.cor || '';
     $('.ref', el).textContent = r.ref;
@@ -343,22 +375,37 @@ async function buscar(peca) {
   catch (e) { mostrar($('.erro-busca', peca.el), e.message); }
   finally { ocupado(peca, botao, false); }
 }
-async function reduzir(arquivo, lado = 1800) {
-  const imagem = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => null);
+async function reduzir(arquivo, lado = 1800, qualidade = 0.88) {
+  const imagem = typeof createImageBitmap === 'function'
+    ? await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => null)
+    : null;
   if (!imagem) return arquivo;
   const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
   const tela = document.createElement('canvas');
-  tela.width = Math.round(imagem.width * escala); tela.height = Math.round(imagem.height * escala);
-  tela.getContext('2d').drawImage(imagem, 0, 0, tela.width, tela.height);
-  return new Promise((ok) => tela.toBlob((blob) => ok(blob || arquivo), 'image/jpeg', 0.88));
+  tela.width = Math.max(1, Math.round(imagem.width * escala));
+  tela.height = Math.max(1, Math.round(imagem.height * escala));
+  const ctx = tela.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
+  if (typeof imagem.close === 'function') imagem.close();
+  return new Promise((ok) => tela.toBlob((blob) => ok(blob || arquivo), 'image/jpeg', qualidade));
+}
+async function prepararFotoEnvio(arquivo) {
+  const tipo = (arquivo.type || '').toLowerCase();
+  const precisaConverter = !tipo || tipo === 'image/heic' || tipo === 'image/heif' || tipo === 'image/webp';
+  if (!precisaConverter && arquivo.size <= 1.5 * 1024 * 1024) return arquivo;
+  const otimizada = await reduzir(arquivo, 2400, 0.9);
+  return otimizada && otimizada.size < arquivo.size ? otimizada : (precisaConverter ? otimizada : arquivo);
 }
 async function lerEtiqueta(peca, arquivo) {
   const botao = $('.foto-etiqueta', peca.el);
   ocupado(peca, botao, true);
   try {
-    const foto = await reduzir(arquivo);
+    const foto = await reduzir(arquivo, 1800, 0.88);
     const r = await pedir(`/api/etiqueta?loja=${estado.loja}`, { method: 'POST', headers: { 'Content-Type': foto.type || 'image/jpeg' }, body: foto });
     if (r.numero) $('.numero', peca.el).value = r.numero;
+    mostrarCandidatos(peca, r.lido && r.lido.numeros, r.numero);
     mostrarResultado(peca, r);
   } catch (e) { mostrar($('.erro-busca', peca.el), e.message); }
   finally { ocupado(peca, botao, false); }
@@ -404,10 +451,12 @@ async function salvar() {
   let salvas = 0, link = '';
   for (const foto of estado.fotos) {
     if (foto.salva) { salvas += 1; continue; }
-    foto.situacao = 'enviando…'; desenharFotos();
+    foto.situacao = 'otimizando…'; desenharFotos();
     try {
-      const tipo = foto.arquivo.type || 'image/jpeg';
-      const r = await pedir(`/api/enviar?nome=${encodeURIComponent(nome)}`, { method: 'POST', headers: { 'Content-Type': tipo }, body: foto.arquivo });
+      const pronta = await prepararFotoEnvio(foto.arquivo);
+      foto.situacao = 'enviando…'; desenharFotos();
+      const tipo = pronta.type || foto.arquivo.type || 'image/jpeg';
+      const r = await pedir(`/api/enviar?nome=${encodeURIComponent(nome)}`, { method: 'POST', headers: { 'Content-Type': tipo }, body: pronta });
       foto.salva = true; foto.situacao = 'salva'; salvas += 1; link = r.url || link;
     } catch (e) { foto.situacao = 'não salvou'; falhas.push(e.message); }
     desenharFotos();

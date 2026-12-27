@@ -95,7 +95,8 @@ na rodada seguinte.
 | `SENHA` | senha do site; vazia = site aberto (qualquer um com o endereço salva fotos na pasta) | vazia |
 | `DRIVE_WEBHOOK_URL`, `DRIVE_TOKEN` | o Apps Script | — |
 | `ANTHROPIC_API_KEY` | leitura da foto da etiqueta | desligada |
-| `MODELO_IA` | modelo que lê a etiqueta | `claude-opus-5-5` |
+| `MODELO_IA` | modelo que lê a etiqueta | `claude-sonnet-4-6` |
+| `CACHE_DIR` | pasta do cache em disco dos catálogos recebidos por `PUT` (aponte um volume para sobreviver a redeploys) | `/tmp/fotos-cache` |
 | `RENNER_CATALOGO` | endereço ou arquivo do catálogo da Renner | o serviço `scraper-renner` |
 | `RIACHUELO_CATALOGO` | endereço ou arquivo do catálogo da Riachuelo | vazio |
 | `CATALOGO_TOKEN` | chave para receber o catálogo por `PUT /api/catalogo/riachuelo-feminino.json` | desligado |

@@ -106,5 +106,45 @@ class Riachuelo(unittest.TestCase):
         self.assertEqual((fora["achou"], fora["ref"]), (False, "99999999"))
 
 
+import tempfile
+import time
+
+
+class CacheDisco(unittest.TestCase):
+    def test_salva_e_recupera_cache_em_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            arq = Path(tmp) / "riachuelo-feminino.json"
+            c1 = busca.Catalogo(None, arquivo_cache=str(arq))
+            qtd = c1.trocar({"products": [{"sku": "16562704", "name": "Calça - Azul", "url": "https://riachuelo.com.br/p"}]})
+            self.assertEqual(qtd, 1)
+            self.assertTrue(arq.exists())
+
+            # Nova instância sem origem recupera o catálogo salvo em disco imediatamente
+            c2 = busca.Catalogo(None, arquivo_cache=str(arq))
+            r = busca.Riachuelo(c2).buscar("16562704001")
+            self.assertTrue(r["achou"])
+            self.assertEqual(r["nome"], "Calça - Azul")
+
+    def test_falha_no_download_tenta_novamente_em_60s(self):
+        def falha(_):
+            raise OSError("timeout")
+
+        c = busca.Catalogo("x", validade_seg=1200, baixar=falha)
+        self.assertIsNone(c.dados())
+        # _lido_em ajustado para expirar em ~60s (não esperar 20 minutos)
+        self.assertLess(time.time() - c._lido_em, 1200 - 50)
+        self.assertGreater(time.time() - c._lido_em, 1200 - 70)
+
+
+class TipoImagem(unittest.TestCase):
+    def test_detecta_por_bytes_quando_header_falta(self):
+        import servidor
+        self.assertEqual(servidor.detectar_tipo_imagem("", b"\xff\xd8\xff\xe0abc"), "image/jpeg")
+        self.assertEqual(servidor.detectar_tipo_imagem("application/octet-stream", b"\x89PNG\r\n\x1a\nabc"), "image/png")
+        self.assertEqual(servidor.detectar_tipo_imagem("", b"RIFF1234WEBP"), "image/webp")
+        self.assertEqual(servidor.detectar_tipo_imagem("", b"\x00\x00\x00\x18ftypheic"), "image/heic")
+        self.assertEqual(servidor.detectar_tipo_imagem("image/jpg; charset=binary", b""), "image/jpeg")
+
+
 if __name__ == "__main__":
     unittest.main()
