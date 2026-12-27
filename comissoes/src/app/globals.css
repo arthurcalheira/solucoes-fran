@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/**
+ * Areia da marca.
+ *
+ * O painel de onde vêm os prints tem uma faixa bege quente no topo; a tela puxa
+ * daí. Fundo claro de propósito: a funcionária usa isso de dia, num escritório,
+ * conferindo número contra imagem — contraste alto vale mais que atmosfera.
+ *
+ * A cor só aparece onde muda decisão: o que precisa de conferência, o que já
+ * entrou, e o botão que grava. O resto é papel.
+ */
+
+:root {
+  --areia-900: #241c16; /* texto */
+  --areia-700: #5b4e44; /* texto secundário */
+  --areia-500: #786857; /* placeholder, texto terciario - 5.07:1 no fundo da pagina */
+  --areia-300: #ddd0c4; /* borda */
+  --areia-200: #ebe1d7; /* preenchimento sutil */
+  --areia-100: #f3ece4; /* faixa do topo */
+  --areia-50: #fbf8f5; /* fundo da página */
+  --papel: #ffffff; /* superfície de conteúdo */
+
+  --acento: #33241b; /* ação primária */
+  --acento-claro: #4a362a;
+
+  --ok: #2c6a4a;
+  --ok-fundo: #e8f1ec;
+  --ok-borda: #bcd8c8;
+
+  --atencao: #9b3823; /* precisa de olho humano */
+  --atencao-fundo: #fbeae5;
+  --atencao-borda: #edc4b8;
+
+  --aviso: #8a5a11;
+  --aviso-fundo: #fbf1de;
+  --aviso-borda: #e8d3a8;
+
+  --foco: #8a6a4f;
+  --raio: 0.5rem;
+  --sombra: 0 1px 2px rgb(36 28 22 / 0.06), 0 4px 12px -4px rgb(36 28 22 / 0.1);
+}
+
+@theme inline {
+  --color-areia-900: var(--areia-900);
+  --color-areia-700: var(--areia-700);
+  --color-areia-500: var(--areia-500);
+  --color-areia-300: var(--areia-300);
+  --color-areia-200: var(--areia-200);
+  --color-areia-100: var(--areia-100);
+  --color-areia-50: var(--areia-50);
+  --color-papel: var(--papel);
+  --color-acento: var(--acento);
+  --color-ok: var(--ok);
+  --color-ok-fundo: var(--ok-fundo);
+  --color-ok-borda: var(--ok-borda);
+  --color-atencao: var(--atencao);
+  --color-atencao-fundo: var(--atencao-fundo);
+  --color-atencao-borda: var(--atencao-borda);
+  --color-aviso: var(--aviso);
+  --color-aviso-fundo: var(--aviso-fundo);
+  --color-aviso-borda: var(--aviso-borda);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--areia-50);
+  color: var(--areia-900);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* As superfícies que o navegador desenha sozinho também são da marca. */
+::selection {
+  background: var(--areia-200);
+  color: var(--areia-900);
+}
+
+:where(input, textarea) {
+  caret-color: var(--acento);
+}
+
+:where(a, button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+* {
+  scrollbar-color: var(--areia-300) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--areia-300);
+  border: 2px solid var(--areia-50);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--areia-500);
+}
+
+/* Dinheiro e códigos são dados: alinham em coluna, não dançam. */
+.numeros {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+dialog::backdrop {
+  background: rgb(36 28 22 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

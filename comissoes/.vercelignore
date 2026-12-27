@@ -1,0 +1,21 @@
+# O que NUNCA sobe para a Vercel.
+# Esta pasta não está em git, então a CLI envia tudo que não estiver listado aqui.
+# As variáveis de ambiente vão pelo painel/CLI, nunca dentro do pacote.
+
+credentials/
+dados/
+_scratch/
+prints-dashboard/
+
+.env
+.env.local
+.env.*.local
+
+node_modules/
+.next/
+
+# Planilhas, apresentações e PDFs de trabalho, que carregam CPF e PIX.
+*.xlsx
+*.pptx
+*.pdf
+*.zip

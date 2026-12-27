@@ -1,6 +1,13 @@
 .DS_Store
 node_modules/
 .vercel/
+.next/
+.devdb/
+.superpowers/
 .env
 .env.*
+!.env.example
 supabase/.temp/
+tsconfig.tsbuildinfo
+__pycache__/
+*.pyc

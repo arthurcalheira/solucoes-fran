@@ -1,0 +1,9 @@
+.devdb/
+.superpowers/
+node_modules/
+.next/
+.vercel/
+.env
+.env.*
+!.env.example
+tsconfig.tsbuildinfo

@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+  Identidade "boutique" (opção B aprovada): fundo creme, texto marrom-escuro, vinho como única cor de marca.
+  Paleta fechada: a paleta padrão do Tailwind fica desligada. Tudo deriva de três cores
+  (cream #FAF7F2, ink #302824, wine #782D40); só erro (accent) e confirmação (success) têm matiz próprio, por função.
+  O painel usa os mesmos tokens e herda a paleta.
+  Contraste WCAG (fórmula de luminância relativa, calculado em node):
+    ink / cream 13,51 | ink / paper 14,31 | ink / well 11,70
+    ink-soft / cream 5,77 | ink-soft / well 5,00 | ink-soft / paper 6,12
+    wine / cream 8,74 | wine / paper 9,26 | wine-ink / wine 8,74
+    ink / mark 10,32 | wine / mark 6,68
+    accent / cream 6,15 | accent-ink / accent 6,57 | success / cream 5,67
+*/
+@theme {
+  --color-*: initial;
+  --color-cream: #faf7f2; /* fundo da página */
+  --color-paper: #fffefb; /* superfícies elevadas: folhas, campos, cartões de texto */
+  --color-well: #efe6dc; /* fundo de foto carregando, controles desativados */
+  --color-ink: #302824; /* texto, botão principal, bordas de controle */
+  --color-ink-soft: #6b5f58; /* texto secundário */
+  --color-line: #30282424; /* fio decorativo; não usar como única borda de campo */
+  --color-wine: #782d40; /* marca: botões de destaque, preço, aba ativa, contador */
+  --color-wine-ink: #faf7f2; /* texto sobre vinho */
+  --color-mark: #ebd5d5; /* tom claro de vinho: fundo de selo e status, sempre com texto ink */
+  --color-accent: #b42318; /* erro e alerta; nunca decoração */
+  --color-accent-ink: #ffffff;
+  --color-success: #14713f; /* confirmação (pedido pago, copiado) */
+  --color-scrim: #30282473; /* fundo atrás de folhas e diálogos */
+
+  --radius-card: 16px;
+
+  --shadow-lift: 0 6px 18px #3028241f;
+  --shadow-sheet: 0 18px 40px -12px #30282459;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Títulos em Fraunces (use junto com a classe `display`). */
+  --text-display: clamp(2.25rem, 9vw, 4.6rem);
+  --text-display--line-height: 1.04;
+  --text-title: clamp(1.7rem, 4.2vw, 2.5rem);
+  --text-title--line-height: 1.12;
+  --text-heading: clamp(1.35rem, 3vw, 1.75rem);
+  --text-heading--line-height: 1.2;
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-variant-numeric: lining-nums;
+    accent-color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-mark);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Coluna de conteúdo: 64rem, 16px de respiro no celular e 24px a partir de 640px. */
+@utility shell {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Voz dos títulos: Fraunces em caixa normal (direção B), semi-negrito e tracking levemente fechado. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Rótulo pequeno em caixa alta: marca, tamanho, selos. Mínimo de 13px. */
+@utility caps {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Destaque em vinho no próprio texto, sem fundo (substitui o marca-texto amarelo). Vinho sobre creme: 8,74:1. */
+@utility mark {
+  color: var(--color-wine);
+}
+
+/* Campo de texto: mesma altura e borda dos botões. */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 1.1rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.3;
+
+  &::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+}
