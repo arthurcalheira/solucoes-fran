@@ -9,7 +9,7 @@ describe('parseMeResult', () => {
   });
 
   it('só os códigos conhecidos viram motivo', () => {
-    for (const code of ['state', 'negado', 'config', 'troca', 'gravar']) {
+    for (const code of ['state', 'negado', 'config', 'troca', 'gravar', 'expirado']) {
       expect(parseMeResult('erro', code)).toEqual({ result: 'erro', reason: code });
     }
   });
@@ -28,6 +28,7 @@ describe('meErrorText', () => {
     expect(meErrorText('troca')).toMatch(/não aceitou/);
     expect(meErrorText('gravar')).toMatch(/guardar/);
     expect(meErrorText('config')).toMatch(/chaves/);
+    expect(meErrorText('expirado')).toMatch(/venceu/);
   });
 
   it('ausente, desconhecido ou herdado do Object cai no texto genérico, sempre uma string', () => {

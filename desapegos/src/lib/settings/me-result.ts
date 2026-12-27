@@ -7,6 +7,7 @@ const REASONS: Record<string, string> = {
   troca: 'O Melhor Envio não aceitou a conexão. Tente de novo em alguns minutos.',
   gravar: 'A conta conectou, mas não conseguimos guardar a conexão. Tente de novo.',
   config: 'O site ainda não tem as chaves do aplicativo do Melhor Envio. Peça a quem cuida do site para configurar.',
+  expirado: 'A conexão com o Melhor Envio venceu e o frete ficou fora do ar. Toque em “Conectar Melhor Envio” para reconectar.',
 };
 
 export const ME_REASON_FALLBACK =
