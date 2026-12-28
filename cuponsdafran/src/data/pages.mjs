@@ -13,13 +13,13 @@ const offerGroups = [
     // endereço da landing do anúncio (/grupos/<slug>): mudar quebra a URL do anúncio
     slug: 'farm-dressto',
     stores: ['home', 'dressto'],
-    url: 'https://chat.whatsapp.com/D2crYYtbMXtBcMNVUjARoZ?s=cl&p=i&iam=2',
+    url: 'https://chat.whatsapp.com/D9JEEo7sHVRAAiSVCXPu07?s=cl&p=i&iam=2',
   },
   {
     label: 'Grupo Renner / RCHLO / C&A',
     slug: 'renner-riachuelo-cea',
     stores: ['renner', 'riachuelo', 'franindica'],
-    url: 'https://chat.whatsapp.com/CwzqwgfRNUd91qbHxTZdS5?s=cl&p=i&iam=2',
+    url: 'https://chat.whatsapp.com/GCoPWAJWHvW6YX3GIfRZxF?s=cl&p=i&iam=2',
   },
 ];
 
